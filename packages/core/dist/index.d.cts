@@ -606,6 +606,8 @@ declare class MeasurementManager {
     private _displaySettings;
     onChange?: (measurements: Measurement[]) => void;
     activeMeasurement: Measurement | null;
+    /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+    numberLocale: string;
     private previewLine;
     private _snapCross;
     private _snapLine;
@@ -1213,17 +1215,27 @@ declare function captureScene(name: string, cameraPos: {
     z: number;
 }): Omit<ViewerScene, "id" | "createdAt">;
 
+/**
+ * The language numbers are written in when a caller names none: German, the
+ * product's default (1.234,56). Pass a BCP 47 tag ("en-US") for another.
+ */
+declare const DEFAULT_NUMBER_LOCALE = "de-DE";
+/** A number with exactly `digits` decimals, written the way `lang` writes it. */
+declare function formatNumber(value: number, digits?: number, lang?: string): string;
 /** Format a length in meters — always metric, 2 decimals. */
-declare function formatLength(meters: number): string;
+declare function formatLength(meters: number, lang?: string): string;
 /** Format area in square meters — always metric, 2 decimals. */
-declare function formatArea(m2: number): string;
+declare function formatArea(m2: number, lang?: string): string;
 /** Format volume in cubic meters — always metric, 2 decimals. */
-declare function formatVolume(m3: number): string;
+declare function formatVolume(m3: number, lang?: string): string;
 /** Format angle in degrees */
-declare function formatAngle(radians: number): string;
-/** Format a 3D coordinate for display */
-declare function formatCoord(x: number, y: number, z: number, decimals?: number): string;
+declare function formatAngle(radians: number, lang?: string): string;
+/**
+ * Format a 3D coordinate for display. Semicolons between the axes: in German
+ * the comma is the decimal separator.
+ */
+declare function formatCoord(x: number, y: number, z: number, decimals?: number, lang?: string): string;
 /** Export measurements as a CSV string */
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
-export { type ActiveTool, AxisGizmo, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, type Theme, type UiMode, type ViewerConfig, type ViewerScene, captureScene, createAdapter, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatVolume };
+export { type ActiveTool, AxisGizmo, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, type Theme, type UiMode, type ViewerConfig, type ViewerScene, captureScene, createAdapter, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume };

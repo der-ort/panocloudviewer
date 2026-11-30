@@ -25,21 +25,24 @@ var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
-function formatLength(meters) {
-  return `${meters.toFixed(2)} m`;
+function formatNumber(value, digits = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
-function formatArea(m2) {
-  return `${m2.toFixed(2)} m\xB2`;
+function formatLength(meters, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(meters, 2, lang)} m`;
 }
-function formatVolume(m3) {
-  return `${m3.toFixed(2)} m\xB3`;
+function formatArea(m2, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m2, 2, lang)} m\xB2`;
 }
-function formatAngle(radians) {
-  return `${(radians * 180 / Math.PI).toFixed(1)}\xB0`;
+function formatVolume(m3, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m3, 2, lang)} m\xB3`;
 }
-function formatCoord(x, y, z, decimals = 2) {
-  const f = (v) => v.toFixed(decimals);
-  return `X: ${f(x)}, Y: ${f(y)}, Z: ${f(z)}`;
+function formatAngle(radians, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(radians * 180 / Math.PI, 1, lang)}\xB0`;
+}
+function formatCoord(x, y, z, decimals = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  const f = (v) => formatNumber(v, decimals, lang);
+  return `X: ${f(x)}; Y: ${f(y)}; Z: ${f(z)}`;
 }
 function measurementUnit(type) {
   switch (type) {
@@ -183,7 +186,7 @@ function createAdapter(source) {
       return new S3SourceAdapter(source.basePath);
   }
 }
-var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter;
+var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, DEFAULT_NUMBER_LOCALE, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     SceneManager = class _SceneManager {
@@ -1348,6 +1351,7 @@ var init_dist = __esm({
         this.scene.remove(this.group);
       }
     };
+    DEFAULT_NUMBER_LOCALE = "de-DE";
     _idCounter = 0;
     COLORS = {
       point: "#DCD546",
@@ -1367,6 +1371,8 @@ var init_dist = __esm({
       onChange;
       // Active drawing state
       activeMeasurement = null;
+      /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+      numberLocale = DEFAULT_NUMBER_LOCALE;
       previewLine = null;
       // Snap preview — cursor indicator + rubber-band line to show where the
       // next point will land before the user clicks. The indicator is a constant
@@ -1636,7 +1642,8 @@ var init_dist = __esm({
         edges.scale.copy(size);
         edges.renderOrder = 2;
         draftGroup.add(edges);
-        const dims = `${size.x.toFixed(2)} \xD7 ${size.y.toFixed(2)} \xD7 ${size.z.toFixed(2)} m \xB7 ${formatVolume(size.x * size.y * size.z)}`;
+        const n = (v) => formatNumber(v, 2, this.numberLocale);
+        const dims = `${n(size.x)} \xD7 ${n(size.y)} \xD7 ${n(size.z)} m \xB7 ${formatVolume(size.x * size.y * size.z, this.numberLocale)}`;
         const label = this.makeTextSprite(dims, COLORS.volume);
         label.position.copy(center).add(new THREE5.Vector3(0, 0, size.z / 2));
         label.center.set(0.5, -0.35);
@@ -1702,7 +1709,7 @@ var init_dist = __esm({
         edges.renderOrder = 2;
         this.group.add(edges);
         objects.push(edges);
-        const text = formatVolume(m.value);
+        const text = formatVolume(m.value, this.numberLocale);
         const sprite = this.makeTextSprite(text, m.color);
         sprite.position.copy(center).add(new THREE5.Vector3(0, 0, size.z / 2));
         sprite.center.set(0.5, -0.35);
@@ -1832,26 +1839,27 @@ var init_dist = __esm({
           let text = "";
           switch (m.type) {
             case "distance":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "height":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "profile":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "area":
-              text = formatArea(m.value);
+              text = formatArea(m.value, this.numberLocale);
               break;
             case "angle":
-              text = formatAngle(m.value);
+              text = formatAngle(m.value, this.numberLocale);
               break;
             case "volume":
-              text = formatVolume(m.value);
+              text = formatVolume(m.value, this.numberLocale);
               break;
             case "point": {
               const p = pts[0];
-              text = `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+              const n = (v) => formatNumber(v, 2, this.numberLocale);
+              text = `${n(p.x)}; ${n(p.y)}; ${n(p.z)}`;
               break;
             }
           }
@@ -8150,7 +8158,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "b784beb \xB7 2026-11-30 15:31Z" ;
+var PCV_BUILD = "8fdcca0 \xB7 2026-11-30 15:44Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9517,6 +9525,6 @@ var de = createLocale(en, {
   }
 });
 
-export { AboutDialog, AxisGizmo, Button, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatVolume, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
+export { AboutDialog, AxisGizmo, Button, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

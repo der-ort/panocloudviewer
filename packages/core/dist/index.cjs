@@ -1193,21 +1193,25 @@ var MarkerManager = class {
 };
 
 // src/format.ts
-function formatLength(meters) {
-  return `${meters.toFixed(2)} m`;
+var DEFAULT_NUMBER_LOCALE = "de-DE";
+function formatNumber(value, digits = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
-function formatArea(m2) {
-  return `${m2.toFixed(2)} m\xB2`;
+function formatLength(meters, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(meters, 2, lang)} m`;
 }
-function formatVolume(m3) {
-  return `${m3.toFixed(2)} m\xB3`;
+function formatArea(m2, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m2, 2, lang)} m\xB2`;
 }
-function formatAngle(radians) {
-  return `${(radians * 180 / Math.PI).toFixed(1)}\xB0`;
+function formatVolume(m3, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m3, 2, lang)} m\xB3`;
 }
-function formatCoord(x, y, z, decimals = 2) {
-  const f = (v) => v.toFixed(decimals);
-  return `X: ${f(x)}, Y: ${f(y)}, Z: ${f(z)}`;
+function formatAngle(radians, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(radians * 180 / Math.PI, 1, lang)}\xB0`;
+}
+function formatCoord(x, y, z, decimals = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  const f = (v) => formatNumber(v, decimals, lang);
+  return `X: ${f(x)}; Y: ${f(y)}; Z: ${f(z)}`;
 }
 function measurementUnit(type) {
   switch (type) {
@@ -1312,6 +1316,8 @@ var MeasurementManager = class {
   onChange;
   // Active drawing state
   activeMeasurement = null;
+  /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+  numberLocale = DEFAULT_NUMBER_LOCALE;
   previewLine = null;
   // Snap preview — cursor indicator + rubber-band line to show where the
   // next point will land before the user clicks. The indicator is a constant
@@ -1581,7 +1587,8 @@ var MeasurementManager = class {
     edges.scale.copy(size);
     edges.renderOrder = 2;
     draftGroup.add(edges);
-    const dims = `${size.x.toFixed(2)} \xD7 ${size.y.toFixed(2)} \xD7 ${size.z.toFixed(2)} m \xB7 ${formatVolume(size.x * size.y * size.z)}`;
+    const n = (v) => formatNumber(v, 2, this.numberLocale);
+    const dims = `${n(size.x)} \xD7 ${n(size.y)} \xD7 ${n(size.z)} m \xB7 ${formatVolume(size.x * size.y * size.z, this.numberLocale)}`;
     const label = this.makeTextSprite(dims, COLORS.volume);
     label.position.copy(center).add(new THREE5__namespace.Vector3(0, 0, size.z / 2));
     label.center.set(0.5, -0.35);
@@ -1647,7 +1654,7 @@ var MeasurementManager = class {
     edges.renderOrder = 2;
     this.group.add(edges);
     objects.push(edges);
-    const text = formatVolume(m.value);
+    const text = formatVolume(m.value, this.numberLocale);
     const sprite = this.makeTextSprite(text, m.color);
     sprite.position.copy(center).add(new THREE5__namespace.Vector3(0, 0, size.z / 2));
     sprite.center.set(0.5, -0.35);
@@ -1777,26 +1784,27 @@ var MeasurementManager = class {
       let text = "";
       switch (m.type) {
         case "distance":
-          text = formatLength(m.value);
+          text = formatLength(m.value, this.numberLocale);
           break;
         case "height":
-          text = formatLength(m.value);
+          text = formatLength(m.value, this.numberLocale);
           break;
         case "profile":
-          text = formatLength(m.value);
+          text = formatLength(m.value, this.numberLocale);
           break;
         case "area":
-          text = formatArea(m.value);
+          text = formatArea(m.value, this.numberLocale);
           break;
         case "angle":
-          text = formatAngle(m.value);
+          text = formatAngle(m.value, this.numberLocale);
           break;
         case "volume":
-          text = formatVolume(m.value);
+          text = formatVolume(m.value, this.numberLocale);
           break;
         case "point": {
           const p = pts[0];
-          text = `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+          const n = (v) => formatNumber(v, 2, this.numberLocale);
+          text = `${n(p.x)}; ${n(p.y)}; ${n(p.z)}`;
           break;
         }
       }
@@ -3703,6 +3711,7 @@ function createAdapter(source) {
 exports.AxisGizmo = AxisGizmo;
 exports.CameraAnimator = CameraAnimator;
 exports.ClipManager = ClipManager;
+exports.DEFAULT_NUMBER_LOCALE = DEFAULT_NUMBER_LOCALE;
 exports.DISPLAY_PRESETS = DISPLAY_PRESETS;
 exports.ElectronSourceAdapter = ElectronSourceAdapter;
 exports.ExportManager = ExportManager;
@@ -3720,6 +3729,7 @@ exports.formatAngle = formatAngle;
 exports.formatArea = formatArea;
 exports.formatCoord = formatCoord;
 exports.formatLength = formatLength;
+exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
 //# sourceMappingURL=index.cjs.map
 //# sourceMappingURL=index.cjs.map
