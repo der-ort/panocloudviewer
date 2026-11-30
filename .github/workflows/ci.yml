@@ -21,6 +21,7 @@ jobs:
       - run: pnpm --filter @der-ort/pano-cloud-viewer-core lint
       - run: pnpm --filter @der-ort/pano-cloud-viewer lint
       - run: pnpm --filter @der-ort/pano-cloud-viewer-core test
+      - run: pnpm --filter @der-ort/pano-cloud-viewer test
       - run: pnpm --filter @der-ort/pano-cloud-viewer-core build
       - run: pnpm --filter @der-ort/pano-cloud-viewer build
       # Consumers install the committed dist through a git pin, so it must be what
