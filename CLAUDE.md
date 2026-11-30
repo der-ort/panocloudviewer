@@ -65,6 +65,7 @@ pnpm dev                                              # Run Next.js dev server (
 pnpm --filter @der-ort/pano-cloud-viewer build        # Build viewer library only
 pnpm build:web                                        # Build Next.js static export → apps/web/out/
 pnpm lint                                             # TypeScript check across all packages
+pnpm --filter @der-ort/pano-cloud-viewer-core test     # Headless vitest for the core managers (CI also diffs a fresh dist build)
 ```
 
 ---

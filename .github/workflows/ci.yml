@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # The two packages only: the demo apps (Next.js, Electron, VitePress) are not built here.
+      - run: pnpm install --frozen-lockfile --filter "@der-ort/pano-cloud-viewer..."
+      - run: pnpm --filter @der-ort/pano-cloud-viewer-core lint
+      - run: pnpm --filter @der-ort/pano-cloud-viewer lint
+      - run: pnpm --filter @der-ort/pano-cloud-viewer-core test
+      - run: pnpm --filter @der-ort/pano-cloud-viewer-core build
+      - run: pnpm --filter @der-ort/pano-cloud-viewer build
+      # Consumers install the committed dist through a git pin, so it must be what
+      # the source builds. The one line allowed to differ is the build stamp
+      # (short sha + build time, src/version.ts).
+      - name: Committed dist matches a fresh build
+        run: |
+          git diff --exit-code --stat -I 'PCV_BUILD = ' -- packages/core/dist packages/viewer/dist || {
+            echo "::error::dist is stale: run 'pnpm build:viewer' after building core, and commit packages/*/dist"
+            exit 1
+          }
