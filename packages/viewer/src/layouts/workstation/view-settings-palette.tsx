@@ -4,6 +4,7 @@ import React from "react";
 import { Eye, Camera, Map, Orbit, Rotate3d, Box, Square } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useLocale } from "../../i18n/locale-context";
 import { FloatingPalette } from "./floating-palette";
 
 function ToggleRow({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
@@ -32,22 +33,24 @@ function ModeBtn({ icon, label, active, onClick }: { icon: React.ReactNode; labe
 
 export function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
+  const t = useLocale().toolbar;
+  const tp = useLocale().palettes;
 
   return (
-    <FloatingPalette title="View" icon={<Eye size={12} />} defaultCollapsed>
-      <ToggleRow icon={<Camera size={13} />} label="Panoramas" active={showMarkers} onClick={() => setShowMarkers(!showMarkers)} />
+    <FloatingPalette title={tp.view} icon={<Eye size={12} />} defaultCollapsed>
+      <ToggleRow icon={<Camera size={13} />} label={t.panoramas} active={showMarkers} onClick={() => setShowMarkers(!showMarkers)} />
 
-      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Navigation</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">{tp.navigation}</p>
       <div className="flex gap-1">
-        <ModeBtn icon={<Orbit size={14} />} label="Orbit" active={navigationMode === "orbit"} onClick={() => setNavigationMode("orbit")} />
-        <ModeBtn icon={<Rotate3d size={14} />} label="Free" active={navigationMode === "free"} onClick={() => setNavigationMode("free")} />
-        <ModeBtn icon={<Map size={14} />} label="Pan" active={navigationMode === "pan"} onClick={() => setNavigationMode("pan")} />
+        <ModeBtn icon={<Orbit size={14} />} label={t.navOrbit} active={navigationMode === "orbit"} onClick={() => setNavigationMode("orbit")} />
+        <ModeBtn icon={<Rotate3d size={14} />} label={t.navFree} active={navigationMode === "free"} onClick={() => setNavigationMode("free")} />
+        <ModeBtn icon={<Map size={14} />} label={t.navPan} active={navigationMode === "pan"} onClick={() => setNavigationMode("pan")} />
       </div>
 
-      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Projection</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">{tp.projection}</p>
       <div className="flex gap-1">
-        <ModeBtn icon={<Box size={14} />} label="Perspective" active={projection === "perspective"} onClick={() => setProjection("perspective")} />
-        <ModeBtn icon={<Square size={14} />} label="Ortho" active={projection === "orthographic"} onClick={() => setProjection("orthographic")} />
+        <ModeBtn icon={<Box size={14} />} label={t.camPerspective} active={projection === "perspective"} onClick={() => setProjection("perspective")} />
+        <ModeBtn icon={<Square size={14} />} label={t.camOrthographic} active={projection === "orthographic"} onClick={() => setProjection("orthographic")} />
       </div>
     </FloatingPalette>
   );

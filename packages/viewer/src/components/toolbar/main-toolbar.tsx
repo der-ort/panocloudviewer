@@ -4,6 +4,7 @@ import React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useLocale } from "../../i18n/locale-context";
 import { ViewControls } from "./view-controls";
 import { DisplayControls, ViewModeControls } from "./display-controls";
 import { ExportTools } from "./export-tools";
@@ -36,6 +37,7 @@ interface MainToolbarProps {
 
 export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: MainToolbarProps) {
   const { uiMode } = useViewer();
+  const t = useLocale().toolbar;
 
   const isPro = uiMode === "professional";
 
@@ -55,7 +57,7 @@ export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: Main
             icon={<SlidersHorizontal size={14} />}
             active={renderSettingsOpen}
             onClick={onToggleRenderSettings}
-            title="Settings"
+            title={t.settings}
           />
         )}
       </ToolbarSection>
@@ -84,6 +86,7 @@ export function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarI
   return (
     <button
       title={title}
+      aria-label={title}
       onClick={onClick}
       className={cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",

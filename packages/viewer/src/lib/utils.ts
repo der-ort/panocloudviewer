@@ -28,6 +28,7 @@ export const pcvChromeScaleStyle = { zoom: "var(--pcv-scale, 1)" } as CSSPropert
 // Formatting helpers live in the headless core; re-exported here so existing
 // `../lib/utils` imports across the UI keep working unchanged.
 export {
+  formatNumber,
   formatLength,
   formatArea,
   formatVolume,

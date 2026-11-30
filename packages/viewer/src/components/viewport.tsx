@@ -30,6 +30,7 @@ export function Viewport({ className }: ViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
   const t = useLocale().viewport;
+  const numberLocale = useLocale().numberLocale;
 
   const {
     config,
@@ -134,6 +135,7 @@ export function Viewport({ className }: ViewportProps) {
 
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
+    measureMgr.numberLocale = numberLocale;
     measureMgr.onChange = (list) => setMeasurementList(list);
 
     const markerMgr = new MarkerManager(sm.scene);

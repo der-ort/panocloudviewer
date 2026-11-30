@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Search, Navigation, Eye, EyeOff } from "lucide-react";
-import { cn } from "../../lib/utils";
+import { cn, formatNumber } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
@@ -12,6 +12,7 @@ export function PanoPanel() {
   const { cameras } = useData();
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -102,7 +103,7 @@ export function PanoPanel() {
                 <p className="text-xs font-mono truncate text-foreground">{cam.name}</p>
                 {cam.position && (
                   <p className="text-xs text-muted-foreground font-mono">
-                    {cam.position.x.toFixed(1)}, {cam.position.y.toFixed(1)}, {cam.position.z.toFixed(1)}
+                    {[cam.position.x, cam.position.y, cam.position.z].map(v => formatNumber(v, 1, lang)).join("; ")}
                   </p>
                 )}
               </div>

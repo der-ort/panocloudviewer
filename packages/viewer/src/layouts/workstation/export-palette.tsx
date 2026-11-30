@@ -4,19 +4,21 @@ import React, { useState, useCallback } from "react";
 import { Download, Image } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useLocale } from "../../i18n/locale-context";
 import { ExportManager } from "@der-ort/pano-cloud-viewer-core";
 import { FloatingPalette } from "./floating-palette";
 import type { ExportView, ExportFormat } from "@der-ort/pano-cloud-viewer-core";
 
-const VIEWS: { value: ExportView; label: string }[] = [
-  { value: "top", label: "Top" },
-  { value: "front", label: "Front" },
-  { value: "side", label: "Side" },
-  { value: "back", label: "Back" },
+const VIEWS: { value: ExportView; label: "viewTop" | "viewFront" | "viewSide" | "viewBack" }[] = [
+  { value: "top", label: "viewTop" },
+  { value: "front", label: "viewFront" },
+  { value: "side", label: "viewSide" },
+  { value: "back", label: "viewBack" },
 ];
 
 export function ExportPalette() {
   const { exporter } = useViewer();
+  const t = useLocale().exportPanel;
   const [view, setView] = useState<ExportView>("top");
   const [scale, setScale] = useState<1 | 2 | 4>(2);
   const [format, setFormat] = useState<ExportFormat>("png");
@@ -35,14 +37,14 @@ export function ExportPalette() {
   }, [exporter, view, scale, bg, format]);
 
   return (
-    <FloatingPalette title="Export" icon={<Image size={12} />} defaultCollapsed>
+    <FloatingPalette title={t.title} icon={<Image size={12} />} defaultCollapsed>
       <div className="flex gap-1">
         {VIEWS.map(v => (
           <button key={v.value} onClick={() => setView(v.value)} className={cn(
             "text-xs px-2 py-0.5 rounded transition-colors",
             view === v.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
           )}>
-            {v.label}
+            {t[v.label]}
           </button>
         ))}
       </div>
@@ -76,7 +78,7 @@ export function ExportPalette() {
             "text-xs px-1.5 py-0.5 rounded transition-colors",
             bg === b ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
           )}>
-            {b === "transparent" ? "Alpha" : b}
+            {b === "transparent" ? t.bgTransparent : b === "white" ? t.bgWhite : t.bgBlack}
           </button>
         ))}
       </div>
@@ -91,7 +93,7 @@ export function ExportPalette() {
         )}
       >
         <Download size={12} />
-        {exporting ? "Exporting..." : "Download"}
+        {exporting ? t.exporting : t.download}
       </button>
     </FloatingPalette>
   );

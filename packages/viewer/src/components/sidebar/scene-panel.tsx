@@ -4,13 +4,23 @@ import React from "react";
 import { CloudCog, Ruler, Trash2 } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { useData } from "../../providers/data-provider";
+import { formatNumber } from "../../lib/utils";
 import { ClipToolbar } from "../toolbar/clip-toolbar";
 import { confirmClearAll } from "../../lib/confirm-clear";
 
 export function ScenePanel() {
   const { measurementList, measurementManager, setMeasurementList, loader, uiMode } = useViewer();
   const t = useLocale().scenePanel;
-  const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
+  const tm = useLocale().measurementsPanel;
+  const confirmQuestion = tm.confirmClearAll;
+  const lang = useLocale().numberLocale;
+  const deleteLabel = useLocale().clipToolbar.delete;
+  const { metadata } = useData();
+  const typeLabel: Record<string, string> = {
+    point: tm.typePoint, distance: tm.typeDistance, height: tm.typeHeight,
+    area: tm.typeArea, volume: tm.typeVolume, angle: tm.typeAngle, profile: tm.typeProfile,
+  };
 
   // The section (clipping) tool is Professional-only — it's gated the same way
   // in the tool rail — so don't advertise "Sections" in the sidebar in Lite mode.
@@ -35,7 +45,7 @@ export function ScenePanel() {
         {loader?.getPointCloud() ? (
           <div className="flex items-center gap-2 py-1">
             <CloudCog size={12} className="text-[hsl(var(--brand))] shrink-0" />
-            <span className="flex-1 truncate font-mono text-foreground">pointcloud</span>
+            <span className="flex-1 truncate font-mono text-foreground">{metadata?.name || t.pointClouds}</span>
           </div>
         ) : (
           <p className="text-muted-foreground text-xs">{t.noCloudLoaded}</p>
@@ -58,12 +68,14 @@ export function ScenePanel() {
           measurementList.map(m => (
             <div key={m.id} className="flex items-center gap-1.5 py-0.5 group">
               <Ruler size={11} className="text-muted-foreground shrink-0" />
-              <span className="flex-1 truncate font-mono text-foreground capitalize">{m.type}</span>
+              <span className="flex-1 truncate text-foreground">{typeLabel[m.type] ?? m.label}</span>
               {m.value !== undefined && (
-                <span className="font-mono text-xs text-[hsl(var(--brand))]">{m.value.toFixed(2)}</span>
+                <span className="font-mono text-xs text-[hsl(var(--brand))]">{formatNumber(m.value, 2, lang)}</span>
               )}
               <button
                 onClick={() => deleteMeasurement(m.id)}
+                title={deleteLabel}
+                aria-label={deleteLabel}
                 className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
               >
                 <Trash2 size={10} />

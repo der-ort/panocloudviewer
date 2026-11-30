@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
-import { budgetSliderRange } from "../../lib/utils";
+import { budgetSliderRange, formatNumber } from "../../lib/utils";
 import type { ColorMode } from "@der-ort/pano-cloud-viewer-core";
 import type { CameraProjection, NavigationMode } from "@der-ort/pano-cloud-viewer-core";
 
@@ -165,6 +165,7 @@ export function DisplayControls() {
   // Budget slider scales with the loaded cloud — no fixed 10M cap.
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [quality, setQuality] = useState("balanced");
 
   const isPro = uiMode === "professional";
@@ -245,7 +246,7 @@ export function DisplayControls() {
             className="pcv-slider w-16"
             title={t.pointBudgetTitle(pointBudget / 1e6)}
           />
-          <span className="w-8 text-right tabular-nums">{(pointBudget / 1e6).toFixed(0)}M</span>
+          <span className="w-8 text-right tabular-nums">{formatNumber(pointBudget / 1e6, 0, lang)}M</span>
         </label>
       )}
 

@@ -120,6 +120,8 @@ interface ViewerConfig {
      * Defaults to `"photo-sphere-viewer"`.
      */
     panoEngine?: PanoEngine;
+    /** Show the Pannellum / PSV switch in the panorama header (default false: a developer tool). */
+    showPanoEngineSwitch?: boolean;
 }
 type ActiveTool = "none" | "measure-point" | "measure-distance" | "measure-height" | "measure-area" | "measure-volume" | "measure-angle" | "measure-profile" | "section-box" | "section-plane" | "annotate";
 type NavigationMode = "orbit" | "free" | "pan";
@@ -1255,6 +1257,8 @@ declare function exportMeasurementsCSV(measurements: Measurement[]): string;
  * Pass a partial override via `createLocale(en, overrides)` or supply a complete object.
  */
 interface ViewerLocale {
+    /** BCP 47 language numbers are written in (Intl.NumberFormat), e.g. "de-DE". */
+    numberLocale: string;
     toolbar: {
         viewFit: string;
         viewTop: string;
@@ -1307,6 +1311,7 @@ interface ViewerLocale {
         camOrthographic: string;
         camPerspectiveTitle: string;
         camOrthographicTitle: string;
+        settings: string;
     };
     exportPanel: {
         exportImageTitle: string;
@@ -1342,6 +1347,11 @@ interface ViewerLocale {
         clipModeKeepInside: string;
         clipModeKeepOutside: string;
         removeClipBox: string;
+        deselectClipBox: string;
+        editClipBox: string;
+        clipBox: string;
+        clipPlane: string;
+        cancelMeasurement: string;
     };
     sidebar: {
         tabLayers: string;
@@ -1350,6 +1360,8 @@ interface ViewerLocale {
         tabMeasurements: string;
         tabClassification: string;
         tabScenes: string;
+        collapse: string;
+        expand: string;
     };
     scenePanel: {
         pointClouds: string;
@@ -1388,6 +1400,7 @@ interface ViewerLocale {
         typeVolume: string;
         typeAngle: string;
         typeProfile: string;
+        clickToRename: string;
     };
     viewport: {
         overview: string;
@@ -1424,6 +1437,9 @@ interface ViewerLocale {
         elevMax: string;
         opacity: string;
         reset: string;
+        display: string;
+        measurementsAndMarkers: string;
+        close: string;
     };
     scenesPanel: {
         saveScene: string;
@@ -1434,6 +1450,31 @@ interface ViewerLocale {
         restore: string;
         exportJson: string;
         importJson: string;
+        defaultName: (n: number) => string;
+        doubleClickToRename: string;
+        deleteScene: string;
+        clipCount: (n: number) => string;
+        animation: string;
+        flyTime: string;
+        stay: string;
+        easing: string;
+        easeSmooth: string;
+        easeLinear: string;
+        easeInOut: string;
+        videoBackground: string;
+        bgCurrent: string;
+        bgWhite: string;
+        bgBlack: string;
+        bgTransparent: string;
+        loop: string;
+        play: string;
+        stop: string;
+        video: string;
+        videoTitle: string;
+        rendering: (percent: number) => string;
+        needTwoScenes: string;
+        recordingFailed: string;
+        seconds: (s: number) => string;
     };
     displaySettings: {
         title: string;
@@ -1453,6 +1494,10 @@ interface ViewerLocale {
         markerScale: string;
         markerOpacity: string;
         markerLabelScale: string;
+        markerLabels: string;
+        markerLabelHover: string;
+        markerLabelAlways: string;
+        markerLabelHidden: string;
     };
     about: {
         title: string;
@@ -1461,9 +1506,22 @@ interface ViewerLocale {
         engineLabel: string;
         panoramasLabel: string;
         uiLabel: string;
+        versionTitle: string;
+        georeference: string;
+        georeferenced: string;
+        notGeoreferenced: string;
     };
     panoViewer: {
         close: string;
+    };
+    /** Section headings of the workstation layout's floating palettes. */
+    palettes: {
+        tools: string;
+        view: string;
+        measure: string;
+        clipping: string;
+        navigation: string;
+        projection: string;
     };
     /** Clip management toolbar strings */
     clipToolbar: {
@@ -1658,7 +1716,7 @@ interface PanoCloudViewerProps {
     /**
      * Override UI strings for internationalisation.
      * Import a built-in locale (`en`, `de`) or supply a custom `ViewerLocale` object.
-     * Defaults to English when omitted.
+     * Defaults to German when omitted.
      *
      * @example
      * import { de } from '@der-ort/pano-cloud-viewer/i18n';
@@ -1685,6 +1743,11 @@ interface PanoCloudViewerProps {
      * <PanoCloudViewer source={source} panoEngine="pannellum" />
      */
     panoEngine?: PanoEngine;
+    /**
+     * Show the switch between the two panorama engines in the panorama header.
+     * Default `false`: it is for comparing engines, not for customers.
+     */
+    showPanoEngineSwitch?: boolean;
     /**
      * Scale factor for the UI chrome (toolbars, tool-rail, sidebar, floating
      * palettes, dialogs / overlay panels, status bar).
@@ -1729,7 +1792,7 @@ interface PanoCloudViewerProps {
      */
     components?: Partial<ViewerComponents>;
 }
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, uiScale, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;
@@ -2060,6 +2123,7 @@ interface LocaleProviderProps {
     locale?: ViewerLocale;
     children: ReactNode;
 }
+/** German unless the host passes another locale (`en`, or its own). */
 declare function LocaleProvider({ locale, children }: LocaleProviderProps): react_jsx_runtime.JSX.Element;
 
 declare const en: ViewerLocale;

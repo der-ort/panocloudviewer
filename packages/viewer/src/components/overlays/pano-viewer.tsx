@@ -4,11 +4,13 @@ import React, { useEffect, useRef } from "react";
 import { X, Navigation } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { formatCoord } from "../../lib/utils";
 import { getPanoEngine, type PanoEngineInstance } from "./pano-engines";
 
 export function PanoViewer() {
-  const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine } = useViewer();
+  const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine, config } = useViewer();
   const tPano = useLocale().panoViewer;
+  const lang = useLocale().numberLocale;
   const containerRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<PanoEngineInstance | null>(null);
 
@@ -49,13 +51,14 @@ export function PanoViewer() {
           <span className="text-sm font-mono text-white">{selectedCamera.name}</span>
           {selectedCamera.position && (
             <span className="text-xs text-white/50 font-mono hidden sm:block">
-              {selectedCamera.position.x.toFixed(2)}, {selectedCamera.position.y.toFixed(2)}, {selectedCamera.position.z.toFixed(2)}
+              {formatCoord(selectedCamera.position.x, selectedCamera.position.y, selectedCamera.position.z, 2, lang)}
             </span>
           )}
         </div>
         <div className="flex items-center gap-2">
-          {/* Engine switch — A/B compare Pannellum vs Photo Sphere Viewer */}
-          <div className="flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono">
+          {/* Engine switch — A/B compare Pannellum vs Photo Sphere Viewer. A
+              developer tool: shown only when the host asks for it. */}
+          {config.showPanoEngineSwitch && <div className="flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono">
             {(["pannellum", "photo-sphere-viewer"] as const).map((eng) => (
               <button
                 key={eng}
@@ -70,11 +73,12 @@ export function PanoViewer() {
                 {eng === "pannellum" ? "Pannellum" : "PSV"}
               </button>
             ))}
-          </div>
+          </div>}
           <button
             onClick={() => setSelectedCamera(null)}
             className="text-white/70 hover:text-white transition-colors p-1"
             title={tPano.close}
+            aria-label={tPano.close}
           >
             <X size={18} />
           </button>

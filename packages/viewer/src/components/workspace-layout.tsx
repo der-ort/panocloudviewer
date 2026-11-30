@@ -62,6 +62,7 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
+  const tSidebar = useLocale().sidebar;
 
   const isPro = uiMode === "professional";
 
@@ -142,8 +143,8 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
         {/* Chevron handle on the sidebar's left edge — the only sidebar toggle */}
         <button
           onClick={() => setSidebarOpen(o => !o)}
-          title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+          title={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
+          aria-label={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
           className={cn(
             "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
             "flex items-center justify-center w-7 h-16 rounded-l-lg",
@@ -168,10 +169,7 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
             {metadata && <span>{t.statusPts(metadata.points / 1e6)}</span>}
             <span>{t.statusBudget(pointBudget / 1e6)}</span>
             <StatusFps />
-
-            {activeTool !== "none" && (
-              <span className="text-[hsl(var(--brand))]">{activeTool}</span>
-            )}
+            {/* No active-tool readout: the viewport's hint already names the tool. */}
           </div>
         </GlassCard>
       </div>

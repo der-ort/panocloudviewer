@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useLocale } from "../../i18n/locale-context";
 import { MinimalSettingsPopover } from "./minimal-settings-popover";
 import type { ActiveTool } from "@der-ort/pano-cloud-viewer-core";
 
@@ -34,6 +35,7 @@ function GlassButton({
   return (
     <button
       title={title}
+      aria-label={title}
       onClick={onClick}
       className={cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
@@ -63,6 +65,8 @@ export function MinimalToolbar() {
     showMagnifier,
     setShowMagnifier,
   } = useViewer();
+  const t = useLocale().toolbar;
+  const tRail = useLocale().toolRail;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -94,19 +98,19 @@ export function MinimalToolbar() {
         >
           <GlassButton
             icon={<Orbit size={16} />}
-            title="Orbit"
+            title={t.navOrbitTitle}
             active={navigationMode === "orbit"}
             onClick={() => setNavigationMode("orbit")}
           />
           <GlassButton
             icon={<Rotate3d size={16} />}
-            title="Free rotate"
+            title={t.navFreeTitle}
             active={navigationMode === "free"}
             onClick={() => setNavigationMode("free")}
           />
           <GlassButton
             icon={<Map size={16} />}
-            title="Pan / Map"
+            title={t.navPanTitle}
             active={navigationMode === "pan"}
             onClick={() => setNavigationMode("pan")}
           />
@@ -115,7 +119,7 @@ export function MinimalToolbar() {
 
           <GlassButton
             icon={<Maximize size={16} />}
-            title="Fit to view"
+            title={t.viewFit}
             onClick={fitToView}
           />
 
@@ -123,19 +127,19 @@ export function MinimalToolbar() {
 
           <GlassButton
             icon={<Ruler size={16} />}
-            title="Distance"
+            title={tRail.measureDistance}
             active={activeTool === "measure-distance"}
             onClick={() => toggleMeasure("measure-distance")}
           />
           <GlassButton
             icon={<ArrowUpDown size={16} />}
-            title="Height"
+            title={tRail.measureHeight}
             active={activeTool === "measure-height"}
             onClick={() => toggleMeasure("measure-height")}
           />
           <GlassButton
             icon={<Pentagon size={16} />}
-            title="Area"
+            title={tRail.measureArea}
             active={activeTool === "measure-area"}
             onClick={() => toggleMeasure("measure-area")}
           />
@@ -148,13 +152,13 @@ export function MinimalToolbar() {
                   measurement tool is active (its only useful moment). */}
               <GlassButton
                 icon={<ZoomIn size={16} />}
-                title="Magnifier (zoom while picking)"
+                title={tRail.magnifier}
                 active={showMagnifier}
                 onClick={() => setShowMagnifier(!showMagnifier)}
               />
               <GlassButton
                 icon={<X size={16} />}
-                title="Cancel measurement"
+                title={tRail.cancelMeasurement}
                 onClick={() => setActiveTool("none")}
                 className="text-red-400/80 hover:text-red-400 hover:bg-red-500/10"
               />
@@ -165,7 +169,7 @@ export function MinimalToolbar() {
 
           <GlassButton
             icon={<Settings size={16} />}
-            title="View settings"
+            title={t.settings}
             active={settingsOpen}
             onClick={() => setSettingsOpen(!settingsOpen)}
           />

@@ -136,6 +136,8 @@ export interface ViewerConfig {
    * Defaults to `"photo-sphere-viewer"`.
    */
   panoEngine?: PanoEngine;
+  /** Show the Pannellum / PSV switch in the panorama header (default false: a developer tool). */
+  showPanoEngineSwitch?: boolean;
 }
 
 export type ActiveTool =

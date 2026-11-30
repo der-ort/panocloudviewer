@@ -24,6 +24,8 @@ function RailBtn({ icon, title, active, onClick, disabled, compact }: RailBtnPro
   return (
     <button
       title={title}
+      aria-label={title}
+      aria-pressed={active}
       onClick={onClick}
       disabled={disabled}
       className={cn(
@@ -46,13 +48,15 @@ function Divider() {
 
 // ── Measurement tool definitions grouped by category ─────────────────────────
 
-const BASIC_MEASURES: { type: MeasurementType; tool: ActiveTool; icon: React.ReactNode; titleKey: string }[] = [
+type MeasureKey = "measurePoint" | "measureDistance" | "measureHeight" | "measureArea" | "measureVolume" | "measureAngle" | "measureProfile";
+
+const BASIC_MEASURES: { type: MeasurementType; tool: ActiveTool; icon: React.ReactNode; titleKey: MeasureKey }[] = [
   { type: "point",    tool: "measure-point",    icon: <MapPin size={15} />,      titleKey: "measurePoint" },
   { type: "distance", tool: "measure-distance", icon: <Ruler size={15} />,       titleKey: "measureDistance" },
   { type: "height",   tool: "measure-height",   icon: <ArrowUpDown size={15} />, titleKey: "measureHeight" },
 ];
 
-const ADVANCED_MEASURES: { type: MeasurementType; tool: ActiveTool; icon: React.ReactNode; titleKey: string }[] = [
+const ADVANCED_MEASURES: { type: MeasurementType; tool: ActiveTool; icon: React.ReactNode; titleKey: MeasureKey }[] = [
   { type: "area",    tool: "measure-area",    icon: <Pentagon size={15} />,  titleKey: "measureArea" },
   { type: "volume",  tool: "measure-volume",  icon: <Package size={15} />,   titleKey: "measureVolume" },
   { type: "angle",   tool: "measure-angle",   icon: <Triangle size={15} />,  titleKey: "measureAngle" },
@@ -106,7 +110,7 @@ export function ToolRail() {
         <RailBtn
           key={def.tool}
           icon={def.icon}
-          title={(t as unknown as Record<string, string>)[def.titleKey] ?? def.type}
+          title={t[def.titleKey]}
           active={activeTool === def.tool}
           onClick={() => toggle(def.tool)}
         />
@@ -121,7 +125,7 @@ export function ToolRail() {
             <RailBtn
               key={def.tool}
               icon={def.icon}
-              title={(t as unknown as Record<string, string>)[def.titleKey] ?? def.type}
+              title={t[def.titleKey]}
               active={activeTool === def.tool}
               onClick={() => toggle(def.tool)}
             />
@@ -150,7 +154,7 @@ export function ToolRail() {
 
           <RailBtn
             icon={<BoxSelect size={15} />}
-            title={!hasClipBox ? t.drawClipBox : clipSelected ? "Deselect section (crop stays active)" : "Edit section"}
+            title={!hasClipBox ? t.drawClipBox : clipSelected ? t.deselectClipBox : t.editClipBox}
             active={clipSelected}
             onClick={toggleClipBox}
           />

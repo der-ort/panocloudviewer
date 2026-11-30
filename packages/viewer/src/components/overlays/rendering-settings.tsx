@@ -48,6 +48,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
   const { resolvedTheme, toggleTheme } = useTheme();
   const t = useLocale().renderingSettings;
   const tb = useLocale().toolbar;
+  const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? undefined });
 
@@ -146,11 +147,13 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
       >
         <div className="flex items-center gap-2">
           <SlidersHorizontal size={14} className="text-[hsl(var(--brand))]" />
-          <span className="text-xs font-bold">Settings</span>
+          <span className="text-xs font-bold">{tb.settings}</span>
         </div>
         <button
           onClick={onClose}
           onMouseDown={(e) => e.stopPropagation()}
+          title={t.close}
+          aria-label={t.close}
           className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
         >
           <X size={14} />
@@ -159,7 +162,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
 
       <div className="p-3 space-y-4 text-xs">
         {/* ── Display ────────────────────────────────────────────── */}
-        <Section title="Display">
+        <Section title={t.display}>
           <div className="grid grid-cols-2 gap-1">
             {COLOR_MODES.map(cm => (
               <button
@@ -238,28 +241,28 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
         {/* ── Measurements & markers ─────────────────────────────── */}
         {/* Live writes to viewer.displaySettings — the viewport syncs the
             managers on every change, so these apply in real time. */}
-        <Section title="Measurements & markers">
-          <Slider label="Label size" value={display.measurementLabelScale} min={0.3} max={2.5} step={0.1}
+        <Section title={t.measurementsAndMarkers}>
+          <Slider label={td.labelScale} value={display.measurementLabelScale} min={0.3} max={2.5} step={0.1}
             unit="×" decimals={1} onChange={v => updateDisplay("measurementLabelScale", v)} />
           <Slider label={tb.size} value={display.measurementSphereRadius} min={0.05} max={0.4} step={0.01}
             scale={0.15} unit="×" decimals={1} onChange={v => updateDisplay("measurementSphereRadius", v)} />
-          <Slider label="Pin size" value={display.markerSphereScale} min={0.4} max={2} step={0.1}
+          <Slider label={td.markerScale} value={display.markerSphereScale} min={0.4} max={2} step={0.1}
             unit="×" decimals={1} onChange={v => updateDisplay("markerSphereScale", v)} />
-          <Slider label="Pin opacity" value={display.markerSphereOpacity} min={0.2} max={1} step={0.05}
+          <Slider label={td.markerOpacity} value={display.markerSphereOpacity} min={0.2} max={1} step={0.05}
             onChange={v => updateDisplay("markerSphereOpacity", v)} />
           <div className="flex items-center gap-2">
-            <span className="w-16 text-muted-foreground shrink-0">Pin labels</span>
+            <span className="w-16 text-muted-foreground shrink-0">{td.markerLabels}</span>
             <div className="flex-1 flex items-center gap-1">
-              {(["hover", "always", "hidden"] as const).map(mode => (
+              {([["hover", td.markerLabelHover], ["always", td.markerLabelAlways], ["hidden", td.markerLabelHidden]] as const).map(([mode, label]) => (
                 <button key={mode}
                   onClick={() => updateDisplay("markerLabelMode", mode)}
                   className={
                     (display.markerLabelMode ?? "hover") === mode
-                      ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize"
-                      : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize"
+                      ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
+                      : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }
                 >
-                  {mode}
+                  {label}
                 </button>
               ))}
             </div>
@@ -267,11 +270,11 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
         </Section>
 
         {/* ── Theme ──────────────────────────────────────────────── */}
-        <Section title="Theme">
+        <Section title={tb.theme}>
           <button onClick={toggleTheme}
             className="w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors">
             {resolvedTheme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
-            <span className="text-[11px]">{resolvedTheme === "dark" ? "Switch to light" : "Switch to dark"}</span>
+            <span className="text-[11px]">{resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark}</span>
           </button>
         </Section>
       </div>
@@ -327,22 +330,24 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
  * fiddling the handle. Keeps local text state while focused so mid-edit input
  * (e.g. "1.") isn't clobbered; syncs to the external value otherwise; commits
  * clamped to [min,max]. `scale` lets the box show/accept a friendlier unit
- * (e.g. budget in millions).
+ * (e.g. budget in millions). Written and read in the locale's number format
+ * (a text box: `type="number"` takes only a decimal point), so German reads
+ * and accepts "1,5".
  */
 function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
   value: number; min: number; max: number; step: number;
   scale: number; unit?: string; decimals: number; onCommit: (v: number) => void;
 }) {
-  const fmt = (v: number) => {
-    const s = (v / scale).toFixed(decimals);
-    return s.includes(".") ? s.replace(/\.?0+$/, "") : s; // trim trailing zeros
-  };
+  const lang = useLocale().numberLocale;
+  // Trailing zeros trimmed; no grouping, so a typed value parses back.
+  const fmt = (v: number) =>
+    new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
   const [text, setText] = React.useState(() => fmt(value));
   const [editing, setEditing] = React.useState(false);
   React.useEffect(() => { if (!editing) setText(fmt(value)); }, [value, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const commit = (s: string) => {
-    const n = parseFloat(s);
+    const n = parseFloat(s.replace(",", "."));
     if (!Number.isFinite(n)) return;
     onCommit(Math.min(max, Math.max(min, n * scale)));
   };
@@ -350,11 +355,8 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
   return (
     <div className="flex items-center gap-0.5 shrink-0">
       <input
-        type="number"
+        type="text"
         inputMode="decimal"
-        min={min / scale}
-        max={max / scale}
-        step={step / scale}
         value={text}
         onFocus={() => setEditing(true)}
         onChange={e => { setText(e.target.value); commit(e.target.value); }}
