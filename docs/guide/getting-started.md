@@ -17,7 +17,7 @@
 - View export — save the current view, or render orthographic top / front / side / back to PNG / JPEG
 - 2D minimap overlay and always-on world-axis widget
 - Navigation modes (orbit / free / pan) plus a perspective / orthographic projection axis
-- Dark / light / system theming, English + German locales, mobile-responsive layout
+- Dark / light / system theming, German (default) + English locales with locale-aware number formatting, mobile-responsive layout
 - Custom UI via render prop and action hooks
 
 ---
@@ -127,7 +127,7 @@ interface PanoCloudViewerProps {
   /** Extra CSS class applied to the root element */
   className?: string;
 
-  /** UI language override (import `en` or `de`, or supply your own). Default: English */
+  /** UI language (import `de` or `en`, or supply your own). Default: German — numbers as `1.234,56`, coordinates `X: 1,23; Y: 4,56` */
   locale?: ViewerLocale;
 
   /** UI complexity: 'professional' (default, full toolset) or 'lite' */
@@ -135,6 +135,9 @@ interface PanoCloudViewerProps {
 
   /** 360° panorama engine. Default: 'photo-sphere-viewer' */
   panoEngine?: 'photo-sphere-viewer' | 'pannellum';
+
+  /** Show the Pannellum / PSV switch in the panorama header. Default: false (developer tool) */
+  showPanoEngineSwitch?: boolean;
 
   /** Scale factor for the UI chrome only (not the canvas). Default: 1 */
   uiScale?: number;

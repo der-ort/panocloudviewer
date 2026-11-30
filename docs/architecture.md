@@ -165,7 +165,7 @@ Applies the resolved theme as a class on `document.documentElement` (`dark` or `
 
 ### `LocaleProvider`
 
-Provides the active `ViewerLocale` object via context. If no `locale` prop is passed to `<PanoCloudViewer>`, the English locale (`en`) is used by default. Components destructure specific sections: `const t = useLocale().toolbar` to avoid re-rendering when unrelated sections change.
+Provides the active `ViewerLocale` object via context. If no `locale` prop is passed to `<PanoCloudViewer>`, the German locale (`de`) is used by default. German is the default. Numbers are written with `Intl.NumberFormat` in the locale's `numberLocale` (`"de-DE"`: `1.234,56 m`; `"en-US"`: `1,234.56 m`), and coordinates separate their axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`) because the comma is the German decimal separator. Components destructure specific sections: `const t = useLocale().toolbar` to avoid re-rendering when unrelated sections change.
 
 ---
 
@@ -441,7 +441,7 @@ Both fixes are necessary. `outputColorEncoding=1` must also be re-applied after 
 
 ## 12. Panorama Overlay — Pluggable Engine
 
-When a camera marker is opened (`selectedCamera` is set), `<PanoViewer>` renders a full-screen 360° overlay. The rendering engine is **pluggable** via the `panoEngine` config field / prop (`"photo-sphere-viewer"` default, `"pannellum"` fallback), and is switchable at runtime through `useViewer().setPanoEngine` — the overlay header carries an A/B toggle.
+When a camera marker is opened (`selectedCamera` is set), `<PanoViewer>` renders a full-screen 360° overlay. The rendering engine is **pluggable** via the `panoEngine` config field / prop (`"photo-sphere-viewer"` default, `"pannellum"` fallback), and is switchable at runtime through `useViewer().setPanoEngine` — the overlay header carries an A/B toggle only when the host passes `showPanoEngineSwitch` (default `false`).
 
 Engine adapters live in `packages/viewer/src/components/overlays/pano-engines/`. Each exports a `PanoEngineInit` — `(container, camera) => Promise<{ destroy() }>`; `getPanoEngine(engine)` maps the config value to its adapter.
 
@@ -461,9 +461,9 @@ The i18n system is a simple context-provided dictionary, with no runtime locale 
 ### Architecture
 
 ```
-ViewerLocale (interface)   ← full type definition in i18n/types.ts
-  en (object)              ← i18n/en.ts — English strings
-  de (object)              ← i18n/de.ts — German strings
+ViewerLocale (interface)   ← full type definition in i18n/types.ts (numberLocale + palettes required since 0.3.0)
+  de (object)              ← i18n/de.ts — German strings (default), numberLocale "de-DE"
+  en (object)              ← i18n/en.ts — English strings, numberLocale "en-US"
 
 LocaleProvider             ← i18n/locale-context.tsx
   accepts: locale?: ViewerLocale
@@ -476,13 +476,13 @@ useLocale()                ← hook — returns active ViewerLocale
 Some locale values are functions to support inline interpolation without a full i18n library:
 ```typescript
 statusPts: (millions: number) => string
-// en: (n) => `${n.toFixed(1)}M pts`
+// en: (m) => `${formatNumber(m, 1, "en-US")}M pts`   (never toFixed: German writes 1,5)
 ```
 
 ### Adding a new locale
 
 1. Create `packages/viewer/src/i18n/fr.ts` (or your language code).
-2. Export a `const fr: ViewerLocale = { ... }` object implementing every key. Use `en.ts` as the template.
+2. Export a `const fr: ViewerLocale = { ... }` object implementing every key, including `numberLocale: "fr-FR"` and `palettes`. Use `en.ts` as the template.
 3. Pass it to `<PanoCloudViewer locale={fr} />` or to `<LocaleProvider locale={fr}>`.
 4. Optionally export it from `index.ts` alongside `en` and `de`.
 

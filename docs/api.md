@@ -51,9 +51,10 @@ The component fills its container — give the container an explicit size.
 | `source` | `PointCloudSource` | required | Data source (S3, Electron, or local) |
 | `theme` | `"dark" \| "light"` | `"dark"` | Initial color theme |
 | `className` | `string` | `undefined` | Extra CSS class on the root `<div>` |
-| `locale` | `ViewerLocale` | `en` | UI language / string overrides |
+| `locale` | `ViewerLocale` | `de` | UI language / string overrides. German is the default. Numbers are written with `Intl.NumberFormat` in the locale's `numberLocale` (`"de-DE"`: `1.234,56 m`; `"en-US"`: `1,234.56 m`), and coordinates separate their axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`) because the comma is the German decimal separator. |
 | `uiMode` | `UiMode` (`"professional" \| "lite"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles). |
 | `panoEngine` | `PanoEngine` (`"photo-sphere-viewer" \| "pannellum"`) | `"photo-sphere-viewer"` | Which 360° engine renders the panorama overlay. Both load lazily from CDN. Switchable at runtime via `useViewer().setPanoEngine`. |
+| `showPanoEngineSwitch` | `boolean` | `false` | Show the Pannellum / PSV switch in the panorama header. A developer tool: keep it off for customers. |
 | `uiScale` | `number` | `1` | Scales the UI **chrome only** (toolbars, tool-rail, sidebar, floating palettes, dialogs) via a `--pcv-scale` CSS variable + `zoom`. The 3D viewport/canvas stays at full resolution. Use e.g. `1.25` to enlarge controls on large displays. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
@@ -106,10 +107,12 @@ interface ViewerConfig {
   uiMode?: UiMode;
   /** 360° panorama engine (default: "photo-sphere-viewer") */
   panoEngine?: PanoEngine;
+  /** Show the Pannellum / PSV switch in the panorama header (default false). */
+  showPanoEngineSwitch?: boolean;
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, and `panoEngine` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine` and `showPanoEngineSwitch` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 
@@ -260,7 +263,7 @@ All sidebar components must be inside `ViewerProvider` and `DataProvider`.
 
 | Component | Description |
 |---|---|
-| `<PanoViewer>` | Full-screen 360° panorama overlay. Rendered when `selectedCamera` is set in `ViewerProvider`. Engine-pluggable via the `panoEngine` config field / `useViewer().setPanoEngine` — **Photo Sphere Viewer** (default) or **Pannellum** (fallback). Both load lazily from CDN; the overlay header has an A/B engine toggle. |
+| `<PanoViewer>` | Full-screen 360° panorama overlay. Rendered when `selectedCamera` is set in `ViewerProvider`. Engine-pluggable via the `panoEngine` config field / `useViewer().setPanoEngine` — **Photo Sphere Viewer** (default) or **Pannellum** (fallback). Both load lazily from CDN; the overlay header shows an A/B engine toggle only with `showPanoEngineSwitch`. |
 | `<AboutDialog>` | Modal dialog showing library version, engine credits |
 | `<RenderingSettings>` | Slide-out panel for fine-grained rendering adjustments (gamma, brightness, contrast, elevation range, opacity) |
 | `<DisplaySettingsDialog>` | Dialog for choosing a display preset (compact / standard / prominent) affecting measurement and marker sizing |
@@ -1068,12 +1071,13 @@ const adapter = new MyCustomAdapter();
 
 ### `ViewerLocale` interface
 
-The full locale interface. All sections must be provided; use `createLocale(base, overrides)` for partial overrides.
+The full locale interface. All sections must be provided; use `createLocale(base, overrides)` for partial overrides. Since 0.3.0 two members are required: `numberLocale` (a BCP 47 tag, e.g. `"de-DE"`, that every number in the UI is formatted with) and `palettes` (section headings of the workstation layout).
 
 Top-level sections:
 
 | Section | Description |
 |---|---|
+| `numberLocale` | `string` — the language numbers are written in (`Intl.NumberFormat`) |
 | `toolbar` | All toolbar button labels, tooltips, color mode names, navigation mode names |
 | `exportPanel` | Export panel labels and button text |
 | `toolRail` | Measure and section tool labels |
@@ -1087,10 +1091,11 @@ Top-level sections:
 | `scenesPanel` | Scenes panel strings |
 | `about` | About dialog strings |
 | `panoViewer` | Panorama viewer strings |
+| `palettes` | Workstation palette headings (tools, view, measure, clipping, navigation, projection) |
 
 Some values are functions:
 ```typescript
-statusPts: (millions: number) => string    // e.g. (n) => `${n.toFixed(1)}M pts`
+statusPts: (millions: number) => string    // e.g. (m) => `${formatNumber(m, 1, "en-US")}M pts`
 statusBudget: (millions: number) => string
 statusFps: (fps: number) => string
 pointBudgetTitle: (millions: number) => string
@@ -1127,13 +1132,13 @@ import { LocaleProvider } from '@der-ort/pano-cloud-viewer';
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `locale` | `ViewerLocale` | `en` | Active locale dictionary |
+| `locale` | `ViewerLocale` | `de` | Active locale dictionary |
 
 ### Built-in locales
 
 ```typescript
-import { en } from '@der-ort/pano-cloud-viewer';  // English (default)
-import { de } from '@der-ort/pano-cloud-viewer';  // German
+import { de } from '@der-ort/pano-cloud-viewer';  // German (default)
+import { en } from '@der-ort/pano-cloud-viewer';  // English
 ```
 
 ---
@@ -1146,11 +1151,13 @@ Exported from both `@der-ort/pano-cloud-viewer` and `@der-ort/pano-cloud-viewer-
 
 | Function | Signature | Description |
 |---|---|---|
-| `formatLength` | `(meters: number) => string` | Always metric, 2 decimals — e.g. `"1.23 m"` |
-| `formatArea` | `(m2: number) => string` | e.g. `"4.56 m²"` (2 decimals) |
-| `formatVolume` | `(m3: number) => string` | e.g. `"7.89 m³"` (2 decimals) |
-| `formatAngle` | `(radians: number) => string` | e.g. `"45.0°"` |
-| `formatCoord` | `(x: number, y: number, z: number, decimals?: number) => string` | Formatted coordinate string, e.g. `"X: 1.23, Y: 4.56, Z: 7.89"` |
+| `formatNumber` | `(value: number, digits?: number, lang?: string) => string` | `Intl.NumberFormat` with exactly `digits` decimals (default 2); `lang` defaults to `"de-DE"` — e.g. `"1.234,50"` |
+| `parseNumber` | `(text: string, lang?: string) => number` | Reads a number typed in `lang`'s format (`"1,5"` in German, `"1,000"` in English); NaN for trailing text or a misplaced group separator |
+| `formatLength` | `(meters: number, lang?: string) => string` | Always metric, 2 decimals — e.g. `"1,23 m"` (`"1.23 m"` with `"en-US"`) |
+| `formatArea` | `(m2: number, lang?: string) => string` | e.g. `"4,56 m²"` (2 decimals) |
+| `formatVolume` | `(m3: number, lang?: string) => string` | e.g. `"7,89 m³"` (2 decimals) |
+| `formatAngle` | `(radians: number, lang?: string) => string` | e.g. `"45,0°"` |
+| `formatCoord` | `(x: number, y: number, z: number, decimals?: number, lang?: string) => string` | Axes separated by `;` — e.g. `"X: 1,23; Y: 4,56; Z: 7,89"` |
 | `exportMeasurementsCSV` | `(measurements: Measurement[]) => string` | Generate CSV string from measurements (does not download — call `ExportManager.download()` or use `useMeasurementActions().exportCSV()`) |
 
 ### `cn()` utility
