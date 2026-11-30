@@ -1458,6 +1458,12 @@ var init_dist = __esm({
       get snapIndicator() {
         return this._snapCross;
       }
+      /** Write the labels' numbers in another language; redraws the existing ones. */
+      setNumberLocale(lang) {
+        if (lang === this.numberLocale) return;
+        this.numberLocale = lang;
+        this._rebuildAll();
+      }
       /** Apply new display settings and rebuild all existing measurements */
       applyDisplaySettings(settings) {
         this._displaySettings = settings;
@@ -4722,6 +4728,9 @@ function Viewport({ className }) {
   const loaderRef = React26.useRef(null);
   const markerRef = React26.useRef(null);
   const measureRef = React26.useRef(null);
+  React26.useEffect(() => {
+    measureRef.current?.setNumberLocale(numberLocale);
+  }, [numberLocale]);
   const clipRef = React26.useRef(null);
   const animRef = React26.useRef(null);
   const axisRef = React26.useRef(null);
@@ -8612,7 +8621,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "4b1888e \xB7 2026-11-30 15:59Z" ;
+var PCV_BUILD = "25c00c3 \xB7 2026-11-30 16:02Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

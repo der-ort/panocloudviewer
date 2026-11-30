@@ -86,6 +86,13 @@ export class MeasurementManager {
     return this._snapCross;
   }
 
+  /** Write the labels' numbers in another language; redraws the existing ones. */
+  setNumberLocale(lang: string): void {
+    if (lang === this.numberLocale) return;
+    this.numberLocale = lang;
+    this._rebuildAll();
+  }
+
   /** Apply new display settings and rebuild all existing measurements */
   applyDisplaySettings(settings: DisplaySettings): void {
     this._displaySettings = settings;

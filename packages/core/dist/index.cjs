@@ -1371,6 +1371,12 @@ var MeasurementManager = class {
   get snapIndicator() {
     return this._snapCross;
   }
+  /** Write the labels' numbers in another language; redraws the existing ones. */
+  setNumberLocale(lang) {
+    if (lang === this.numberLocale) return;
+    this.numberLocale = lang;
+    this._rebuildAll();
+  }
   /** Apply new display settings and rebuild all existing measurements */
   applyDisplaySettings(settings) {
     this._displaySettings = settings;

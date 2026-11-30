@@ -640,6 +640,8 @@ declare class MeasurementManager {
      * vector crosshair at the same point instead.
      */
     get snapIndicator(): THREE.Sprite | null;
+    /** Write the labels' numbers in another language; redraws the existing ones. */
+    setNumberLocale(lang: string): void;
     /** Apply new display settings and rebuild all existing measurements */
     applyDisplaySettings(settings: DisplaySettings): void;
     /** Rebuild all existing measurement visuals with current display settings */
