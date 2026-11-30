@@ -27,12 +27,21 @@ const SAME = new Set([
   "toolRail.measureGroup", "toolRail.sectionGroup",
   "renderingSettings.gamma", "renderingSettings.elevMin", "renderingSettings.elevMax",
   "uiModes.lite",
-  "classificationPanel.classLabels.8", "classificationPanel.classLabels.10",
 ]);
 
 describe("locales", () => {
   const e = leaves(en);
   const d = leaves(de);
+
+  it("walks the whole locale", () => {
+    expect(Object.keys(e).length).toBeGreaterThanOrEqual(200);
+    expect(Object.keys(d)).toEqual(Object.keys(e));
+  });
+
+  it("allows only words that exist and still match in both languages", () => {
+    const stale = [...SAME].filter((k) => !(k in e) || !(k in d) || e[k] !== d[k]);
+    expect(stale).toEqual([]);
+  });
 
   it("German translates every key English has", () => {
     const untranslated = Object.keys(e).filter((k) => d[k] === e[k] && !SAME.has(k));
