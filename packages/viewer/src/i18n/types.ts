@@ -65,6 +65,8 @@ export interface ViewerLocale {
     camPerspectiveTitle: string;
     camOrthographicTitle: string;
     settings: string;
+    /** Unit after a number of millions (point budget): "M", "Mio.". */
+    millionUnit: string;
   };
   exportPanel: {
     exportImageTitle: string;
@@ -155,6 +157,7 @@ export interface ViewerLocale {
     typeAngle: string;
     typeProfile: string;
     clickToRename: string;
+    delete: string;
   };
   viewport: {
     overview: string;
@@ -187,6 +190,8 @@ export interface ViewerLocale {
     brightness: string;
     contrast: string;
     range: string;
+    rangeFrom: string;
+    rangeTo: string;
     elevMin: string;
     elevMax: string;
     opacity: string;
@@ -229,6 +234,8 @@ export interface ViewerLocale {
     needTwoScenes: string;
     recordingFailed: string;
     seconds: (s: number) => string;
+    /** A whole percentage, 0–100, the way the language writes it ("42 %", "42%"). */
+    percent: (p: number) => string;
   };
   displaySettings: {
     title: string;
@@ -252,6 +259,7 @@ export interface ViewerLocale {
     markerLabelHover: string;
     markerLabelAlways: string;
     markerLabelHidden: string;
+    close: string;
   };
   about: {
     title: string;
@@ -264,6 +272,7 @@ export interface ViewerLocale {
     georeference: string;
     georeferenced: string;
     notGeoreferenced: string;
+    close: string;
   };
   panoViewer: {
     close: string;

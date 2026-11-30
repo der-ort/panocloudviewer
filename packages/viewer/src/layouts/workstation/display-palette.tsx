@@ -74,7 +74,7 @@ export function DisplayPalette() {
         <div>
           <div className="flex justify-between text-xs text-muted-foreground mb-0.5">
             <span>{t.budget}</span>
-            <span>{formatNumber(pointBudget / 1e6, 1, lang)}M</span>
+            <span>{formatNumber(pointBudget / 1e6, 1, lang)} {t.millionUnit}</span>
           </div>
           <input type="range" min={budgetRange.min} max={budgetRange.max} step={budgetRange.step} value={pointBudget}
             onChange={e => { const v = parseInt(e.target.value); setPointBudget(v); loader?.setPointBudget(v); }}

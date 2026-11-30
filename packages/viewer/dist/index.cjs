@@ -3954,11 +3954,13 @@ var init_types = __esm({
 });
 
 // src/i18n/en.ts
-var n; exports.en = void 0;
+var n, percentFormat, pct; exports.en = void 0;
 var init_en = __esm({
   "src/i18n/en.ts"() {
     init_dist();
     n = (v, digits = 1) => formatNumber(v, digits, "en-US");
+    percentFormat = new Intl.NumberFormat("en-US", { style: "percent" });
+    pct = (p) => percentFormat.format(p / 100);
     exports.en = {
       numberLocale: "en-US",
       toolbar: {
@@ -4013,7 +4015,8 @@ var init_en = __esm({
         camOrthographic: "Ortho",
         camPerspectiveTitle: "Perspective camera",
         camOrthographicTitle: "Orthographic camera",
-        settings: "Settings"
+        settings: "Settings",
+        millionUnit: "M"
       },
       exportPanel: {
         exportImageTitle: "Export orthographic image",
@@ -4028,7 +4031,7 @@ var init_en = __esm({
         background: "Background",
         bgWhite: "white",
         bgBlack: "black",
-        bgTransparent: "\u03B1",
+        bgTransparent: "Alpha",
         format: "Format",
         exporting: "Exporting\u2026",
         download: "Download"
@@ -4113,7 +4116,8 @@ var init_en = __esm({
         typeVolume: "Volume",
         typeAngle: "Angle",
         typeProfile: "Profile",
-        clickToRename: "Click to rename"
+        clickToRename: "Click to rename",
+        delete: "Delete measurement"
       },
       viewport: {
         overview: "OVERVIEW",
@@ -4144,6 +4148,8 @@ var init_en = __esm({
         brightness: "Brightness",
         contrast: "Contrast",
         range: "Range",
+        rangeFrom: "Range from",
+        rangeTo: "Range to",
         elevMin: "Min Z",
         elevMax: "Max Z",
         opacity: "Opacity",
@@ -4182,10 +4188,11 @@ var init_en = __esm({
         stop: "Stop",
         video: "Video",
         videoTitle: "Render a 1080p MP4 of one pass (frame by frame)",
-        rendering: (p) => `Rendering 1080p MP4 frame by frame\u2026 ${p} %`,
+        rendering: (p) => `Rendering 1080p MP4 frame by frame\u2026 ${pct(p)}`,
         needTwoScenes: "Save at least two scenes to animate.",
         recordingFailed: "Recording failed. Video recording needs WebCodecs (Chrome or Edge).",
-        seconds: (s) => `${n(s)} s`
+        seconds: (s) => `${n(s)} s`,
+        percent: (p) => pct(p)
       },
       displaySettings: {
         title: "Display Settings",
@@ -4208,7 +4215,8 @@ var init_en = __esm({
         markerLabels: "Labels",
         markerLabelHover: "On hover",
         markerLabelAlways: "Always",
-        markerLabelHidden: "Hidden"
+        markerLabelHidden: "Hidden",
+        close: "Close display settings"
       },
       about: {
         title: "About",
@@ -4220,7 +4228,8 @@ var init_en = __esm({
         versionTitle: "Viewer version \xB7 build",
         georeference: "Georeference:",
         georeferenced: "yes",
-        notGeoreferenced: "no (local coordinates)"
+        notGeoreferenced: "no (local coordinates)",
+        close: "Close"
       },
       panoViewer: {
         close: "Close panorama"
@@ -4262,13 +4271,15 @@ var init_en = __esm({
 });
 
 // src/i18n/de.ts
-var n2; exports.de = void 0;
+var n2, percentFormat2, pct2; exports.de = void 0;
 var init_de = __esm({
   "src/i18n/de.ts"() {
     init_types();
     init_en();
     init_dist();
     n2 = (v, digits = 1) => formatNumber(v, digits, "de-DE");
+    percentFormat2 = new Intl.NumberFormat("de-DE", { style: "percent" });
+    pct2 = (p) => percentFormat2.format(p / 100);
     exports.de = createLocale(exports.en, {
       numberLocale: "de-DE",
       toolbar: {
@@ -4323,7 +4334,8 @@ var init_de = __esm({
         camOrthographic: "Ortho",
         camPerspectiveTitle: "Perspektivische Kamera",
         camOrthographicTitle: "Orthografische Kamera",
-        settings: "Einstellungen"
+        settings: "Einstellungen",
+        millionUnit: "Mio."
       },
       exportPanel: {
         exportImageTitle: "Orthografisches Bild exportieren",
@@ -4338,7 +4350,7 @@ var init_de = __esm({
         background: "Hintergrund",
         bgWhite: "wei\xDF",
         bgBlack: "schwarz",
-        bgTransparent: "\u03B1",
+        bgTransparent: "Alpha",
         format: "Format",
         exporting: "Exportiere\u2026",
         download: "Herunterladen"
@@ -4423,7 +4435,8 @@ var init_de = __esm({
         typeVolume: "Volumen",
         typeAngle: "Winkel",
         typeProfile: "Profil",
-        clickToRename: "Zum Umbenennen klicken"
+        clickToRename: "Zum Umbenennen klicken",
+        delete: "Messung l\xF6schen"
       },
       viewport: {
         overview: "\xDCBERSICHT",
@@ -4454,6 +4467,8 @@ var init_de = __esm({
         brightness: "Helligkeit",
         contrast: "Kontrast",
         range: "Bereich",
+        rangeFrom: "Bereich von",
+        rangeTo: "Bereich bis",
         elevMin: "Min Z",
         elevMax: "Max Z",
         opacity: "Deckkraft",
@@ -4492,10 +4507,11 @@ var init_de = __esm({
         stop: "Stopp",
         video: "Video",
         videoTitle: "Einen Durchlauf als 1080p-MP4 rendern (Bild f\xFCr Bild)",
-        rendering: (p) => `1080p-MP4 wird Bild f\xFCr Bild gerendert\u2026 ${p} %`,
+        rendering: (p) => `1080p-MP4 wird Bild f\xFCr Bild gerendert\u2026 ${pct2(p)}`,
         needTwoScenes: "Zum Animieren mindestens zwei Szenen speichern.",
         recordingFailed: "Die Aufnahme ist fehlgeschlagen. Videoaufnahme braucht WebCodecs (Chrome oder Edge).",
-        seconds: (s) => `${n2(s)} s`
+        seconds: (s) => `${n2(s)} s`,
+        percent: (p) => pct2(p)
       },
       displaySettings: {
         title: "Anzeigeeinstellungen",
@@ -4518,7 +4534,8 @@ var init_de = __esm({
         markerLabels: "Beschriftungen",
         markerLabelHover: "Bei Hover",
         markerLabelAlways: "Immer",
-        markerLabelHidden: "Aus"
+        markerLabelHidden: "Aus",
+        close: "Anzeigeeinstellungen schlie\xDFen"
       },
       about: {
         title: "Info",
@@ -4530,7 +4547,8 @@ var init_de = __esm({
         versionTitle: "Viewer-Version \xB7 Build",
         georeference: "Georeferenz:",
         georeferenced: "ja",
-        notGeoreferenced: "nein (lokale Koordinaten)"
+        notGeoreferenced: "nein (lokale Koordinaten)",
+        close: "Schlie\xDFen"
       },
       panoViewer: {
         close: "Panorama schlie\xDFen"
@@ -5677,9 +5695,10 @@ function DisplayControls() {
           title: t.pointBudgetTitle(pointBudget / 1e6)
         }
       ),
-      /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "w-8 text-right tabular-nums", children: [
+      /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "text-right tabular-nums whitespace-nowrap", children: [
         formatNumber(pointBudget / 1e6, 0, lang),
-        "M"
+        " ",
+        t.millionUnit
       ] })
     ] }),
     isPro && /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-1.5 text-xs text-muted-foreground font-mono", children: [
@@ -6262,6 +6281,7 @@ function PanoPanel() {
           {
             onClick: () => setShowMarkers(!showMarkers),
             title: tToolbar.togglePanoramas,
+            "aria-label": tToolbar.togglePanoramas,
             className: cn(
               "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers ? "text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] hover:bg-[hsl(var(--brand)/0.2)]" : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -6295,7 +6315,7 @@ function PanoPanel() {
           ) : /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Navigation, { size: 10, className: "text-muted-foreground" }) }) }),
           /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono truncate text-foreground", children: cam.name }),
-            cam.position && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground font-mono", children: [cam.position.x, cam.position.y, cam.position.z].map((v) => formatNumber(v, 1, lang)).join("; ") })
+            cam.position && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground font-mono", children: formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang) })
           ] }),
           /* @__PURE__ */ jsxRuntime.jsx(
             "button",
@@ -6305,6 +6325,7 @@ function PanoPanel() {
                 flyTo(cam.index);
               },
               title: t.flyTo,
+              "aria-label": t.flyTo,
               className: "shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors",
               children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Navigation, { size: 11 })
             }
@@ -6431,6 +6452,7 @@ function ClipToolbar() {
           "button",
           {
             title: t.clearAll,
+            "aria-label": t.clearAll,
             onClick: clearAll,
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 12 })
@@ -6509,6 +6531,7 @@ function ClipToolbar() {
                 "button",
                 {
                   title: box.visible ? t.hide : t.show,
+                  "aria-label": box.visible ? t.hide : t.show,
                   onClick: () => setBoxVisible(box.id, !box.visible),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors",
                   children: box.visible ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Eye, { size: 12 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.EyeOff, { size: 12 })
@@ -6530,6 +6553,7 @@ function ClipToolbar() {
                 "button",
                 {
                   title: t.delete,
+                  "aria-label": t.delete,
                   onClick: () => removeBox(box.id),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors",
                   children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 12 })
@@ -6774,6 +6798,8 @@ function MeasurementsPanel() {
         "button",
         {
           onClick: () => del(m.id),
+          title: t.delete,
+          "aria-label": t.delete,
           className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
           children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 11 })
         }
@@ -7054,6 +7080,7 @@ function ScenesPanel() {
           {
             onClick: handleSave,
             title: t.save,
+            "aria-label": t.save,
             className: "px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Plus, { size: 13 })
           }
@@ -7064,8 +7091,8 @@ function ScenesPanel() {
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: handleExport, title: t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 11 }) }),
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Upload, { size: 11 }) }),
+          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: handleExport, title: t.exportJson, "aria-label": t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 11 }) }),
+          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, "aria-label": t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Upload, { size: 11 }) }),
           /* @__PURE__ */ jsxRuntime.jsx("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden" })
         ] })
       ] }),
@@ -7093,6 +7120,7 @@ function ScenesPanel() {
           {
             onClick: () => handleRestore(scene),
             title: t.restore,
+            "aria-label": t.restore,
             className: "text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Play, { size: 12 })
           }
@@ -7225,7 +7253,7 @@ function ScenesPanel() {
               children: [
                 /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Film, { size: 12 }),
                 " ",
-                recording ? `${recPct} %` : t.video
+                recording ? t.percent(recPct) : t.video
               ]
             }
           )
@@ -7741,7 +7769,7 @@ function RenderingSettings({ open, onClose }) {
                 max: budgetRange.max,
                 step: budgetRange.step,
                 scale: 1e6,
-                unit: "M",
+                unit: tb.millionUnit,
                 decimals: 1,
                 onChange: (v) => {
                   setPointBudget(v);
@@ -7837,6 +7865,7 @@ function RenderingSettings({ open, onClose }) {
                   value: intensityRange[0],
                   min: 0,
                   max: 65535,
+                  "aria-label": t.rangeFrom,
                   onChange: (e) => setIntensity(Number(e.target.value), intensityRange[1]),
                   className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
@@ -7849,6 +7878,7 @@ function RenderingSettings({ open, onClose }) {
                   value: intensityRange[1],
                   min: 0,
                   max: 65535,
+                  "aria-label": t.rangeTo,
                   onChange: (e) => setIntensity(intensityRange[0], Number(e.target.value)),
                   className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
@@ -7988,6 +8018,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
       "input",
       {
         type: "range",
+        "aria-label": label,
         min,
         max,
         step,
@@ -7999,6 +8030,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
     /* @__PURE__ */ jsxRuntime.jsx(
       ValueBox,
       {
+        label,
         value,
         min,
         max,
@@ -8011,18 +8043,23 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
     )
   ] });
 }
-function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }) {
+function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
   const [text, setText] = React26__default.default.useState(() => fmt(value));
   const [editing, setEditing] = React26__default.default.useState(false);
   React26__default.default.useEffect(() => {
     if (!editing) setText(fmt(value));
-  }, [value, editing]);
+  }, [value, editing, lang]);
+  const clamp = (v) => Math.min(max, Math.max(min, v));
   const commit = (s) => {
-    const n3 = parseFloat(s.replace(",", "."));
-    if (!Number.isFinite(n3)) return;
-    onCommit(Math.min(max, Math.max(min, n3 * scale)));
+    const n3 = parseNumber(s, lang);
+    if (Number.isFinite(n3)) onCommit(clamp(n3 * scale));
+  };
+  const stepBy = (dir) => {
+    const next = clamp(value + dir * step);
+    onCommit(next);
+    setText(fmt(next));
   };
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-0.5 shrink-0", children: [
     /* @__PURE__ */ jsxRuntime.jsx(
@@ -8030,11 +8067,27 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }) {
       {
         type: "text",
         inputMode: "decimal",
+        role: "spinbutton",
+        "aria-label": label,
+        "aria-valuenow": value / scale,
+        "aria-valuemin": min / scale,
+        "aria-valuemax": max / scale,
+        "aria-valuetext": unit ? `${fmt(value)} ${unit}` : fmt(value),
         value: text,
         onFocus: () => setEditing(true),
         onChange: (e) => {
           setText(e.target.value);
           commit(e.target.value);
+        },
+        onKeyDown: (e) => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            stepBy(1);
+          }
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            stepBy(-1);
+          }
         },
         onBlur: () => {
           setEditing(false);
@@ -8043,7 +8096,7 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }) {
         className: "w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       }
     ),
-    unit && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-muted-foreground/70 w-3", children: unit })
+    unit && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-muted-foreground/70 min-w-[0.75rem] whitespace-nowrap", children: unit })
   ] });
 }
 
@@ -8621,7 +8674,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "25c00c3 \xB7 2026-11-30 16:02Z" ;
+var PCV_BUILD = "e7bf9ad \xB7 2026-11-30 16:02Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9113,7 +9166,8 @@ function DisplayPalette() {
           /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.budget }),
           /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
             formatNumber(pointBudget / 1e6, 1, lang),
-            "M"
+            " ",
+            t.millionUnit
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsx(
@@ -9383,7 +9437,7 @@ function AboutDialog({ onClose }) {
       children: [
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: onClose, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 16 }) })
+          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: onClose, title: t.close, "aria-label": t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 16 }) })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-bold text-foreground text-base", children: t.productName }),
@@ -9561,7 +9615,7 @@ function DisplaySettingsDialog({
             onMouseDown: onDragStart,
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(DialogTitle2, { children: t.title }),
-              /* @__PURE__ */ jsxRuntime.jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 }) })
+              /* @__PURE__ */ jsxRuntime.jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), title: t.close, "aria-label": t.close, children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 }) })
             ]
           }
         ),

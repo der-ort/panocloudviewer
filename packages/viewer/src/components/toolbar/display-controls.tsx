@@ -246,7 +246,7 @@ export function DisplayControls() {
             className="pcv-slider w-16"
             title={t.pointBudgetTitle(pointBudget / 1e6)}
           />
-          <span className="w-8 text-right tabular-nums">{formatNumber(pointBudget / 1e6, 0, lang)}M</span>
+          <span className="text-right tabular-nums whitespace-nowrap">{formatNumber(pointBudget / 1e6, 0, lang)} {t.millionUnit}</span>
         </label>
       )}
 

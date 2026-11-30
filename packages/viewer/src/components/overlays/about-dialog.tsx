@@ -22,7 +22,7 @@ export function AboutDialog({ onClose }: AboutDialogProps) {
       >
         <div className="flex items-center justify-between mb-4">
           <span className="font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest">{t.title}</span>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={onClose} title={t.close} aria-label={t.close} className="text-muted-foreground hover:text-foreground transition-colors">
             <X size={16} />
           </button>
         </div>

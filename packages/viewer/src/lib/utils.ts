@@ -29,6 +29,7 @@ export const pcvChromeScaleStyle = { zoom: "var(--pcv-scale, 1)" } as CSSPropert
 // `../lib/utils` imports across the UI keep working unchanged.
 export {
   formatNumber,
+  parseNumber,
   formatLength,
   formatArea,
   formatVolume,

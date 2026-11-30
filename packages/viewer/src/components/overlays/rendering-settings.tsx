@@ -10,7 +10,7 @@ import { useDisplaySettings } from "../../hooks/use-display-settings";
 import { useLocale } from "../../i18n/locale-context";
 import { usePcvRoot } from "../pano-cloud-viewer";
 import { useDraggable } from "../../hooks/use-draggable";
-import { budgetSliderRange } from "../../lib/utils";
+import { budgetSliderRange, parseNumber } from "../../lib/utils";
 import type { ColorMode } from "@der-ort/pano-cloud-viewer-core";
 
 interface RenderingSettingsProps {
@@ -182,7 +182,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
             decimals={1}
             onChange={v => { setPointSize(v); loader?.setPointSize(v); }} />
           <Slider label={tb.budget} value={pointBudget} min={budgetRange.min} max={budgetRange.max} step={budgetRange.step}
-            scale={1e6} unit="M" decimals={1}
+            scale={1e6} unit={tb.millionUnit} decimals={1}
             onChange={v => { setPointBudget(v); loader?.setPointBudget(v); }} />
           <div className="flex items-center gap-1 pt-0.5">
             {QUALITY.map(q => (
@@ -214,11 +214,11 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
             onChange={v => setUniform(setIntensityContrast, "intensityContrast", v)} />
           <div className="flex items-center gap-2">
             <span className="w-16 text-muted-foreground">{t.range}</span>
-            <input type="number" value={intensityRange[0]} min={0} max={65535}
+            <input type="number" value={intensityRange[0]} min={0} max={65535} aria-label={t.rangeFrom}
               onChange={e => setIntensity(Number(e.target.value), intensityRange[1])}
               className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
             <span className="text-muted-foreground">–</span>
-            <input type="number" value={intensityRange[1]} min={0} max={65535}
+            <input type="number" value={intensityRange[1]} min={0} max={65535} aria-label={t.rangeTo}
               onChange={e => setIntensity(intensityRange[0], Number(e.target.value))}
               className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
           </div>
@@ -312,6 +312,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
       <span className="w-16 text-muted-foreground shrink-0">{label}</span>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}
@@ -319,7 +320,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
         onChange={e => onChange(Number(e.target.value))}
         className="flex-1 accent-[hsl(var(--brand))] h-1"
       />
-      <ValueBox value={value} min={min} max={max} step={step}
+      <ValueBox label={label} value={value} min={min} max={max} step={step}
         scale={scale} unit={unit} decimals={decimals} onCommit={onChange} />
     </div>
   );
@@ -328,14 +329,17 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 /**
  * Editable numeric box beside a slider — type an exact value instead of
  * fiddling the handle. Keeps local text state while focused so mid-edit input
- * (e.g. "1.") isn't clobbered; syncs to the external value otherwise; commits
+ * (e.g. "1,") isn't clobbered; syncs to the external value otherwise; commits
  * clamped to [min,max]. `scale` lets the box show/accept a friendlier unit
- * (e.g. budget in millions). Written and read in the locale's number format
- * (a text box: `type="number"` takes only a decimal point), so German reads
- * and accepts "1,5".
+ * (e.g. budget in millions).
+ *
+ * A text box in the locale's number format (`type="number"` takes only a
+ * decimal point), with the spinbutton role and ArrowUp/ArrowDown stepping
+ * that `type="number"` would give. Text that is not a number in the locale
+ * ("12abc", "1.5" in German) is ignored.
  */
-function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
-  value: number; min: number; max: number; step: number;
+function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }: {
+  label: string; value: number; min: number; max: number; step: number;
   scale: number; unit?: string; decimals: number; onCommit: (v: number) => void;
 }) {
   const lang = useLocale().numberLocale;
@@ -344,12 +348,17 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
     new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
   const [text, setText] = React.useState(() => fmt(value));
   const [editing, setEditing] = React.useState(false);
-  React.useEffect(() => { if (!editing) setText(fmt(value)); }, [value, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (!editing) setText(fmt(value)); }, [value, editing, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
   const commit = (s: string) => {
-    const n = parseFloat(s.replace(",", "."));
-    if (!Number.isFinite(n)) return;
-    onCommit(Math.min(max, Math.max(min, n * scale)));
+    const n = parseNumber(s, lang);
+    if (Number.isFinite(n)) onCommit(clamp(n * scale));
+  };
+  const stepBy = (dir: 1 | -1) => {
+    const next = clamp(value + dir * step);
+    onCommit(next);
+    setText(fmt(next));
   };
 
   return (
@@ -357,13 +366,23 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
       <input
         type="text"
         inputMode="decimal"
+        role="spinbutton"
+        aria-label={label}
+        aria-valuenow={value / scale}
+        aria-valuemin={min / scale}
+        aria-valuemax={max / scale}
+        aria-valuetext={unit ? `${fmt(value)} ${unit}` : fmt(value)}
         value={text}
         onFocus={() => setEditing(true)}
         onChange={e => { setText(e.target.value); commit(e.target.value); }}
+        onKeyDown={e => {
+          if (e.key === "ArrowUp") { e.preventDefault(); stepBy(1); }
+          if (e.key === "ArrowDown") { e.preventDefault(); stepBy(-1); }
+        }}
         onBlur={() => { setEditing(false); setText(fmt(value)); }}
         className="w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       />
-      {unit && <span className="text-xs text-muted-foreground/70 w-3">{unit}</span>}
+      {unit && <span className="text-xs text-muted-foreground/70 min-w-[0.75rem] whitespace-nowrap">{unit}</span>}
     </div>
   );
 }

@@ -100,6 +100,8 @@ export function MeasurementsPanel() {
             </div>
             <button
               onClick={() => del(m.id)}
+              title={t.delete}
+              aria-label={t.delete}
               className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
             >
               <Trash2 size={11} />

@@ -55,6 +55,7 @@ export function ClipToolbar() {
           </button>
           <button
             title={t.clearAll}
+            aria-label={t.clearAll}
             onClick={clearAll}
             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors"
           >
@@ -148,6 +149,7 @@ export function ClipToolbar() {
               {/* Visibility toggle */}
               <button
                 title={box.visible ? t.hide : t.show}
+                aria-label={box.visible ? t.hide : t.show}
                 onClick={() => setBoxVisible(box.id, !box.visible)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -169,6 +171,7 @@ export function ClipToolbar() {
               {/* Delete */}
               <button
                 title={t.delete}
+                aria-label={t.delete}
                 onClick={() => removeBox(box.id)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors"
               >

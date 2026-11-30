@@ -56,6 +56,9 @@ describe("locales", () => {
     for (const f of fractional) expect(f(2.5)).toContain("2,5");
     expect(de.viewport.statusPts(1.5)).toBe("1,5 Mio. Pkt.");
     expect(en.viewport.statusPts(1.5)).toBe("1.5M pts");
+    expect(de.scenesPanel.percent(42)).toMatch(/^42\s%$/);
+    expect(en.scenesPanel.percent(42)).toBe("42%");
+    expect(de.toolbar.millionUnit).toBe("Mio.");
   });
 
   it("each locale names the language its numbers are written in", () => {

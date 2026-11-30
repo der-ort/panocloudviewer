@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Search, Navigation, Eye, EyeOff } from "lucide-react";
-import { cn, formatNumber } from "../../lib/utils";
+import { cn, formatCoord } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
@@ -57,6 +57,7 @@ export function PanoPanel() {
           <button
             onClick={() => setShowMarkers(!showMarkers)}
             title={tToolbar.togglePanoramas}
+            aria-label={tToolbar.togglePanoramas}
             className={cn(
               "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers
@@ -103,7 +104,7 @@ export function PanoPanel() {
                 <p className="text-xs font-mono truncate text-foreground">{cam.name}</p>
                 {cam.position && (
                   <p className="text-xs text-muted-foreground font-mono">
-                    {[cam.position.x, cam.position.y, cam.position.z].map(v => formatNumber(v, 1, lang)).join("; ")}
+                    {formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang)}
                   </p>
                 )}
               </div>
@@ -111,6 +112,7 @@ export function PanoPanel() {
               <button
                 onClick={e => { e.stopPropagation(); flyTo(cam.index); }}
                 title={t.flyTo}
+                aria-label={t.flyTo}
                 className="shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors"
               >
                 <Navigation size={11} />

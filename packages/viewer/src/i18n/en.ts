@@ -2,6 +2,8 @@ import type { ViewerLocale } from "./types";
 import { formatNumber } from "@der-ort/pano-cloud-viewer-core";
 
 const n = (v: number, digits = 1) => formatNumber(v, digits, "en-US");
+const percentFormat = new Intl.NumberFormat("en-US", { style: "percent" });
+const pct = (p: number) => percentFormat.format(p / 100);
 
 export const en: ViewerLocale = {
   numberLocale: "en-US",
@@ -58,6 +60,7 @@ export const en: ViewerLocale = {
     camPerspectiveTitle: "Perspective camera",
     camOrthographicTitle: "Orthographic camera",
     settings: "Settings",
+    millionUnit: "M",
   },
   exportPanel: {
     exportImageTitle: "Export orthographic image",
@@ -72,7 +75,7 @@ export const en: ViewerLocale = {
     background: "Background",
     bgWhite: "white",
     bgBlack: "black",
-    bgTransparent: "α",
+    bgTransparent: "Alpha",
     format: "Format",
     exporting: "Exporting…",
     download: "Download",
@@ -159,6 +162,7 @@ export const en: ViewerLocale = {
     typeAngle: "Angle",
     typeProfile: "Profile",
     clickToRename: "Click to rename",
+    delete: "Delete measurement",
   },
   viewport: {
     overview: "OVERVIEW",
@@ -189,6 +193,8 @@ export const en: ViewerLocale = {
     brightness: "Brightness",
     contrast: "Contrast",
     range: "Range",
+    rangeFrom: "Range from",
+    rangeTo: "Range to",
     elevMin: "Min Z",
     elevMax: "Max Z",
     opacity: "Opacity",
@@ -227,10 +233,11 @@ export const en: ViewerLocale = {
     stop: "Stop",
     video: "Video",
     videoTitle: "Render a 1080p MP4 of one pass (frame by frame)",
-    rendering: (p) => `Rendering 1080p MP4 frame by frame… ${p} %`,
+    rendering: (p) => `Rendering 1080p MP4 frame by frame… ${pct(p)}`,
     needTwoScenes: "Save at least two scenes to animate.",
     recordingFailed: "Recording failed. Video recording needs WebCodecs (Chrome or Edge).",
     seconds: (s) => `${n(s)} s`,
+    percent: (p) => pct(p),
   },
   displaySettings: {
     title: "Display Settings",
@@ -254,6 +261,7 @@ export const en: ViewerLocale = {
     markerLabelHover: "On hover",
     markerLabelAlways: "Always",
     markerLabelHidden: "Hidden",
+    close: "Close display settings",
   },
   about: {
     title: "About",
@@ -267,6 +275,7 @@ export const en: ViewerLocale = {
     georeference: "Georeference:",
     georeferenced: "yes",
     notGeoreferenced: "no (local coordinates)",
+    close: "Close",
   },
   panoViewer: {
     close: "Close panorama",

@@ -3,6 +3,8 @@ import { en } from "./en";
 import { formatNumber } from "@der-ort/pano-cloud-viewer-core";
 
 const n = (v: number, digits = 1) => formatNumber(v, digits, "de-DE");
+const percentFormat = new Intl.NumberFormat("de-DE", { style: "percent" });
+const pct = (p: number) => percentFormat.format(p / 100);
 
 export const de = createLocale(en, {
   numberLocale: "de-DE",
@@ -59,6 +61,7 @@ export const de = createLocale(en, {
     camPerspectiveTitle: "Perspektivische Kamera",
     camOrthographicTitle: "Orthografische Kamera",
     settings: "Einstellungen",
+    millionUnit: "Mio.",
   },
   exportPanel: {
     exportImageTitle: "Orthografisches Bild exportieren",
@@ -73,7 +76,7 @@ export const de = createLocale(en, {
     background: "Hintergrund",
     bgWhite: "weiß",
     bgBlack: "schwarz",
-    bgTransparent: "α",
+    bgTransparent: "Alpha",
     format: "Format",
     exporting: "Exportiere…",
     download: "Herunterladen",
@@ -160,6 +163,7 @@ export const de = createLocale(en, {
     typeAngle: "Winkel",
     typeProfile: "Profil",
     clickToRename: "Zum Umbenennen klicken",
+    delete: "Messung löschen",
   },
   viewport: {
     overview: "ÜBERSICHT",
@@ -190,6 +194,8 @@ export const de = createLocale(en, {
     brightness: "Helligkeit",
     contrast: "Kontrast",
     range: "Bereich",
+    rangeFrom: "Bereich von",
+    rangeTo: "Bereich bis",
     elevMin: "Min Z",
     elevMax: "Max Z",
     opacity: "Deckkraft",
@@ -228,10 +234,11 @@ export const de = createLocale(en, {
     stop: "Stopp",
     video: "Video",
     videoTitle: "Einen Durchlauf als 1080p-MP4 rendern (Bild für Bild)",
-    rendering: (p: number) => `1080p-MP4 wird Bild für Bild gerendert… ${p} %`,
+    rendering: (p: number) => `1080p-MP4 wird Bild für Bild gerendert… ${pct(p)}`,
     needTwoScenes: "Zum Animieren mindestens zwei Szenen speichern.",
     recordingFailed: "Die Aufnahme ist fehlgeschlagen. Videoaufnahme braucht WebCodecs (Chrome oder Edge).",
     seconds: (s: number) => `${n(s)} s`,
+    percent: (p: number) => pct(p),
   },
   displaySettings: {
     title: "Anzeigeeinstellungen",
@@ -255,6 +262,7 @@ export const de = createLocale(en, {
     markerLabelHover: "Bei Hover",
     markerLabelAlways: "Immer",
     markerLabelHidden: "Aus",
+    close: "Anzeigeeinstellungen schließen",
   },
   about: {
     title: "Info",
@@ -268,6 +276,7 @@ export const de = createLocale(en, {
     georeference: "Georeferenz:",
     georeferenced: "ja",
     notGeoreferenced: "nein (lokale Koordinaten)",
+    close: "Schließen",
   },
   panoViewer: {
     close: "Panorama schließen",

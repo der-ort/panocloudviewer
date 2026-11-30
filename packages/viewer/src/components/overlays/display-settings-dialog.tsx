@@ -211,7 +211,7 @@ export function DisplaySettingsDialog({
           onMouseDown={onDragStart}
         >
           <DialogTitle>{t.title}</DialogTitle>
-          <DialogClose onMouseDown={(e) => e.stopPropagation()}>
+          <DialogClose onMouseDown={(e) => e.stopPropagation()} title={t.close} aria-label={t.close}>
             <X size={14} />
           </DialogClose>
         </DialogHeader>

@@ -286,6 +286,7 @@ export function ScenesPanel() {
           <button
             onClick={handleSave}
             title={t.save}
+            aria-label={t.save}
             className="px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors"
           >
             <Plus size={13} />
@@ -298,10 +299,10 @@ export function ScenesPanel() {
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
           <div className="flex gap-1">
-            <button onClick={handleExport} title={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={handleExport} title={t.exportJson} aria-label={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Download size={11} />
             </button>
-            <button onClick={() => fileInputRef.current?.click()} title={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={() => fileInputRef.current?.click()} title={t.importJson} aria-label={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Upload size={11} />
             </button>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
@@ -331,6 +332,7 @@ export function ScenesPanel() {
               <button
                 onClick={() => handleRestore(scene)}
                 title={t.restore}
+                aria-label={t.restore}
                 className="text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0"
               >
                 <Play size={12} />
@@ -418,7 +420,7 @@ export function ScenesPanel() {
               <button onClick={record} disabled={playing || recording || scenes.length < 2}
                 title={t.videoTitle}
                 className="flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-xs">
-                <Film size={12} /> {recording ? `${recPct} %` : t.video}
+                <Film size={12} /> {recording ? t.percent(recPct) : t.video}
               </button>
             </div>
             {recording && (
