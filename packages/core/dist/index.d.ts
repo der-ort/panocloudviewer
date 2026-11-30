@@ -1224,6 +1224,12 @@ declare function captureScene(name: string, cameraPos: {
 declare const DEFAULT_NUMBER_LOCALE = "de-DE";
 /** A number with exactly `digits` decimals, written the way `lang` writes it. */
 declare function formatNumber(value: number, digits?: number, lang?: string): string;
+/**
+ * Read a number typed the way `lang` writes it ("1.234,5" in German,
+ * "1,234.5" in English). NaN for anything else: trailing text ("12abc"), or a
+ * group separator out of place — "1.5" in German is not 1,5 and not 15.
+ */
+declare function parseNumber(text: string, lang?: string): number;
 /** Format a length in meters — always metric, 2 decimals. */
 declare function formatLength(meters: number, lang?: string): string;
 /** Format area in square meters — always metric, 2 decimals. */
@@ -1240,4 +1246,4 @@ declare function formatCoord(x: number, y: number, z: number, decimals?: number,
 /** Export measurements as a CSV string */
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
-export { type ActiveTool, AxisGizmo, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, type Theme, type UiMode, type ViewerConfig, type ViewerScene, captureScene, createAdapter, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume };
+export { type ActiveTool, AxisGizmo, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, type Theme, type UiMode, type ViewerConfig, type ViewerScene, captureScene, createAdapter, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber };

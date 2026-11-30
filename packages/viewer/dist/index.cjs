@@ -58,7 +58,28 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 function formatNumber(value, digits = 2, lang = exports.DEFAULT_NUMBER_LOCALE) {
-  return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  const key = `${lang}|${digits}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    formatters.set(key, f);
+  }
+  return f.format(value);
+}
+function parseNumber(text, lang = exports.DEFAULT_NUMBER_LOCALE) {
+  const parts = new Intl.NumberFormat(lang).formatToParts(11111.1);
+  const group = parts.find((p) => p.type === "group")?.value ?? "";
+  const decimal = parts.find((p) => p.type === "decimal")?.value ?? ".";
+  const s = text.trim().replace(/^−/, "-");
+  const [int, frac, extra] = s.split(decimal);
+  if (extra !== void 0) return NaN;
+  const groups = group ? int.split(group) : [int];
+  const sign = /^[+-]/.test(groups[0]) ? groups[0][0] : "";
+  groups[0] = groups[0].slice(sign.length);
+  const groupsOk = groups.length === 1 ? /^\d*$/.test(groups[0]) : /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((g) => /^\d{3}$/.test(g));
+  if (!groupsOk || frac !== void 0 && !/^\d*$/.test(frac)) return NaN;
+  const digits = groups.join("") + (frac ? `.${frac}` : "");
+  return /\d/.test(digits) ? Number(sign + digits) : NaN;
 }
 function formatLength(meters, lang = exports.DEFAULT_NUMBER_LOCALE) {
   return `${formatNumber(meters, 2, lang)} m`;
@@ -218,7 +239,7 @@ function createAdapter(source) {
       return new exports.S3SourceAdapter(source.basePath);
   }
 }
-exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0;
+exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     exports.SceneManager = class _SceneManager {
@@ -1384,6 +1405,7 @@ var init_dist = __esm({
       }
     };
     exports.DEFAULT_NUMBER_LOCALE = "de-DE";
+    formatters = /* @__PURE__ */ new Map();
     _idCounter = 0;
     COLORS = {
       point: "#DCD546",
@@ -8590,7 +8612,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "b26d543 \xB7 2026-11-30 15:46Z" ;
+var PCV_BUILD = "4b1888e \xB7 2026-11-30 15:59Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9786,6 +9808,7 @@ exports.formatCoord = formatCoord;
 exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
+exports.parseNumber = parseNumber;
 exports.toggleVariants = toggleVariants;
 exports.useClipActions = useClipActions;
 exports.useComponents = useComponents;

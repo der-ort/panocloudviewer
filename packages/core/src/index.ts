@@ -52,6 +52,7 @@ export { DISPLAY_PRESETS } from "./types";
 // ─── Formatting helpers ───────────────────────────────────────────────────────
 export {
   formatNumber,
+  parseNumber,
   DEFAULT_NUMBER_LOCALE,
   formatLength,
   formatArea,

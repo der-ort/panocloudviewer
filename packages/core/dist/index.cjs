@@ -1194,8 +1194,30 @@ var MarkerManager = class {
 
 // src/format.ts
 var DEFAULT_NUMBER_LOCALE = "de-DE";
+var formatters = /* @__PURE__ */ new Map();
 function formatNumber(value, digits = 2, lang = DEFAULT_NUMBER_LOCALE) {
-  return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  const key = `${lang}|${digits}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    formatters.set(key, f);
+  }
+  return f.format(value);
+}
+function parseNumber(text, lang = DEFAULT_NUMBER_LOCALE) {
+  const parts = new Intl.NumberFormat(lang).formatToParts(11111.1);
+  const group = parts.find((p) => p.type === "group")?.value ?? "";
+  const decimal = parts.find((p) => p.type === "decimal")?.value ?? ".";
+  const s = text.trim().replace(/^−/, "-");
+  const [int, frac, extra] = s.split(decimal);
+  if (extra !== void 0) return NaN;
+  const groups = group ? int.split(group) : [int];
+  const sign = /^[+-]/.test(groups[0]) ? groups[0][0] : "";
+  groups[0] = groups[0].slice(sign.length);
+  const groupsOk = groups.length === 1 ? /^\d*$/.test(groups[0]) : /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((g) => /^\d{3}$/.test(g));
+  if (!groupsOk || frac !== void 0 && !/^\d*$/.test(frac)) return NaN;
+  const digits = groups.join("") + (frac ? `.${frac}` : "");
+  return /\d/.test(digits) ? Number(sign + digits) : NaN;
 }
 function formatLength(meters, lang = DEFAULT_NUMBER_LOCALE) {
   return `${formatNumber(meters, 2, lang)} m`;
@@ -3731,5 +3753,6 @@ exports.formatCoord = formatCoord;
 exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
+exports.parseNumber = parseNumber;
 //# sourceMappingURL=index.cjs.map
 //# sourceMappingURL=index.cjs.map
