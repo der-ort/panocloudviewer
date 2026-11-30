@@ -32,14 +32,14 @@ export function DisplayPalette() {
 
   return (
     <FloatingPalette title="Display" icon={<Palette size={12} />}>
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1">Color</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1">Color</p>
       <div className="flex flex-wrap gap-1">
         {COLOR_MODES.map(cm => (
           <button
             key={cm.value}
             onClick={() => { setColorMode(cm.value); loader?.setColorMode(cm.value); }}
             className={cn(
-              "text-[10px] px-2 py-0.5 rounded transition-colors",
+              "text-xs px-2 py-0.5 rounded transition-colors",
               colorMode === cm.value
                 ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40",
@@ -50,13 +50,13 @@ export function DisplayPalette() {
         ))}
       </div>
 
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1">Quality</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1">Quality</p>
       <div className="flex gap-1">
         {QUALITY_PRESETS.map(q => (
           <button
             key={q.label}
             onClick={() => { loader?.setPointShape(q.shape); loader?.setPointSizeType(q.sizeType); }}
-            className="text-[10px] px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+            className="text-xs px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
           >
             {q.label}
           </button>
@@ -65,7 +65,7 @@ export function DisplayPalette() {
 
       <div className="space-y-2 mt-2">
         <div>
-          <div className="flex justify-between text-[10px] text-muted-foreground mb-0.5">
+          <div className="flex justify-between text-xs text-muted-foreground mb-0.5">
             <span>Budget</span>
             <span>{(pointBudget / 1e6).toFixed(1)}M</span>
           </div>
@@ -74,7 +74,7 @@ export function DisplayPalette() {
             className="pcv-slider w-full" />
         </div>
         <div>
-          <div className="flex justify-between text-[10px] text-muted-foreground mb-0.5">
+          <div className="flex justify-between text-xs text-muted-foreground mb-0.5">
             <span>Point Size</span>
             <span>{pointSize.toFixed(1)}</span>
           </div>

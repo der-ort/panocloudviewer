@@ -40,7 +40,7 @@ export function ClipToolbar() {
     <div className="flex flex-col w-full py-2 px-1 select-none">
       {/* Header row */}
       <div className="flex items-center justify-between px-1 mb-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
           <BoxSelect size={13} className="text-[hsl(var(--brand))]" />
           <span>{t.title}</span>
         </div>
@@ -188,7 +188,7 @@ export function ClipToolbar() {
             <button
               onClick={() => resetRotation()}
               title={t.resetRotation}
-              className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-[10px] border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-xs border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <RotateCcw size={12} />
               <span>{t.resetRotation}</span>

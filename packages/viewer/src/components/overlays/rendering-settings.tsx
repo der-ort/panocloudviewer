@@ -146,7 +146,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
       >
         <div className="flex items-center gap-2">
           <SlidersHorizontal size={14} className="text-[hsl(var(--brand))]" />
-          <span className="text-xs font-semibold">Settings</span>
+          <span className="text-xs font-bold">Settings</span>
         </div>
         <button
           onClick={onClose}
@@ -167,8 +167,8 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
                 onClick={() => { setColorMode(cm.value); loader?.setColorMode(cm.value); }}
                 className={
                   colorMode === cm.value
-                    ? "text-[10px] py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
-                    : "text-[10px] py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    ? "text-xs py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
+                    : "text-xs py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 }
               >
                 {tb[cm.key]}
@@ -184,7 +184,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
           <div className="flex items-center gap-1 pt-0.5">
             {QUALITY.map(q => (
               <button key={q.value} onClick={() => setQualityPreset(q.value)}
-                className="flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60">
+                className="flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60">
                 {tb[q.key]}
               </button>
             ))}
@@ -213,11 +213,11 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
             <span className="w-16 text-muted-foreground">{t.range}</span>
             <input type="number" value={intensityRange[0]} min={0} max={65535}
               onChange={e => setIntensity(Number(e.target.value), intensityRange[1])}
-              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono" />
+              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
             <span className="text-muted-foreground">–</span>
             <input type="number" value={intensityRange[1]} min={0} max={65535}
               onChange={e => setIntensity(intensityRange[0], Number(e.target.value))}
-              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono" />
+              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
           </div>
         </Section>
 
@@ -255,8 +255,8 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
                   onClick={() => updateDisplay("markerLabelMode", mode)}
                   className={
                     (display.markerLabelMode ?? "hover") === mode
-                      ? "flex-1 text-[10px] py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize"
-                      : "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize"
+                      ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize"
+                      : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize"
                   }
                 >
                   {mode}
@@ -282,7 +282,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">{title}</p>
+      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5">{title}</p>
       <div className="space-y-1.5">{children}</div>
     </div>
   );
@@ -359,9 +359,9 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
         onFocus={() => setEditing(true)}
         onChange={e => { setText(e.target.value); commit(e.target.value); }}
         onBlur={() => { setEditing(false); setText(fmt(value)); }}
-        className="w-11 text-right font-mono text-[10px] tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
+        className="w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       />
-      {unit && <span className="text-[10px] text-muted-foreground/70 w-3">{unit}</span>}
+      {unit && <span className="text-xs text-muted-foreground/70 w-3">{unit}</span>}
     </div>
   );
 }

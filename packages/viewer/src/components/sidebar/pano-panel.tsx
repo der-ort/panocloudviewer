@@ -52,12 +52,12 @@ export function PanoPanel() {
           />
         </div>
         <div className="flex items-center justify-between mt-1.5">
-          <p className="text-[10px] text-muted-foreground font-mono">{filtered.length} / {cameras.length}</p>
+          <p className="text-xs text-muted-foreground font-mono">{filtered.length} / {cameras.length}</p>
           <button
             onClick={() => setShowMarkers(!showMarkers)}
             title={tToolbar.togglePanoramas}
             className={cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers
                 ? "text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] hover:bg-[hsl(var(--brand)/0.2)]"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -101,7 +101,7 @@ export function PanoPanel() {
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-mono truncate text-foreground">{cam.name}</p>
                 {cam.position && (
-                  <p className="text-[9px] text-muted-foreground font-mono">
+                  <p className="text-xs text-muted-foreground font-mono">
                     {cam.position.x.toFixed(1)}, {cam.position.y.toFixed(1)}, {cam.position.z.toFixed(1)}
                   </p>
                 )}

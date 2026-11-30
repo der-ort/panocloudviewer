@@ -164,7 +164,7 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
       {/* ── Bottom-left status: point count, budget, FPS (hidden on mobile) ─ */}
       <div className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block" style={chromeScale}>
         <GlassCard className="pointer-events-none">
-          <div className="px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground select-none">
+          <div className="px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground select-none">
             {metadata && <span>{t.statusPts(metadata.points / 1e6)}</span>}
             <span>{t.statusBudget(pointBudget / 1e6)}</span>
             <StatusFps />

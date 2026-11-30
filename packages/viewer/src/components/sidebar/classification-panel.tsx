@@ -52,11 +52,11 @@ export function ClassificationPanel() {
   return (
     <div className="flex flex-col h-full overflow-y-auto p-2">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t.title}</p>
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.title}</p>
         <div className="flex gap-1">
-          <button onClick={() => toggleAll(true)}  className="text-[9px] text-muted-foreground hover:text-foreground transition-colors">{t.all}</button>
-          <span className="text-muted-foreground text-[9px]">/</span>
-          <button onClick={() => toggleAll(false)} className="text-[9px] text-muted-foreground hover:text-foreground transition-colors">{t.none}</button>
+          <button onClick={() => toggleAll(true)}  className="text-xs text-muted-foreground hover:text-foreground transition-colors">{t.all}</button>
+          <span className="text-muted-foreground text-xs">/</span>
+          <button onClick={() => toggleAll(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{t.none}</button>
         </div>
       </div>
 
@@ -69,8 +69,8 @@ export function ClassificationPanel() {
             className="accent-[hsl(var(--brand))] w-3 h-3 shrink-0"
           />
           <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: cls.color }} />
-          <span className="text-[10px] font-mono text-foreground">{cls.code}</span>
-          <span className="text-[10px] text-muted-foreground truncate">{t.classLabels[cls.code] ?? String(cls.code)}</span>
+          <span className="text-xs font-mono text-foreground">{cls.code}</span>
+          <span className="text-xs text-muted-foreground truncate">{t.classLabels[cls.code] ?? String(cls.code)}</span>
         </label>
       ))}
     </div>

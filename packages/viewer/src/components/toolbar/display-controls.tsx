@@ -195,7 +195,7 @@ export function DisplayControls() {
     loader?.setPointSizeType(preset.sizeType);
   };
 
-  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
+  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
 
   return (
     <div className="flex items-center gap-2 px-1">
@@ -233,7 +233,7 @@ export function DisplayControls() {
 
       {/* Budget slider — Professional only */}
       {isPro && (
-        <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
           <span className="hidden lg:block">{t.budget}</span>
           <input
             type="range"
@@ -251,7 +251,7 @@ export function DisplayControls() {
 
       {/* Size slider — Professional only */}
       {isPro && (
-        <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
           <span className="hidden lg:block">{t.size}</span>
           <input
             type="range"

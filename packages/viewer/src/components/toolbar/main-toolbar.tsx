@@ -19,7 +19,7 @@ function ToolbarSection({ label, children, className }: ToolbarSectionProps) {
     <div className={cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className)}>
       {children}
       {label && (
-        <span className="text-[9px] text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider">
+        <span className="text-xs text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider">
           {label}
         </span>
       )}

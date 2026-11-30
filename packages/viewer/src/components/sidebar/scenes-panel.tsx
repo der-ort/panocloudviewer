@@ -270,7 +270,7 @@ export function ScenesPanel() {
     <div className="flex flex-col h-full overflow-y-auto text-xs">
       {/* Save new scene */}
       <div className="p-2 border-b border-[hsl(var(--border))]">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">{t.saveScene}</p>
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5">{t.saveScene}</p>
         <div className="flex gap-1">
           <input
             type="text"
@@ -293,7 +293,7 @@ export function ScenesPanel() {
       {/* Scenes list */}
       <div className="p-2 flex-1">
         <div className="flex items-center justify-between mb-1.5">
-          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
           <div className="flex gap-1">
             <button onClick={handleExport} title={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Download size={11} />
@@ -306,7 +306,7 @@ export function ScenesPanel() {
         </div>
 
         {scenes.length === 0 ? (
-          <p className="text-[10px] text-muted-foreground">{t.noScenes}</p>
+          <p className="text-xs text-muted-foreground">{t.noScenes}</p>
         ) : (
           scenes.map(scene => (
             <div key={scene.id} className="flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0">
@@ -320,7 +320,7 @@ export function ScenesPanel() {
                   displayClassName="font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors"
                   inputClassName="font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
                 />
-                <p className="text-[8px] text-muted-foreground font-mono">
+                <p className="text-xs text-muted-foreground font-mono">
                   {new Date(scene.createdAt).toLocaleDateString()}
                   {scene.clipBoxes.length > 0 && ` \u00b7 ${scene.clipBoxes.length} clip`}
                 </p>
@@ -347,7 +347,7 @@ export function ScenesPanel() {
       <div className="p-2 border-t border-[hsl(var(--border))]">
         <button
           onClick={() => setShowAnim(o => !o)}
-          className="flex items-center justify-between w-full text-[10px] font-semibold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors"
+          className="flex items-center justify-between w-full text-xs font-bold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors"
         >
           <span>Animation</span>
           <ChevronRight size={12} className={cn("transition-transform", showAnim && "rotate-90")} />
@@ -359,17 +359,17 @@ export function ScenesPanel() {
               <input type="range" min={0.3} max={8} step={0.1} value={flySec}
                 onChange={e => setFlySec(Number(e.target.value))}
                 className="flex-1 accent-[hsl(var(--brand))] h-1" />
-              <span className="w-9 text-right font-mono text-[10px]">{flySec.toFixed(1)}s</span>
+              <span className="w-9 text-right font-mono text-xs">{flySec.toFixed(1)}s</span>
             </AnimRow>
             <AnimRow label="Stay">
               <input type="range" min={0} max={8} step={0.1} value={staySec}
                 onChange={e => setStaySec(Number(e.target.value))}
                 className="flex-1 accent-[hsl(var(--brand))] h-1" />
-              <span className="w-9 text-right font-mono text-[10px]">{staySec.toFixed(1)}s</span>
+              <span className="w-9 text-right font-mono text-xs">{staySec.toFixed(1)}s</span>
             </AnimRow>
             <AnimRow label="Type">
               <select value={easing} onChange={e => setEasing(e.target.value as Easing)}
-                className="flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] text-foreground">
+                className="flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs text-foreground">
                 <option value="smooth">Smooth</option>
                 <option value="linear">Linear</option>
                 <option value="easeInOut">Ease in-out</option>
@@ -381,7 +381,7 @@ export function ScenesPanel() {
                   <button key={b} onClick={() => setRecBg(b)}
                     title={b}
                     className={cn(
-                      "flex-1 py-0.5 rounded text-[9px] border transition-colors capitalize",
+                      "flex-1 py-0.5 rounded text-xs border transition-colors capitalize",
                       recBg === b
                         ? "border-[hsl(var(--brand))] text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.15)]"
                         : "border-[hsl(var(--border))] text-muted-foreground hover:text-foreground",
@@ -392,7 +392,7 @@ export function ScenesPanel() {
               </div>
             </AnimRow>
 
-            <label className="flex items-center gap-2 text-[10px] text-muted-foreground cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
               <input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)}
                 className="accent-[hsl(var(--brand))] w-3 h-3" />
               Loop
@@ -401,26 +401,26 @@ export function ScenesPanel() {
             <div className="flex gap-1 pt-0.5">
               {!playing ? (
                 <button onClick={play} disabled={scenes.length < 2 || recording}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-[10px]">
+                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-xs">
                   <Play size={12} /> Play
                 </button>
               ) : (
                 <button onClick={stop}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-[10px]">
+                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-xs">
                   <Square size={11} /> Stop
                 </button>
               )}
               <button onClick={record} disabled={playing || recording || scenes.length < 2}
                 title="Render a 1080p MP4 of one pass (frame by frame)"
-                className="flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-[10px]">
+                className="flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-xs">
                 <Film size={12} /> {recording ? `${recPct}%` : "Video"}
               </button>
             </div>
             {recording && (
-              <p className="text-[9px] text-[hsl(var(--brand))]">Rendering 1080p MP4 frame by frame… {recPct}%</p>
+              <p className="text-xs text-[hsl(var(--brand))]">Rendering 1080p MP4 frame by frame… {recPct}%</p>
             )}
             {scenes.length < 2 && !recording && (
-              <p className="text-[9px] text-muted-foreground/70">Save at least two scenes to animate.</p>
+              <p className="text-xs text-muted-foreground/70">Save at least two scenes to animate.</p>
             )}
           </div>
         )}
@@ -432,7 +432,7 @@ export function ScenesPanel() {
 function AnimRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-14 text-[10px] text-muted-foreground shrink-0">{label}</span>
+      <span className="w-14 text-xs text-muted-foreground shrink-0">{label}</span>
       {children}
     </div>
   );

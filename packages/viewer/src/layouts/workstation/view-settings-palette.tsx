@@ -21,7 +21,7 @@ function ToggleRow({ icon, label, active, onClick }: { icon: React.ReactNode; la
 function ModeBtn({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} className={cn(
-      "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-[10px] transition-colors",
+      "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-xs transition-colors",
       active ? "bg-[hsl(var(--brand)/0.15)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/40",
     )}>
       {icon}
@@ -37,14 +37,14 @@ export function ViewSettingsPalette() {
     <FloatingPalette title="View" icon={<Eye size={12} />} defaultCollapsed>
       <ToggleRow icon={<Camera size={13} />} label="Panoramas" active={showMarkers} onClick={() => setShowMarkers(!showMarkers)} />
 
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Navigation</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Navigation</p>
       <div className="flex gap-1">
         <ModeBtn icon={<Orbit size={14} />} label="Orbit" active={navigationMode === "orbit"} onClick={() => setNavigationMode("orbit")} />
         <ModeBtn icon={<Rotate3d size={14} />} label="Free" active={navigationMode === "free"} onClick={() => setNavigationMode("free")} />
         <ModeBtn icon={<Map size={14} />} label="Pan" active={navigationMode === "pan"} onClick={() => setNavigationMode("pan")} />
       </div>
 
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Projection</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">Projection</p>
       <div className="flex gap-1">
         <ModeBtn icon={<Box size={14} />} label="Perspective" active={projection === "perspective"} onClick={() => setProjection("perspective")} />
         <ModeBtn icon={<Square size={14} />} label="Ortho" active={projection === "orthographic"} onClick={() => setProjection("orthographic")} />

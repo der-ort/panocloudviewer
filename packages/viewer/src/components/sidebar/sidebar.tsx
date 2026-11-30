@@ -53,13 +53,13 @@ export function Sidebar() {
             key={tb.id}
             onClick={() => setTab(tb.id)}
             title={tb.label}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-mono transition-colors
+            className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id
                 ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px"
                 : "text-muted-foreground hover:text-foreground"}`}
           >
             {tb.icon}
-            <span className="hidden xl:block">{tb.label}</span>
+            <span className="hidden xl:block max-w-full truncate px-0.5">{tb.label}</span>
           </button>
         ))}
       </div>

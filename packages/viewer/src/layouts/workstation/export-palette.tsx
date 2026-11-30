@@ -39,7 +39,7 @@ export function ExportPalette() {
       <div className="flex gap-1">
         {VIEWS.map(v => (
           <button key={v.value} onClick={() => setView(v.value)} className={cn(
-            "text-[10px] px-2 py-0.5 rounded transition-colors",
+            "text-xs px-2 py-0.5 rounded transition-colors",
             view === v.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
           )}>
             {v.label}
@@ -51,7 +51,7 @@ export function ExportPalette() {
         <div className="flex gap-1">
           {([1, 2, 4] as const).map(s => (
             <button key={s} onClick={() => setScale(s)} className={cn(
-              "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+              "text-xs px-1.5 py-0.5 rounded transition-colors",
               scale === s ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
             )}>
               {s}x
@@ -61,7 +61,7 @@ export function ExportPalette() {
         <div className="flex gap-1">
           {(["png", "jpeg"] as const).map(f => (
             <button key={f} onClick={() => setFormat(f)} className={cn(
-              "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+              "text-xs px-1.5 py-0.5 rounded transition-colors",
               format === f ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
             )}>
               {f.toUpperCase()}
@@ -73,7 +73,7 @@ export function ExportPalette() {
       <div className="flex gap-1 mt-1">
         {(["white", "black", "transparent"] as const).map(b => (
           <button key={b} onClick={() => setBg(b)} className={cn(
-            "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+            "text-xs px-1.5 py-0.5 rounded transition-colors",
             bg === b ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40",
           )}>
             {b === "transparent" ? "Alpha" : b}

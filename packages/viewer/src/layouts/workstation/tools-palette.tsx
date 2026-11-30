@@ -75,7 +75,7 @@ export function ToolsPalette() {
 
   return (
     <FloatingPalette title="Tools" icon={<Ruler size={12} />}>
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1">Measure</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1">Measure</p>
       <div className="space-y-0.5">
         {MEASURE_TOOLS.map(def => (
           <ToolBtn key={def.tool} icon={def.icon} label={def.label} active={activeTool === def.tool} onClick={() => toggle(def.tool)} />
@@ -83,7 +83,7 @@ export function ToolsPalette() {
         <ToolBtn icon={<X size={14} />} label="Clear All" onClick={() => { if (!confirmClearAll(measurementManager, confirmQuestion)) return; measurementManager?.clearAll(); setMeasurementList([]); }} />
       </div>
 
-      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1">Clipping</p>
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1">Clipping</p>
       <div className="space-y-0.5">
         <ToolBtn icon={<BoxSelect size={14} />} label={hasClipBox ? "Remove Clip Box" : "Add Clip Box"} active={hasClipBox} onClick={hasClipBox ? clearClipBox : addClipBox} />
         {hasClipBox && (

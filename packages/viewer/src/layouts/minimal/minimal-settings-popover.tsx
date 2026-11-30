@@ -42,7 +42,7 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
           "rounded-xl shadow-2xl shadow-black/20",
         )}
       >
-        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
+        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
           Layers
         </p>
 
@@ -62,7 +62,7 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
+          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
             Color
           </p>
           <div className="grid grid-cols-2 gap-1">
@@ -74,7 +74,7 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
                   loader?.setColorMode(cm.value);
                 }}
                 className={cn(
-                  "text-[10px] py-1 px-2 rounded-lg transition-colors",
+                  "text-xs py-1 px-2 rounded-lg transition-colors",
                   colorMode === cm.value
                     ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))]"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted",
@@ -87,7 +87,7 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
+          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1">
             Point Size
           </p>
           <div className="px-1">
@@ -109,7 +109,7 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
 
         {/* Build/version — confirm the deployed viewer build */}
         <div className="border-t border-border pt-2 px-1">
-          <p className="text-[9px] font-mono text-muted-foreground/60 leading-tight" title="Viewer version · build">
+          <p className="text-xs font-mono text-muted-foreground/60 leading-tight" title="Viewer version · build">
             v{PCV_VERSION} · {PCV_BUILD}
           </p>
         </div>

@@ -5221,7 +5221,7 @@ function DisplayControls() {
     loader?.setPointShape(preset.shape);
     loader?.setPointSizeType(preset.sizeType);
   };
-  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
+  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2 px-1", children: [
     isPro && /* @__PURE__ */ jsxRuntime.jsx(
       "select",
@@ -5243,7 +5243,7 @@ function DisplayControls() {
         children: QUALITY_PRESETS.map((q) => /* @__PURE__ */ jsxRuntime.jsx("option", { value: q.value, children: t[q.label] ?? q.value }, q.value))
       }
     ),
-    isPro && /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono", children: [
+    isPro && /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-1.5 text-xs text-muted-foreground font-mono", children: [
       /* @__PURE__ */ jsxRuntime.jsx("span", { className: "hidden lg:block", children: t.budget }),
       /* @__PURE__ */ jsxRuntime.jsx(
         "input",
@@ -5263,7 +5263,7 @@ function DisplayControls() {
         "M"
       ] })
     ] }),
-    isPro && /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono", children: [
+    isPro && /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-1.5 text-xs text-muted-foreground font-mono", children: [
       /* @__PURE__ */ jsxRuntime.jsx("span", { className: "hidden lg:block", children: t.size }),
       /* @__PURE__ */ jsxRuntime.jsx(
         "input",
@@ -5358,7 +5358,7 @@ function ExportTools() {
           style: { position: "fixed", top: pos.top, right: pos.right, zIndex: 9999 },
           className: "bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl p-3 w-52 text-xs text-foreground",
           children: [
-            /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-semibold mb-2 text-[hsl(var(--brand))]", children: t.title }),
+            /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-bold mb-2 text-[hsl(var(--brand))]", children: t.title }),
             /* @__PURE__ */ jsxRuntime.jsx("label", { className: "block mb-1 text-muted-foreground", children: t.view }),
             /* @__PURE__ */ jsxRuntime.jsx(
               "select",
@@ -5407,7 +5407,7 @@ function ExportTools() {
               {
                 onClick: doExport,
                 disabled: exporting,
-                className: "w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity",
+                className: "w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-medium hover:opacity-90 disabled:opacity-50 transition-opacity",
                 children: exporting ? t.exporting : t.download
               }
             )
@@ -5421,7 +5421,7 @@ function ExportTools() {
 function ToolbarSection({ label, children, className }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className), children: [
     children,
-    label && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[9px] text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider", children: label })
+    label && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider", children: label })
   ] });
 }
 function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
@@ -5658,11 +5658,11 @@ function ClassificationPanel() {
   };
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col h-full overflow-y-auto p-2", children: [
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-2", children: [
-      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.title }),
+      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.title }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
-        /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => toggleAll(true), className: "text-[9px] text-muted-foreground hover:text-foreground transition-colors", children: t.all }),
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-muted-foreground text-[9px]", children: "/" }),
-        /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => toggleAll(false), className: "text-[9px] text-muted-foreground hover:text-foreground transition-colors", children: t.none })
+        /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => toggleAll(true), className: "text-xs text-muted-foreground hover:text-foreground transition-colors", children: t.all }),
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-muted-foreground text-xs", children: "/" }),
+        /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => toggleAll(false), className: "text-xs text-muted-foreground hover:text-foreground transition-colors", children: t.none })
       ] })
     ] }),
     CLASS_DEFS.map((cls) => /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-2 py-1 cursor-pointer group", children: [
@@ -5676,8 +5676,8 @@ function ClassificationPanel() {
         }
       ),
       /* @__PURE__ */ jsxRuntime.jsx("span", { className: "w-2.5 h-2.5 rounded-sm shrink-0", style: { background: cls.color } }),
-      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[10px] font-mono text-foreground", children: cls.code }),
-      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[10px] text-muted-foreground truncate", children: t.classLabels[cls.code] ?? String(cls.code) })
+      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-mono text-foreground", children: cls.code }),
+      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-muted-foreground truncate", children: t.classLabels[cls.code] ?? String(cls.code) })
     ] }, cls.code))
   ] });
 }
@@ -5701,7 +5701,7 @@ function ToggleRow({ icon, label, active, onToggle, disabled, hint }) {
         /* @__PURE__ */ jsxRuntime.jsx("span", { className: cn("text-muted-foreground", on && "text-[hsl(var(--brand))]"), children: icon }),
         /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "flex-1 min-w-0", children: [
           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "block text-xs text-foreground truncate", children: label }),
-          hint && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "block text-[10px] text-muted-foreground/60 truncate", children: hint })
+          hint && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "block text-xs text-muted-foreground/60 truncate", children: hint })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsx(
           "div",
@@ -5739,7 +5739,7 @@ function LayersPanel() {
   const hasPanoramas = cameras.length > 0;
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-3 space-y-1 overflow-y-auto h-full", children: [
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1", children: t.tabLayers }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1", children: t.tabLayers }),
     hasPanoramas && /* @__PURE__ */ jsxRuntime.jsx(
       ToggleRow,
       {
@@ -5828,7 +5828,7 @@ function PanoPanel() {
         )
       ] }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mt-1.5", children: [
-        /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[10px] text-muted-foreground font-mono", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
           filtered.length,
           " / ",
           cameras.length
@@ -5839,7 +5839,7 @@ function PanoPanel() {
             onClick: () => setShowMarkers(!showMarkers),
             title: tToolbar.togglePanoramas,
             className: cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers ? "text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] hover:bg-[hsl(var(--brand)/0.2)]" : "text-muted-foreground hover:text-foreground hover:bg-muted"
             ),
             children: [
@@ -5871,7 +5871,7 @@ function PanoPanel() {
           ) : /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Navigation, { size: 10, className: "text-muted-foreground" }) }) }),
           /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono truncate text-foreground", children: cam.name }),
-            cam.position && /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[9px] text-muted-foreground font-mono", children: [
+            cam.position && /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
               cam.position.x.toFixed(1),
               ", ",
               cam.position.y.toFixed(1),
@@ -5990,7 +5990,7 @@ function ClipToolbar() {
   const hasBoxes = boxes.length > 0;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col w-full py-2 px-1 select-none", children: [
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between px-1 mb-1.5", children: [
-      /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 text-xs font-semibold text-foreground", children: [
+      /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 text-xs font-bold text-foreground", children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.BoxSelect, { size: 13, className: "text-[hsl(var(--brand))]" }),
         /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.title })
       ] }),
@@ -6127,7 +6127,7 @@ function ClipToolbar() {
           {
             onClick: () => resetRotation(),
             title: t.resetRotation,
-            className: "w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-[10px] border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
+            className: "w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-xs border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(lucideReact.RotateCcw, { size: 12 }),
               /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.resetRotation })
@@ -6154,21 +6154,21 @@ function ScenePanel() {
   };
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col h-full overflow-y-auto text-xs", children: [
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.pointClouds }),
+      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.pointClouds }),
       loader?.getPointCloud() ? /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2 py-1", children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.CloudCog, { size: 12, className: "text-[hsl(var(--brand))] shrink-0" }),
         /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex-1 truncate font-mono text-foreground", children: "pointcloud" })
-      ] }) : /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-muted-foreground text-[10px]", children: t.noCloudLoaded })
+      ] }) : /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-muted-foreground text-xs", children: t.noCloudLoaded })
     ] }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
         measurementList.length > 0 && /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 11 }) })
       ] }),
-      measurementList.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
+      measurementList.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Ruler, { size: 11, className: "text-muted-foreground shrink-0" }),
         /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex-1 truncate font-mono text-foreground capitalize", children: m.type }),
-        m.value !== void 0 && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-mono text-[10px] text-[hsl(var(--brand))]", children: m.value.toFixed(2) }),
+        m.value !== void 0 && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-mono text-xs text-[hsl(var(--brand))]", children: m.value.toFixed(2) }),
         /* @__PURE__ */ jsxRuntime.jsx(
           "button",
           {
@@ -6180,7 +6180,7 @@ function ScenePanel() {
       ] }, m.id))
     ] }),
     isPro && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "border-t border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide px-2 pt-2", children: t.sections }),
+      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide px-2 pt-2", children: t.sections }),
       /* @__PURE__ */ jsxRuntime.jsx(ClipToolbar, {})
     ] })
   ] });
@@ -6299,19 +6299,19 @@ function MeasurementsPanel() {
   if (measurementList.length === 0) {
     return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center justify-center h-full text-center px-4 gap-2", children: [
       /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground", children: t.noMeasurements }),
-      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] text-muted-foreground", children: t.useMeasureToolHint })
+      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground", children: t.useMeasureToolHint })
     ] });
   }
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col h-full", children: [
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between px-2 py-1.5 border-b border-[hsl(var(--border))] shrink-0", children: [
-      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[10px] font-mono text-muted-foreground", children: t.measurementCount(measurementList.length) }),
+      /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-mono text-muted-foreground", children: t.measurementCount(measurementList.length) }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick: downloadCSV, title: t.downloadCsv, className: "text-muted-foreground hover:text-[hsl(var(--brand))] text-[10px] flex items-center gap-1 transition-colors", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick: downloadCSV, title: t.downloadCsv, className: "text-muted-foreground hover:text-[hsl(var(--brand))] text-xs flex items-center gap-1 transition-colors", children: [
           /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 10 }),
           " ",
           t.csv
         ] }),
-        /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive text-[10px] flex items-center gap-1 transition-colors", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive text-xs flex items-center gap-1 transition-colors", children: [
           /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 10 }),
           " ",
           t.clearAll
@@ -6328,11 +6328,11 @@ function MeasurementsPanel() {
             onSave: (name) => handleRename(m.id, name),
             activateOn: "click",
             title: "Click to rename",
-            displayClassName: "text-[10px] font-semibold text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate",
-            inputClassName: "text-[10px] font-semibold text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+            displayClassName: "text-xs font-medium text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate",
+            inputClassName: "text-xs font-medium text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
           }
         ),
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-mono text-[hsl(var(--brand))]", children: formatValue(m) })
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono text-[hsl(var(--brand))]", children: formatValue(m) })
       ] }),
       /* @__PURE__ */ jsxRuntime.jsx(
         "button",
@@ -6598,7 +6598,7 @@ function ScenesPanel() {
   };
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col h-full overflow-y-auto text-xs", children: [
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.saveScene }),
+      /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.saveScene }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
         /* @__PURE__ */ jsxRuntime.jsx(
           "input",
@@ -6624,14 +6624,14 @@ function ScenesPanel() {
     ] }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-2 flex-1", children: [
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
           /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: handleExport, title: t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 11 }) }),
           /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Upload, { size: 11 }) }),
           /* @__PURE__ */ jsxRuntime.jsx("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden" })
         ] })
       ] }),
-      scenes.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] text-muted-foreground", children: t.noScenes }) : scenes.map((scene) => /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0", children: [
+      scenes.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground", children: t.noScenes }) : scenes.map((scene) => /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0", children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Bookmark, { size: 11, className: "text-[hsl(var(--brand))] shrink-0" }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex-1 min-w-0", children: [
           /* @__PURE__ */ jsxRuntime.jsx(
@@ -6645,7 +6645,7 @@ function ScenesPanel() {
               inputClassName: "font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
             }
           ),
-          /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[8px] text-muted-foreground font-mono", children: [
+          /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
             new Date(scene.createdAt).toLocaleDateString(),
             scene.clipBoxes.length > 0 && ` \xB7 ${scene.clipBoxes.length} clip`
           ] })
@@ -6674,7 +6674,7 @@ function ScenesPanel() {
         "button",
         {
           onClick: () => setShowAnim((o) => !o),
-          className: "flex items-center justify-between w-full text-[10px] font-semibold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors",
+          className: "flex items-center justify-between w-full text-xs font-bold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors",
           children: [
             /* @__PURE__ */ jsxRuntime.jsx("span", { children: "Animation" }),
             /* @__PURE__ */ jsxRuntime.jsx(lucideReact.ChevronRight, { size: 12, className: cn("transition-transform", showAnim && "rotate-90") })
@@ -6695,7 +6695,7 @@ function ScenesPanel() {
               className: "flex-1 accent-[hsl(var(--brand))] h-1"
             }
           ),
-          /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "w-9 text-right font-mono text-[10px]", children: [
+          /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "w-9 text-right font-mono text-xs", children: [
             flySec.toFixed(1),
             "s"
           ] })
@@ -6713,7 +6713,7 @@ function ScenesPanel() {
               className: "flex-1 accent-[hsl(var(--brand))] h-1"
             }
           ),
-          /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "w-9 text-right font-mono text-[10px]", children: [
+          /* @__PURE__ */ jsxRuntime.jsxs("span", { className: "w-9 text-right font-mono text-xs", children: [
             staySec.toFixed(1),
             "s"
           ] })
@@ -6723,7 +6723,7 @@ function ScenesPanel() {
           {
             value: easing,
             onChange: (e) => setEasing(e.target.value),
-            className: "flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] text-foreground",
+            className: "flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs text-foreground",
             children: [
               /* @__PURE__ */ jsxRuntime.jsx("option", { value: "smooth", children: "Smooth" }),
               /* @__PURE__ */ jsxRuntime.jsx("option", { value: "linear", children: "Linear" }),
@@ -6737,14 +6737,14 @@ function ScenesPanel() {
             onClick: () => setRecBg(b),
             title: b,
             className: cn(
-              "flex-1 py-0.5 rounded text-[9px] border transition-colors capitalize",
+              "flex-1 py-0.5 rounded text-xs border transition-colors capitalize",
               recBg === b ? "border-[hsl(var(--brand))] text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.15)]" : "border-[hsl(var(--border))] text-muted-foreground hover:text-foreground"
             ),
             children: b === "transparent" ? "clear" : b
           },
           b
         )) }) }),
-        /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-2 text-[10px] text-muted-foreground cursor-pointer", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("label", { className: "flex items-center gap-2 text-xs text-muted-foreground cursor-pointer", children: [
           /* @__PURE__ */ jsxRuntime.jsx(
             "input",
             {
@@ -6762,7 +6762,7 @@ function ScenesPanel() {
             {
               onClick: play,
               disabled: scenes.length < 2 || recording,
-              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-[10px]",
+              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Play, { size: 12 }),
                 " Play"
@@ -6772,7 +6772,7 @@ function ScenesPanel() {
             "button",
             {
               onClick: stop,
-              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-[10px]",
+              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Square, { size: 11 }),
                 " Stop"
@@ -6785,7 +6785,7 @@ function ScenesPanel() {
               onClick: record,
               disabled: playing || recording || scenes.length < 2,
               title: "Render a 1080p MP4 of one pass (frame by frame)",
-              className: "flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-[10px]",
+              className: "flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Film, { size: 12 }),
                 " ",
@@ -6794,19 +6794,19 @@ function ScenesPanel() {
             }
           )
         ] }),
-        recording && /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[9px] text-[hsl(var(--brand))]", children: [
+        recording && /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-[hsl(var(--brand))]", children: [
           "Rendering 1080p MP4 frame by frame\u2026 ",
           recPct,
           "%"
         ] }),
-        scenes.length < 2 && !recording && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] text-muted-foreground/70", children: "Save at least two scenes to animate." })
+        scenes.length < 2 && !recording && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground/70", children: "Save at least two scenes to animate." })
       ] })
     ] })
   ] });
 }
 function AnimRow({ label, children }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2", children: [
-    /* @__PURE__ */ jsxRuntime.jsx("span", { className: "w-14 text-[10px] text-muted-foreground shrink-0", children: label }),
+    /* @__PURE__ */ jsxRuntime.jsx("span", { className: "w-14 text-xs text-muted-foreground shrink-0", children: label }),
     children
   ] });
 }
@@ -6837,11 +6837,11 @@ function Sidebar() {
       {
         onClick: () => setTab(tb.id),
         title: tb.label,
-        className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-mono transition-colors
+        className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px" : "text-muted-foreground hover:text-foreground"}`,
         children: [
           tb.icon,
-          /* @__PURE__ */ jsxRuntime.jsx("span", { className: "hidden xl:block", children: tb.label })
+          /* @__PURE__ */ jsxRuntime.jsx("span", { className: "hidden xl:block max-w-full truncate px-0.5", children: tb.label })
         ]
       },
       tb.id
@@ -7257,7 +7257,7 @@ function RenderingSettings({ open, onClose }) {
             children: [
               /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2", children: [
                 /* @__PURE__ */ jsxRuntime.jsx(lucideReact.SlidersHorizontal, { size: 14, className: "text-[hsl(var(--brand))]" }),
-                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-semibold", children: "Settings" })
+                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-bold", children: "Settings" })
               ] }),
               /* @__PURE__ */ jsxRuntime.jsx(
                 "button",
@@ -7280,7 +7280,7 @@ function RenderingSettings({ open, onClose }) {
                   setColorMode(cm.value);
                   loader?.setColorMode(cm.value);
                 },
-                className: colorMode === cm.value ? "text-[10px] py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-[10px] py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                className: colorMode === cm.value ? "text-xs py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-xs py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
                 children: tb[cm.key]
               },
               cm.value
@@ -7321,7 +7321,7 @@ function RenderingSettings({ open, onClose }) {
               "button",
               {
                 onClick: () => setQualityPreset(q.value),
-                className: "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                className: "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
                 children: tb[q.key]
               },
               q.value
@@ -7406,7 +7406,7 @@ function RenderingSettings({ open, onClose }) {
                   min: 0,
                   max: 65535,
                   onChange: (e) => setIntensity(Number(e.target.value), intensityRange[1]),
-                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono"
+                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
               ),
               /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-muted-foreground", children: "\u2013" }),
@@ -7418,7 +7418,7 @@ function RenderingSettings({ open, onClose }) {
                   min: 0,
                   max: 65535,
                   onChange: (e) => setIntensity(intensityRange[0], Number(e.target.value)),
-                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono"
+                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
               )
             ] })
@@ -7520,7 +7520,7 @@ function RenderingSettings({ open, onClose }) {
                 "button",
                 {
                   onClick: () => updateDisplay("markerLabelMode", mode),
-                  className: (display.markerLabelMode ?? "hover") === mode ? "flex-1 text-[10px] py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize" : "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize",
+                  className: (display.markerLabelMode ?? "hover") === mode ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize" : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize",
                   children: mode
                 },
                 mode
@@ -7545,7 +7545,7 @@ function RenderingSettings({ open, onClose }) {
 }
 function Section({ title, children }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: title }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: title }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "space-y-1.5", children })
   ] });
 }
@@ -7613,10 +7613,10 @@ function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }) {
           setEditing(false);
           setText(fmt(value));
         },
-        className: "w-11 text-right font-mono text-[10px] tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
+        className: "w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       }
     ),
-    unit && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[10px] text-muted-foreground/70 w-3", children: unit })
+    unit && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-muted-foreground/70 w-3", children: unit })
   ] });
 }
 
@@ -7726,7 +7726,7 @@ function WorkspaceLayout({ className }) {
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-none", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground select-none", children: [
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-none", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground select-none", children: [
           metadata && /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.statusPts(metadata.points / 1e6) }),
           /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.statusBudget(pointBudget / 1e6) }),
           /* @__PURE__ */ jsxRuntime.jsx(StatusFps, {}),
@@ -7815,7 +7815,7 @@ var DialogTitle = React26__default.default.forwardRef(({ className, ...props }, 
   DialogPrimitive__namespace.Title,
   {
     ref,
-    className: cn("text-sm font-semibold", className),
+    className: cn("text-sm font-bold", className),
     ...props
   }
 ));
@@ -8046,7 +8046,7 @@ var SelectLabel = React26__default.default.forwardRef(({ className, ...props }, 
   {
     ref,
     className: cn(
-      "px-2 py-1.5 text-xs font-semibold text-muted-foreground",
+      "px-2 py-1.5 text-xs font-bold text-muted-foreground",
       className
     ),
     ...props
@@ -8190,7 +8190,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "8fdcca0 \xB7 2026-11-30 15:44Z" ;
+var PCV_BUILD = "1ccf328 \xB7 2026-11-30 15:45Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8235,7 +8235,7 @@ function MinimalSettingsPopover({ onClose }) {
         "rounded-xl shadow-2xl shadow-black/20"
       ),
       children: [
-        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Layers" }),
+        /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Layers" }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-0.5", children: [
           /* @__PURE__ */ jsxRuntime.jsx(
             ToggleRow,
@@ -8257,7 +8257,7 @@ function MinimalSettingsPopover({ onClose }) {
           )
         ] }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-1.5", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Color" }),
+          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Color" }),
           /* @__PURE__ */ jsxRuntime.jsx("div", { className: "grid grid-cols-2 gap-1", children: COLOR_MODES3.map((cm) => /* @__PURE__ */ jsxRuntime.jsx(
             "button",
             {
@@ -8266,7 +8266,7 @@ function MinimalSettingsPopover({ onClose }) {
                 loader?.setColorMode(cm.value);
               },
               className: cn(
-                "text-[10px] py-1 px-2 rounded-lg transition-colors",
+                "text-xs py-1 px-2 rounded-lg transition-colors",
                 colorMode === cm.value ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               ),
               children: cm.label
@@ -8275,7 +8275,7 @@ function MinimalSettingsPopover({ onClose }) {
           )) })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-1.5", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Point Size" }),
+          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Point Size" }),
           /* @__PURE__ */ jsxRuntime.jsx("div", { className: "px-1", children: /* @__PURE__ */ jsxRuntime.jsx(
             "input",
             {
@@ -8293,7 +8293,7 @@ function MinimalSettingsPopover({ onClose }) {
             }
           ) })
         ] }),
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "border-t border-border pt-2 px-1", children: /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[9px] font-mono text-muted-foreground/60 leading-tight", title: "Viewer version \xB7 build", children: [
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "border-t border-border pt-2 px-1", children: /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs font-mono text-muted-foreground/60 leading-tight", title: "Viewer version \xB7 build", children: [
           "v",
           PCV_VERSION,
           " \xB7 ",
@@ -8527,7 +8527,7 @@ function FloatingPalette({ title, icon, children, defaultCollapsed = false, clas
       "button",
       {
         onClick: () => setCollapsed(!collapsed),
-        className: "flex items-center gap-2 w-full px-3 py-2 text-xs font-semibold text-[hsl(var(--foreground))] hover:bg-muted/40 transition-colors",
+        className: "flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-[hsl(var(--foreground))] hover:bg-muted/40 transition-colors",
         children: [
           icon && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-muted-foreground", children: icon }),
           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex-1 text-left", children: title }),
@@ -8589,7 +8589,7 @@ function ToolsPalette() {
     for (const b of clipBoxEntries) clipManager?.setBoxMode(b.id, next);
   }, [clipManager, clipBoxEntries, clipMode]);
   return /* @__PURE__ */ jsxRuntime.jsxs(FloatingPalette, { title: "Tools", icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Ruler, { size: 12 }), children: [
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Measure" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Measure" }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-0.5", children: [
       MEASURE_TOOLS.map((def) => /* @__PURE__ */ jsxRuntime.jsx(ToolBtn, { icon: def.icon, label: def.label, active: activeTool === def.tool, onClick: () => toggle(def.tool) }, def.tool)),
       /* @__PURE__ */ jsxRuntime.jsx(ToolBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 }), label: "Clear All", onClick: () => {
@@ -8598,7 +8598,7 @@ function ToolsPalette() {
         setMeasurementList([]);
       } })
     ] }),
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Clipping" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Clipping" }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-0.5", children: [
       /* @__PURE__ */ jsxRuntime.jsx(ToolBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.BoxSelect, { size: 14 }), label: hasClipBox ? "Remove Clip Box" : "Add Clip Box", active: hasClipBox, onClick: hasClipBox ? clearClipBox : addClipBox }),
       hasClipBox && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
@@ -8632,7 +8632,7 @@ function DisplayPalette() {
   const { metadata } = useData();
   const budgetRange = budgetSliderRange(metadata?.points);
   return /* @__PURE__ */ jsxRuntime.jsxs(FloatingPalette, { title: "Display", icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Palette, { size: 12 }), children: [
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Color" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Color" }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex flex-wrap gap-1", children: COLOR_MODES4.map((cm) => /* @__PURE__ */ jsxRuntime.jsx(
       "button",
       {
@@ -8641,14 +8641,14 @@ function DisplayPalette() {
           loader?.setColorMode(cm.value);
         },
         className: cn(
-          "text-[10px] px-2 py-0.5 rounded transition-colors",
+          "text-xs px-2 py-0.5 rounded transition-colors",
           colorMode === cm.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
         ),
         children: cm.label
       },
       cm.value
     )) }),
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Quality" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Quality" }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex gap-1", children: QUALITY_PRESETS2.map((q) => /* @__PURE__ */ jsxRuntime.jsx(
       "button",
       {
@@ -8656,14 +8656,14 @@ function DisplayPalette() {
           loader?.setPointShape(q.shape);
           loader?.setPointSizeType(q.sizeType);
         },
-        className: "text-[10px] px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors",
+        className: "text-xs px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors",
         children: q.label
       },
       q.label
     )) }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-2 mt-2", children: [
       /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex justify-between text-[10px] text-muted-foreground mb-0.5", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex justify-between text-xs text-muted-foreground mb-0.5", children: [
           /* @__PURE__ */ jsxRuntime.jsx("span", { children: "Budget" }),
           /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
             (pointBudget / 1e6).toFixed(1),
@@ -8688,7 +8688,7 @@ function DisplayPalette() {
         )
       ] }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex justify-between text-[10px] text-muted-foreground mb-0.5", children: [
+        /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex justify-between text-xs text-muted-foreground mb-0.5", children: [
           /* @__PURE__ */ jsxRuntime.jsx("span", { children: "Point Size" }),
           /* @__PURE__ */ jsxRuntime.jsx("span", { children: pointSize.toFixed(1) })
         ] }),
@@ -8725,7 +8725,7 @@ function ToggleRow2({ icon, label, active, onClick }) {
 }
 function ModeBtn({ icon, label, active, onClick }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick, className: cn(
-    "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-[10px] transition-colors",
+    "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-xs transition-colors",
     active ? "bg-[hsl(var(--brand)/0.15)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
   ), children: [
     icon,
@@ -8736,13 +8736,13 @@ function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
   return /* @__PURE__ */ jsxRuntime.jsxs(FloatingPalette, { title: "View", icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Eye, { size: 12 }), defaultCollapsed: true, children: [
     /* @__PURE__ */ jsxRuntime.jsx(ToggleRow2, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Camera, { size: 13 }), label: "Panoramas", active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Navigation" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Navigation" }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Orbit, { size: 14 }), label: "Orbit", active: navigationMode === "orbit", onClick: () => setNavigationMode("orbit") }),
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Rotate3d, { size: 14 }), label: "Free", active: navigationMode === "free", onClick: () => setNavigationMode("free") }),
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Map, { size: 14 }), label: "Pan", active: navigationMode === "pan", onClick: () => setNavigationMode("pan") })
     ] }),
-    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Projection" }),
+    /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Projection" }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Box, { size: 14 }), label: "Perspective", active: projection === "perspective", onClick: () => setProjection("perspective") }),
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Square, { size: 14 }), label: "Ortho", active: projection === "orthographic", onClick: () => setProjection("orthographic") })
@@ -8779,24 +8779,24 @@ function ExportPalette() {
   }, [exporter, view, scale, bg, format]);
   return /* @__PURE__ */ jsxRuntime.jsxs(FloatingPalette, { title: "Export", icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Image, { size: 12 }), defaultCollapsed: true, children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex gap-1", children: VIEWS.map((v) => /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => setView(v.value), className: cn(
-      "text-[10px] px-2 py-0.5 rounded transition-colors",
+      "text-xs px-2 py-0.5 rounded transition-colors",
       view === v.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
     ), children: v.label }, v.value)) }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-2 mt-1", children: [
       /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex gap-1", children: [1, 2, 4].map((s) => /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick: () => setScale(s), className: cn(
-        "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+        "text-xs px-1.5 py-0.5 rounded transition-colors",
         scale === s ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
       ), children: [
         s,
         "x"
       ] }, s)) }),
       /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex gap-1", children: ["png", "jpeg"].map((f) => /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => setFormat(f), className: cn(
-        "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+        "text-xs px-1.5 py-0.5 rounded transition-colors",
         format === f ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
       ), children: f.toUpperCase() }, f)) })
     ] }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex gap-1 mt-1", children: ["white", "black", "transparent"].map((b) => /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => setBg(b), className: cn(
-      "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+      "text-xs px-1.5 py-0.5 rounded transition-colors",
       bg === b ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
     ), children: b === "transparent" ? "Alpha" : b }, b)) }),
     /* @__PURE__ */ jsxRuntime.jsxs(
@@ -8831,7 +8831,7 @@ function WorkstationLayout({ viewport, sidebarSide = "left" }) {
     /* @__PURE__ */ jsxRuntime.jsxs(
       "div",
       {
-        className: "absolute bottom-0 left-0 right-0 z-10 px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70 bg-[hsl(var(--card)/0.8)] backdrop-blur-sm border-t border-[hsl(var(--border)/0.5)]",
+        className: "absolute bottom-0 left-0 right-0 z-10 px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground/70 bg-[hsl(var(--card)/0.8)] backdrop-blur-sm border-t border-[hsl(var(--border)/0.5)]",
         style: pcvChromeScaleStyle,
         children: [
           metadata && /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
@@ -8934,13 +8934,13 @@ function AboutDialog({ onClose }) {
       onClick: (e) => e.stopPropagation(),
       children: [
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-semibold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
+          /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
           /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: onClose, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 16 }) })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-bold text-foreground text-base", children: t.productName }),
           /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-muted-foreground text-xs mt-0.5", children: "@der-ort/pano-cloud-viewer" }),
-          /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-[10px] font-mono text-muted-foreground/70 mt-1", title: "Viewer version \xB7 build", children: [
+          /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs font-mono text-muted-foreground/70 mt-1", title: "Viewer version \xB7 build", children: [
             "v",
             PCV_VERSION,
             " \xB7 ",
@@ -8959,7 +8959,7 @@ function AboutDialog({ onClose }) {
             " ",
             geo.georeferenced ? "yes" : "no (local coordinates)"
           ] }),
-          geo.georeferenced && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-mono text-[10px] mt-0.5 break-all", title: geo.projection, children: geo.projection.length > 80 ? geo.projection.slice(0, 80) + "\u2026" : geo.projection })
+          geo.georeferenced && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-mono text-xs mt-0.5 break-all", title: geo.projection, children: geo.projection.length > 80 ? geo.projection.slice(0, 80) + "\u2026" : geo.projection })
         ] })
       ]
     }
@@ -9004,8 +9004,8 @@ function PresetCard({
             children: PRESET_ICONS[preset]
           }
         ),
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-semibold", children: label }),
-        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[10px] leading-tight text-muted-foreground", children: description })
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-medium", children: label }),
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs leading-tight text-muted-foreground", children: description })
       ]
     }
   );
@@ -9015,7 +9015,7 @@ function SettingsSection({
   children
 }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
-    /* @__PURE__ */ jsxRuntime.jsx("h4", { className: "mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground", children: title }),
+    /* @__PURE__ */ jsxRuntime.jsx("h4", { className: "mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground", children: title }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "space-y-3", children })
   ] });
 }
@@ -9060,7 +9060,7 @@ function SegmentedRow({
         className: cn(
           "flex-1 px-2 py-1 text-xs transition-colors",
           i > 0 && "border-l border-[hsl(var(--border))]",
-          value === opt.value ? "bg-[hsl(var(--brand)/.15)] font-semibold text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]"
+          value === opt.value ? "bg-[hsl(var(--brand)/.15)] font-medium text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]"
         ),
         children: opt.label
       },

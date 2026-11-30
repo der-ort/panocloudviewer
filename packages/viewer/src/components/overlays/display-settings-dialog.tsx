@@ -52,8 +52,8 @@ function PresetCard({
       >
         {PRESET_ICONS[preset]}
       </span>
-      <span className="text-xs font-semibold">{label}</span>
-      <span className="text-[10px] leading-tight text-muted-foreground">
+      <span className="text-xs font-medium">{label}</span>
+      <span className="text-xs leading-tight text-muted-foreground">
         {description}
       </span>
     </button>
@@ -69,7 +69,7 @@ function SettingsSection({
 }) {
   return (
     <div>
-      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
         {title}
       </h4>
       <div className="space-y-3">{children}</div>
@@ -139,7 +139,7 @@ function SegmentedRow<T extends string>({
               "flex-1 px-2 py-1 text-xs transition-colors",
               i > 0 && "border-l border-[hsl(var(--border))]",
               value === opt.value
-                ? "bg-[hsl(var(--brand)/.15)] font-semibold text-[hsl(var(--brand))]"
+                ? "bg-[hsl(var(--brand)/.15)] font-medium text-[hsl(var(--brand))]"
                 : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]",
             )}
           >

@@ -90,7 +90,7 @@ export function ExportTools() {
           style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: 9999 }}
           className="bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl p-3 w-52 text-xs text-foreground"
         >
-          <p className="font-semibold mb-2 text-[hsl(var(--brand))]">{t.title}</p>
+          <p className="font-bold mb-2 text-[hsl(var(--brand))]">{t.title}</p>
 
           <label className="block mb-1 text-muted-foreground">{t.view}</label>
           <select value={view} onChange={e => setView(e.target.value as ExportView)}
@@ -131,7 +131,7 @@ export function ExportTools() {
           <button
             onClick={doExport}
             disabled={exporting}
-            className="w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity">
+            className="w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-medium hover:opacity-90 disabled:opacity-50 transition-opacity">
             {exporting ? t.exporting : t.download}
           </button>
         </div>,

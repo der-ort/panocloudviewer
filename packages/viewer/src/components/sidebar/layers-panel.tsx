@@ -25,7 +25,7 @@ export function LayersPanel() {
 
   return (
     <div className="p-3 space-y-1 overflow-y-auto h-full">
-      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1">
+      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1">
         {t.tabLayers}
       </p>
 

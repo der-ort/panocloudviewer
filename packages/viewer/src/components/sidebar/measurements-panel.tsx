@@ -63,7 +63,7 @@ export function MeasurementsPanel() {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center px-4 gap-2">
         <p className="text-xs text-muted-foreground">{t.noMeasurements}</p>
-        <p className="text-[10px] text-muted-foreground">{t.useMeasureToolHint}</p>
+        <p className="text-xs text-muted-foreground">{t.useMeasureToolHint}</p>
       </div>
     );
   }
@@ -71,12 +71,12 @@ export function MeasurementsPanel() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-[hsl(var(--border))] shrink-0">
-        <span className="text-[10px] font-mono text-muted-foreground">{t.measurementCount(measurementList.length)}</span>
+        <span className="text-xs font-mono text-muted-foreground">{t.measurementCount(measurementList.length)}</span>
         <div className="flex items-center gap-2">
-          <button onClick={downloadCSV} title={t.downloadCsv} className="text-muted-foreground hover:text-[hsl(var(--brand))] text-[10px] flex items-center gap-1 transition-colors">
+          <button onClick={downloadCSV} title={t.downloadCsv} className="text-muted-foreground hover:text-[hsl(var(--brand))] text-xs flex items-center gap-1 transition-colors">
             <Download size={10} /> {t.csv}
           </button>
-          <button onClick={clearAll} title={t.clearAll} className="text-muted-foreground hover:text-destructive text-[10px] flex items-center gap-1 transition-colors">
+          <button onClick={clearAll} title={t.clearAll} className="text-muted-foreground hover:text-destructive text-xs flex items-center gap-1 transition-colors">
             <Trash2 size={10} /> {t.clearAll}
           </button>
         </div>
@@ -92,10 +92,10 @@ export function MeasurementsPanel() {
                 onSave={(name) => handleRename(m.id, name)}
                 activateOn="click"
                 title="Click to rename"
-                displayClassName="text-[10px] font-semibold text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate"
-                inputClassName="text-[10px] font-semibold text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+                displayClassName="text-xs font-medium text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate"
+                inputClassName="text-xs font-medium text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
               />
-              <p className="text-[10px] font-mono text-[hsl(var(--brand))]">{formatValue(m)}</p>
+              <p className="text-xs font-mono text-[hsl(var(--brand))]">{formatValue(m)}</p>
             </div>
             <button
               onClick={() => del(m.id)}
