@@ -62,6 +62,7 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
+  const tSidebar = useLocale().sidebar;
 
   const isPro = uiMode === "professional";
 
@@ -142,8 +143,8 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
         {/* Chevron handle on the sidebar's left edge — the only sidebar toggle */}
         <button
           onClick={() => setSidebarOpen(o => !o)}
-          title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+          title={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
+          aria-label={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
           className={cn(
             "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
             "flex items-center justify-center w-7 h-16 rounded-l-lg",
@@ -164,14 +165,11 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
       {/* ── Bottom-left status: point count, budget, FPS (hidden on mobile) ─ */}
       <div className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block" style={chromeScale}>
         <GlassCard className="pointer-events-none">
-          <div className="px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground select-none">
+          <div className="px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground select-none">
             {metadata && <span>{t.statusPts(metadata.points / 1e6)}</span>}
             <span>{t.statusBudget(pointBudget / 1e6)}</span>
             <StatusFps />
-
-            {activeTool !== "none" && (
-              <span className="text-[hsl(var(--brand))]">{activeTool}</span>
-            )}
+            {/* No active-tool readout: the viewport's hint already names the tool. */}
           </div>
         </GlassCard>
       </div>

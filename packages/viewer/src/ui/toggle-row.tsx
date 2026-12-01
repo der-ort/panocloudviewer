@@ -39,7 +39,7 @@ export function ToggleRow({ icon, label, active, onToggle, disabled, hint }: Tog
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-xs text-foreground truncate">{label}</span>
-        {hint && <span className="block text-[10px] text-muted-foreground/60 truncate">{hint}</span>}
+        {hint && <span className="block text-xs text-muted-foreground/60 truncate">{hint}</span>}
       </span>
       <div
         className={cn(

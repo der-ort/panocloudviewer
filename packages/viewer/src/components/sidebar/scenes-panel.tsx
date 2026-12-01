@@ -17,6 +17,7 @@ export function ScenesPanel() {
     setColorMode, setPointSize, setPointBudget, config,
   } = useViewer();
   const t = useLocale().scenesPanel;
+  const lang = useLocale().numberLocale;
 
   const [scenes, setScenes] = useState<ViewerScene[]>([]);
   const [newName, setNewName] = useState("");
@@ -57,7 +58,7 @@ export function ScenesPanel() {
 
   const handleSave = () => {
     if (!sceneManager || !pmRef.current) return;
-    const name = newName.trim() || `Scene ${scenes.length + 1}`;
+    const name = newName.trim() || t.defaultName(scenes.length + 1);
     const scene = captureScene(
       name,
       sceneManager.camera.position,
@@ -259,7 +260,9 @@ export function ScenesPanel() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Recording failed.");
+      // The engine's reason (e.g. no WebCodecs) is English: log it, show ours.
+      console.error(e);
+      alert(t.recordingFailed);
     } finally {
       setRecording(false);
       setRecPct(0);
@@ -270,7 +273,7 @@ export function ScenesPanel() {
     <div className="flex flex-col h-full overflow-y-auto text-xs">
       {/* Save new scene */}
       <div className="p-2 border-b border-[hsl(var(--border))]">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">{t.saveScene}</p>
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5">{t.saveScene}</p>
         <div className="flex gap-1">
           <input
             type="text"
@@ -283,6 +286,7 @@ export function ScenesPanel() {
           <button
             onClick={handleSave}
             title={t.save}
+            aria-label={t.save}
             className="px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors"
           >
             <Plus size={13} />
@@ -293,12 +297,12 @@ export function ScenesPanel() {
       {/* Scenes list */}
       <div className="p-2 flex-1">
         <div className="flex items-center justify-between mb-1.5">
-          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
           <div className="flex gap-1">
-            <button onClick={handleExport} title={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={handleExport} title={t.exportJson} aria-label={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Download size={11} />
             </button>
-            <button onClick={() => fileInputRef.current?.click()} title={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={() => fileInputRef.current?.click()} title={t.importJson} aria-label={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Upload size={11} />
             </button>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
@@ -306,7 +310,7 @@ export function ScenesPanel() {
         </div>
 
         {scenes.length === 0 ? (
-          <p className="text-[10px] text-muted-foreground">{t.noScenes}</p>
+          <p className="text-xs text-muted-foreground">{t.noScenes}</p>
         ) : (
           scenes.map(scene => (
             <div key={scene.id} className="flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0">
@@ -316,24 +320,27 @@ export function ScenesPanel() {
                   value={scene.name}
                   onSave={(name) => pmRef.current?.renameScene(scene.id, name)}
                   activateOn="dblclick"
-                  title="Double-click to rename"
+                  title={t.doubleClickToRename}
                   displayClassName="font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors"
                   inputClassName="font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
                 />
-                <p className="text-[8px] text-muted-foreground font-mono">
-                  {new Date(scene.createdAt).toLocaleDateString()}
-                  {scene.clipBoxes.length > 0 && ` \u00b7 ${scene.clipBoxes.length} clip`}
+                <p className="text-xs text-muted-foreground font-mono">
+                  {new Date(scene.createdAt).toLocaleDateString(lang)}
+                  {scene.clipBoxes.length > 0 && ` \u00b7 ${t.clipCount(scene.clipBoxes.length)}`}
                 </p>
               </div>
               <button
                 onClick={() => handleRestore(scene)}
                 title={t.restore}
+                aria-label={t.restore}
                 className="text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0"
               >
                 <Play size={12} />
               </button>
               <button
                 onClick={() => pmRef.current?.removeScene(scene.id)}
+                title={t.deleteScene}
+                aria-label={t.deleteScene}
                 className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0"
               >
                 <Trash2 size={10} />
@@ -347,80 +354,80 @@ export function ScenesPanel() {
       <div className="p-2 border-t border-[hsl(var(--border))]">
         <button
           onClick={() => setShowAnim(o => !o)}
-          className="flex items-center justify-between w-full text-[10px] font-semibold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors"
+          className="flex items-center justify-between w-full text-xs font-bold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors"
         >
-          <span>Animation</span>
+          <span>{t.animation}</span>
           <ChevronRight size={12} className={cn("transition-transform", showAnim && "rotate-90")} />
         </button>
 
         {showAnim && (
           <div className="mt-2 space-y-2">
-            <AnimRow label="Fly time">
+            <AnimRow label={t.flyTime}>
               <input type="range" min={0.3} max={8} step={0.1} value={flySec}
                 onChange={e => setFlySec(Number(e.target.value))}
                 className="flex-1 accent-[hsl(var(--brand))] h-1" />
-              <span className="w-9 text-right font-mono text-[10px]">{flySec.toFixed(1)}s</span>
+              <span className="w-9 text-right font-mono text-xs">{t.seconds(flySec)}</span>
             </AnimRow>
-            <AnimRow label="Stay">
+            <AnimRow label={t.stay}>
               <input type="range" min={0} max={8} step={0.1} value={staySec}
                 onChange={e => setStaySec(Number(e.target.value))}
                 className="flex-1 accent-[hsl(var(--brand))] h-1" />
-              <span className="w-9 text-right font-mono text-[10px]">{staySec.toFixed(1)}s</span>
+              <span className="w-9 text-right font-mono text-xs">{t.seconds(staySec)}</span>
             </AnimRow>
-            <AnimRow label="Type">
+            <AnimRow label={t.easing}>
               <select value={easing} onChange={e => setEasing(e.target.value as Easing)}
-                className="flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] text-foreground">
-                <option value="smooth">Smooth</option>
-                <option value="linear">Linear</option>
-                <option value="easeInOut">Ease in-out</option>
+                className="flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs text-foreground">
+                <option value="smooth">{t.easeSmooth}</option>
+                <option value="linear">{t.easeLinear}</option>
+                <option value="easeInOut">{t.easeInOut}</option>
               </select>
             </AnimRow>
-            <AnimRow label="Video bg">
+            <AnimRow label={t.videoBackground}>
               <div className="flex gap-1 flex-1">
-                {(["current", "white", "black", "transparent"] as const).map(b => (
+                {([["current", t.bgCurrent], ["white", t.bgWhite], ["black", t.bgBlack], ["transparent", t.bgTransparent]] as const).map(([b, label]) => (
                   <button key={b} onClick={() => setRecBg(b)}
-                    title={b}
+                    title={label}
                     className={cn(
-                      "flex-1 py-0.5 rounded text-[9px] border transition-colors capitalize",
+                      "flex-1 py-0.5 rounded text-xs border transition-colors truncate",
                       recBg === b
                         ? "border-[hsl(var(--brand))] text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.15)]"
                         : "border-[hsl(var(--border))] text-muted-foreground hover:text-foreground",
                     )}>
-                    {b === "transparent" ? "clear" : b}
+                    {label}
                   </button>
                 ))}
               </div>
             </AnimRow>
 
-            <label className="flex items-center gap-2 text-[10px] text-muted-foreground cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
               <input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)}
                 className="accent-[hsl(var(--brand))] w-3 h-3" />
-              Loop
+              {t.loop}
             </label>
 
             <div className="flex gap-1 pt-0.5">
               {!playing ? (
                 <button onClick={play} disabled={scenes.length < 2 || recording}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-[10px]">
-                  <Play size={12} /> Play
+                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-xs">
+                  <Play size={12} /> {t.play}
                 </button>
               ) : (
                 <button onClick={stop}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-[10px]">
-                  <Square size={11} /> Stop
+                  className="flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-xs">
+                  <Square size={11} /> {t.stop}
                 </button>
               )}
               <button onClick={record} disabled={playing || recording || scenes.length < 2}
-                title="Render a 1080p MP4 of one pass (frame by frame)"
-                className="flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-[10px]">
-                <Film size={12} /> {recording ? `${recPct}%` : "Video"}
+                title={t.videoTitle}
+                className="flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-xs">
+                <Film size={12} /> {recording ? t.percent(recPct) : t.video}
               </button>
             </div>
             {recording && (
-              <p className="text-[9px] text-[hsl(var(--brand))]">Rendering 1080p MP4 frame by frame… {recPct}%</p>
+              <p className="text-xs text-[hsl(var(--brand))]">{t.rendering(recPct)}</p>
             )}
             {scenes.length < 2 && !recording && (
-              <p className="text-[9px] text-muted-foreground/70">Save at least two scenes to animate.</p>
+              <p className="text-xs text-muted-foreground/70">{t.needTwoScenes}</p>
             )}
           </div>
         )}
@@ -432,7 +439,7 @@ export function ScenesPanel() {
 function AnimRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-14 text-[10px] text-muted-foreground shrink-0">{label}</span>
+      <span className="w-14 text-xs text-muted-foreground shrink-0">{label}</span>
       {children}
     </div>
   );

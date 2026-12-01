@@ -30,6 +30,7 @@ export function Viewport({ className }: ViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
   const t = useLocale().viewport;
+  const numberLocale = useLocale().numberLocale;
 
   const {
     config,
@@ -57,6 +58,11 @@ export function Viewport({ className }: ViewportProps) {
   const loaderRef = useRef<PointCloudLoader | null>(null);
   const markerRef = useRef<MarkerManager | null>(null);
   const measureRef = useRef<MeasurementManager | null>(null);
+  // The host can switch language after mount: the labels follow. (The init
+  // effect below hands the starting language to the new manager.)
+  useEffect(() => {
+    measureRef.current?.setNumberLocale(numberLocale);
+  }, [numberLocale]);
   const clipRef = useRef<ClipManager | null>(null);
   const animRef = useRef<CameraAnimator | null>(null);
   const axisRef = useRef<AxisGizmo | null>(null);
@@ -134,6 +140,7 @@ export function Viewport({ className }: ViewportProps) {
 
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
+    measureMgr.numberLocale = numberLocale;
     measureMgr.onChange = (list) => setMeasurementList(list);
 
     const markerMgr = new MarkerManager(sm.scene);

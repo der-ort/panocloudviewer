@@ -1,29 +1,75 @@
 import type { Measurement } from "./types";
 
+/**
+ * The language numbers are written in when a caller names none: German, the
+ * product's default (1.234,56). Pass a BCP 47 tag ("en-US") for another.
+ */
+export const DEFAULT_NUMBER_LOCALE = "de-DE";
+
+// Intl.NumberFormat is costly to construct; labels and lists format often.
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/** A number with exactly `digits` decimals, written the way `lang` writes it. */
+export function formatNumber(value: number, digits = 2, lang = DEFAULT_NUMBER_LOCALE): string {
+  const key = `${lang}|${digits}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    formatters.set(key, f);
+  }
+  return f.format(value);
+}
+
+/**
+ * Read a number typed the way `lang` writes it ("1.234,5" in German,
+ * "1,234.5" in English). NaN for anything else: trailing text ("12abc"), or a
+ * group separator out of place — "1.5" in German is not 1,5 and not 15.
+ */
+export function parseNumber(text: string, lang = DEFAULT_NUMBER_LOCALE): number {
+  const parts = new Intl.NumberFormat(lang).formatToParts(11111.1);
+  const group = parts.find((p) => p.type === "group")?.value ?? "";
+  const decimal = parts.find((p) => p.type === "decimal")?.value ?? ".";
+  const s = text.trim().replace(/^−/, "-"); // Intl writes a true minus in some locales
+  const [int, frac, extra] = s.split(decimal);
+  if (extra !== undefined) return NaN;
+  const groups = group ? int.split(group) : [int];
+  const sign = /^[+-]/.test(groups[0]) ? groups[0][0] : "";
+  groups[0] = groups[0].slice(sign.length);
+  const groupsOk = groups.length === 1
+    ? /^\d*$/.test(groups[0])
+    : /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((g) => /^\d{3}$/.test(g));
+  if (!groupsOk || (frac !== undefined && !/^\d*$/.test(frac))) return NaN;
+  const digits = groups.join("") + (frac ? `.${frac}` : "");
+  return /\d/.test(digits) ? Number(sign + digits) : NaN;
+}
+
 /** Format a length in meters — always metric, 2 decimals. */
-export function formatLength(meters: number): string {
-  return `${meters.toFixed(2)} m`;
+export function formatLength(meters: number, lang = DEFAULT_NUMBER_LOCALE): string {
+  return `${formatNumber(meters, 2, lang)} m`;
 }
 
 /** Format area in square meters — always metric, 2 decimals. */
-export function formatArea(m2: number): string {
-  return `${m2.toFixed(2)} m²`;
+export function formatArea(m2: number, lang = DEFAULT_NUMBER_LOCALE): string {
+  return `${formatNumber(m2, 2, lang)} m²`;
 }
 
 /** Format volume in cubic meters — always metric, 2 decimals. */
-export function formatVolume(m3: number): string {
-  return `${m3.toFixed(2)} m³`;
+export function formatVolume(m3: number, lang = DEFAULT_NUMBER_LOCALE): string {
+  return `${formatNumber(m3, 2, lang)} m³`;
 }
 
 /** Format angle in degrees */
-export function formatAngle(radians: number): string {
-  return `${((radians * 180) / Math.PI).toFixed(1)}°`;
+export function formatAngle(radians: number, lang = DEFAULT_NUMBER_LOCALE): string {
+  return `${formatNumber((radians * 180) / Math.PI, 1, lang)}°`;
 }
 
-/** Format a 3D coordinate for display */
-export function formatCoord(x: number, y: number, z: number, decimals = 2): string {
-  const f = (v: number) => v.toFixed(decimals);
-  return `X: ${f(x)}, Y: ${f(y)}, Z: ${f(z)}`;
+/**
+ * Format a 3D coordinate for display. Semicolons between the axes: in German
+ * the comma is the decimal separator.
+ */
+export function formatCoord(x: number, y: number, z: number, decimals = 2, lang = DEFAULT_NUMBER_LOCALE): string {
+  const f = (v: number) => formatNumber(v, decimals, lang);
+  return `X: ${f(x)}; Y: ${f(y)}; Z: ${f(z)}`;
 }
 
 /** Unit string for a measurement type */

@@ -120,6 +120,8 @@ interface ViewerConfig {
      * Defaults to `"photo-sphere-viewer"`.
      */
     panoEngine?: PanoEngine;
+    /** Show the Pannellum / PSV switch in the panorama header (default false: a developer tool). */
+    showPanoEngineSwitch?: boolean;
 }
 type ActiveTool = "none" | "measure-point" | "measure-distance" | "measure-height" | "measure-area" | "measure-volume" | "measure-angle" | "measure-profile" | "section-box" | "section-plane" | "annotate";
 type NavigationMode = "orbit" | "free" | "pan";
@@ -618,6 +620,8 @@ declare class MeasurementManager {
     private _displaySettings;
     onChange?: (measurements: Measurement[]) => void;
     activeMeasurement: Measurement | null;
+    /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+    numberLocale: string;
     private previewLine;
     private _snapCross;
     private _snapLine;
@@ -636,6 +640,8 @@ declare class MeasurementManager {
      * vector crosshair at the same point instead.
      */
     get snapIndicator(): THREE.Sprite | null;
+    /** Write the labels' numbers in another language; redraws the existing ones. */
+    setNumberLocale(lang: string): void;
     /** Apply new display settings and rebuild all existing measurements */
     applyDisplaySettings(settings: DisplaySettings): void;
     /** Rebuild all existing measurement visuals with current display settings */
@@ -1225,16 +1231,32 @@ declare function captureScene(name: string, cameraPos: {
     z: number;
 }): Omit<ViewerScene, "id" | "createdAt">;
 
+/**
+ * The language numbers are written in when a caller names none: German, the
+ * product's default (1.234,56). Pass a BCP 47 tag ("en-US") for another.
+ */
+declare const DEFAULT_NUMBER_LOCALE = "de-DE";
+/** A number with exactly `digits` decimals, written the way `lang` writes it. */
+declare function formatNumber(value: number, digits?: number, lang?: string): string;
+/**
+ * Read a number typed the way `lang` writes it ("1.234,5" in German,
+ * "1,234.5" in English). NaN for anything else: trailing text ("12abc"), or a
+ * group separator out of place — "1.5" in German is not 1,5 and not 15.
+ */
+declare function parseNumber(text: string, lang?: string): number;
 /** Format a length in meters — always metric, 2 decimals. */
-declare function formatLength(meters: number): string;
+declare function formatLength(meters: number, lang?: string): string;
 /** Format area in square meters — always metric, 2 decimals. */
-declare function formatArea(m2: number): string;
+declare function formatArea(m2: number, lang?: string): string;
 /** Format volume in cubic meters — always metric, 2 decimals. */
-declare function formatVolume(m3: number): string;
+declare function formatVolume(m3: number, lang?: string): string;
 /** Format angle in degrees */
-declare function formatAngle(radians: number): string;
-/** Format a 3D coordinate for display */
-declare function formatCoord(x: number, y: number, z: number, decimals?: number): string;
+declare function formatAngle(radians: number, lang?: string): string;
+/**
+ * Format a 3D coordinate for display. Semicolons between the axes: in German
+ * the comma is the decimal separator.
+ */
+declare function formatCoord(x: number, y: number, z: number, decimals?: number, lang?: string): string;
 /** Export measurements as a CSV string */
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
@@ -1243,6 +1265,8 @@ declare function exportMeasurementsCSV(measurements: Measurement[]): string;
  * Pass a partial override via `createLocale(en, overrides)` or supply a complete object.
  */
 interface ViewerLocale {
+    /** BCP 47 language numbers are written in (Intl.NumberFormat), e.g. "de-DE". */
+    numberLocale: string;
     toolbar: {
         viewFit: string;
         viewTop: string;
@@ -1295,6 +1319,9 @@ interface ViewerLocale {
         camOrthographic: string;
         camPerspectiveTitle: string;
         camOrthographicTitle: string;
+        settings: string;
+        /** Unit after a number of millions (point budget): "M", "Mio.". */
+        millionUnit: string;
     };
     exportPanel: {
         exportImageTitle: string;
@@ -1330,6 +1357,11 @@ interface ViewerLocale {
         clipModeKeepInside: string;
         clipModeKeepOutside: string;
         removeClipBox: string;
+        deselectClipBox: string;
+        editClipBox: string;
+        clipBox: string;
+        clipPlane: string;
+        cancelMeasurement: string;
     };
     sidebar: {
         tabLayers: string;
@@ -1338,6 +1370,8 @@ interface ViewerLocale {
         tabMeasurements: string;
         tabClassification: string;
         tabScenes: string;
+        collapse: string;
+        expand: string;
     };
     scenePanel: {
         pointClouds: string;
@@ -1376,6 +1410,8 @@ interface ViewerLocale {
         typeVolume: string;
         typeAngle: string;
         typeProfile: string;
+        clickToRename: string;
+        delete: string;
     };
     viewport: {
         overview: string;
@@ -1408,10 +1444,15 @@ interface ViewerLocale {
         brightness: string;
         contrast: string;
         range: string;
+        rangeFrom: string;
+        rangeTo: string;
         elevMin: string;
         elevMax: string;
         opacity: string;
         reset: string;
+        display: string;
+        measurementsAndMarkers: string;
+        close: string;
     };
     scenesPanel: {
         saveScene: string;
@@ -1422,6 +1463,33 @@ interface ViewerLocale {
         restore: string;
         exportJson: string;
         importJson: string;
+        defaultName: (n: number) => string;
+        doubleClickToRename: string;
+        deleteScene: string;
+        clipCount: (n: number) => string;
+        animation: string;
+        flyTime: string;
+        stay: string;
+        easing: string;
+        easeSmooth: string;
+        easeLinear: string;
+        easeInOut: string;
+        videoBackground: string;
+        bgCurrent: string;
+        bgWhite: string;
+        bgBlack: string;
+        bgTransparent: string;
+        loop: string;
+        play: string;
+        stop: string;
+        video: string;
+        videoTitle: string;
+        rendering: (percent: number) => string;
+        needTwoScenes: string;
+        recordingFailed: string;
+        seconds: (s: number) => string;
+        /** A whole percentage, 0–100, the way the language writes it ("42 %", "42%"). */
+        percent: (p: number) => string;
     };
     displaySettings: {
         title: string;
@@ -1441,6 +1509,11 @@ interface ViewerLocale {
         markerScale: string;
         markerOpacity: string;
         markerLabelScale: string;
+        markerLabels: string;
+        markerLabelHover: string;
+        markerLabelAlways: string;
+        markerLabelHidden: string;
+        close: string;
     };
     about: {
         title: string;
@@ -1449,9 +1522,23 @@ interface ViewerLocale {
         engineLabel: string;
         panoramasLabel: string;
         uiLabel: string;
+        versionTitle: string;
+        georeference: string;
+        georeferenced: string;
+        notGeoreferenced: string;
+        close: string;
     };
     panoViewer: {
         close: string;
+    };
+    /** Section headings of the workstation layout's floating palettes. */
+    palettes: {
+        tools: string;
+        view: string;
+        measure: string;
+        clipping: string;
+        navigation: string;
+        projection: string;
     };
     /** Clip management toolbar strings */
     clipToolbar: {
@@ -1646,7 +1733,7 @@ interface PanoCloudViewerProps {
     /**
      * Override UI strings for internationalisation.
      * Import a built-in locale (`en`, `de`) or supply a custom `ViewerLocale` object.
-     * Defaults to English when omitted.
+     * Defaults to German when omitted.
      *
      * @example
      * import { de } from '@der-ort/pano-cloud-viewer/i18n';
@@ -1673,6 +1760,11 @@ interface PanoCloudViewerProps {
      * <PanoCloudViewer source={source} panoEngine="pannellum" />
      */
     panoEngine?: PanoEngine;
+    /**
+     * Show the switch between the two panorama engines in the panorama header.
+     * Default `false`: it is for comparing engines, not for customers.
+     */
+    showPanoEngineSwitch?: boolean;
     /**
      * Scale factor for the UI chrome (toolbars, tool-rail, sidebar, floating
      * palettes, dialogs / overlay panels, status bar).
@@ -1717,7 +1809,7 @@ interface PanoCloudViewerProps {
      */
     components?: Partial<ViewerComponents>;
 }
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, uiScale, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;
@@ -2048,10 +2140,11 @@ interface LocaleProviderProps {
     locale?: ViewerLocale;
     children: ReactNode;
 }
+/** German unless the host passes another locale (`en`, or its own). */
 declare function LocaleProvider({ locale, children }: LocaleProviderProps): react_jsx_runtime.JSX.Element;
 
 declare const en: ViewerLocale;
 
 declare const de: ViewerLocale;
 
-export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatVolume, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
+export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };

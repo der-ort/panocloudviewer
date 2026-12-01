@@ -13,7 +13,7 @@
 - Navigation modes (orbit / free / pan) plus a perspective / orthographic projection axis
 - 2D minimap overlay and always-on world-axis widget
 - smart+agile brand theme (easily overridable via CSS variables), dark / light / system modes
-- Mobile-responsive layout with safe-area support, chrome-only `uiScale`, and English + German locales
+- Mobile-responsive layout with safe-area support, chrome-only `uiScale`, and German (default) + English locales
 
 ---
 
@@ -142,7 +142,7 @@ The 360° overlay is engine-pluggable via the `panoEngine` prop:
 - **Photo Sphere Viewer** (default) — feature-rich, with on-screen zoom / move / fullscreen controls. Loaded from CDN with its own isolated Three.js instance, so it never clashes with the viewer's pinned Three.js version.
 - **Pannellum** — lightweight, mature; loaded from CDN. Optional fallback.
 
-Both engines load lazily from a CDN, so nothing ships in the initial bundle. The engine can also be switched at runtime through `useViewer().setPanoEngine` (the overlay header has an A/B toggle).
+Both engines load lazily from a CDN, so nothing ships in the initial bundle. The engine can also be switched at runtime through `useViewer().setPanoEngine` (pass `showPanoEngineSwitch` to show an A/B toggle in the overlay header; it is off by default, a developer tool).
 
 ---
 
@@ -208,7 +208,7 @@ Users also switch dark / light / system at runtime; the choice persists to `loca
 
 ## Internationalisation
 
-Pass a built-in locale (`en` or `de`), or supply your own `ViewerLocale`:
+German is the default. Pass a built-in locale (`de` or `en`), or supply your own `ViewerLocale` — it must set `numberLocale` (the BCP 47 tag numbers are formatted in: `"de-DE"` writes `1.234,56` and coordinates `X: 1,23; Y: 4,56`) and `palettes`:
 
 ```tsx
 import { PanoCloudViewer } from '@der-ort/pano-cloud-viewer';

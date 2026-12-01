@@ -4,7 +4,7 @@ import React, { createContext, useContext, useRef, useCallback, useMemo, useStat
 import { ThemeProvider, useTheme } from "../providers/theme-provider";
 import { ViewerProvider, useViewer } from "../providers/viewer-provider";
 import { DataProvider } from "../providers/data-provider";
-import { LocaleProvider } from "../i18n/locale-context";
+import { LocaleProvider, useLocale } from "../i18n/locale-context";
 import { WorkspaceLayout } from "./workspace-layout";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
@@ -76,7 +76,7 @@ export interface PanoCloudViewerProps {
   /**
    * Override UI strings for internationalisation.
    * Import a built-in locale (`en`, `de`) or supply a custom `ViewerLocale` object.
-   * Defaults to English when omitted.
+   * Defaults to German when omitted.
    *
    * @example
    * import { de } from '@der-ort/pano-cloud-viewer/i18n';
@@ -103,6 +103,11 @@ export interface PanoCloudViewerProps {
    * <PanoCloudViewer source={source} panoEngine="pannellum" />
    */
   panoEngine?: PanoEngine;
+  /**
+   * Show the switch between the two panorama engines in the panorama header.
+   * Default `false`: it is for comparing engines, not for customers.
+   */
+  showPanoEngineSwitch?: boolean;
   /**
    * Scale factor for the UI chrome (toolbars, tool-rail, sidebar, floating
    * palettes, dialogs / overlay panels, status bar).
@@ -149,11 +154,12 @@ export interface PanoCloudViewerProps {
 }
 
 function ViewportFallback() {
+  const t = useLocale().viewport;
   return (
     <div className="w-full h-full flex items-center justify-center bg-[hsl(var(--background))]">
       <div className="flex flex-col items-center gap-3">
         <div className="w-8 h-8 border-2 border-[hsl(var(--brand))] border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-muted-foreground font-mono">Initialising renderer…</p>
+        <p className="text-xs text-muted-foreground font-mono">{t.initialisingRenderer}</p>
       </div>
     </div>
   );
@@ -246,14 +252,17 @@ function useAutoUiScale(explicit?: number): number {
   return explicit ?? auto;
 }
 
-export function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, uiScale, children, components }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale, children, components }: PanoCloudViewerProps) {
   const effectiveUiScale = useAutoUiScale(uiScale);
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
-  const config = useMemo(() => ({ source, uiMode, panoEngine }), [source, uiMode, panoEngine]);
+  const config = useMemo(
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
+    [source, uiMode, panoEngine, showPanoEngineSwitch],
+  );
 
   return (
     <LocaleProvider locale={locale}>

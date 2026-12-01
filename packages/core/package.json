@@ -1,6 +1,6 @@
 {
   "name": "@der-ort/pano-cloud-viewer-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Headless point-cloud engine (Three.js managers, adapters, types) — no React, no UI",
   "author": "der-ort",
   "license": "MIT",
@@ -19,7 +19,8 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
@@ -31,6 +32,7 @@
     "@types/three": "^0.170.0",
     "three": "^0.170.0",
     "tsup": "^8.4.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
   }
 }

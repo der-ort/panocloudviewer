@@ -3,6 +3,8 @@
  * Pass a partial override via `createLocale(en, overrides)` or supply a complete object.
  */
 export interface ViewerLocale {
+  /** BCP 47 language numbers are written in (Intl.NumberFormat), e.g. "de-DE". */
+  numberLocale: string;
   toolbar: {
     // View presets
     viewFit: string;
@@ -62,6 +64,9 @@ export interface ViewerLocale {
     camOrthographic: string;
     camPerspectiveTitle: string;
     camOrthographicTitle: string;
+    settings: string;
+    /** Unit after a number of millions (point budget): "M", "Mio.". */
+    millionUnit: string;
   };
   exportPanel: {
     exportImageTitle: string;
@@ -97,6 +102,11 @@ export interface ViewerLocale {
     clipModeKeepInside: string;
     clipModeKeepOutside: string;
     removeClipBox: string;
+    deselectClipBox: string;
+    editClipBox: string;
+    clipBox: string;
+    clipPlane: string;
+    cancelMeasurement: string;
   };
   sidebar: {
     tabLayers: string;
@@ -105,6 +115,8 @@ export interface ViewerLocale {
     tabMeasurements: string;
     tabClassification: string;
     tabScenes: string;
+    collapse: string;
+    expand: string;
   };
   scenePanel: {
     pointClouds: string;
@@ -144,6 +156,8 @@ export interface ViewerLocale {
     typeVolume: string;
     typeAngle: string;
     typeProfile: string;
+    clickToRename: string;
+    delete: string;
   };
   viewport: {
     overview: string;
@@ -176,10 +190,15 @@ export interface ViewerLocale {
     brightness: string;
     contrast: string;
     range: string;
+    rangeFrom: string;
+    rangeTo: string;
     elevMin: string;
     elevMax: string;
     opacity: string;
     reset: string;
+    display: string;
+    measurementsAndMarkers: string;
+    close: string;
   };
   scenesPanel: {
     saveScene: string;
@@ -190,6 +209,33 @@ export interface ViewerLocale {
     restore: string;
     exportJson: string;
     importJson: string;
+    defaultName: (n: number) => string;
+    doubleClickToRename: string;
+    deleteScene: string;
+    clipCount: (n: number) => string;
+    animation: string;
+    flyTime: string;
+    stay: string;
+    easing: string;
+    easeSmooth: string;
+    easeLinear: string;
+    easeInOut: string;
+    videoBackground: string;
+    bgCurrent: string;
+    bgWhite: string;
+    bgBlack: string;
+    bgTransparent: string;
+    loop: string;
+    play: string;
+    stop: string;
+    video: string;
+    videoTitle: string;
+    rendering: (percent: number) => string;
+    needTwoScenes: string;
+    recordingFailed: string;
+    seconds: (s: number) => string;
+    /** A whole percentage, 0–100, the way the language writes it ("42 %", "42%"). */
+    percent: (p: number) => string;
   };
   displaySettings: {
     title: string;
@@ -209,6 +255,11 @@ export interface ViewerLocale {
     markerScale: string;
     markerOpacity: string;
     markerLabelScale: string;
+    markerLabels: string;
+    markerLabelHover: string;
+    markerLabelAlways: string;
+    markerLabelHidden: string;
+    close: string;
   };
   about: {
     title: string;
@@ -217,9 +268,23 @@ export interface ViewerLocale {
     engineLabel: string;
     panoramasLabel: string;
     uiLabel: string;
+    versionTitle: string;
+    georeference: string;
+    georeferenced: string;
+    notGeoreferenced: string;
+    close: string;
   };
   panoViewer: {
     close: string;
+  };
+  /** Section headings of the workstation layout's floating palettes. */
+  palettes: {
+    tools: string;
+    view: string;
+    measure: string;
+    clipping: string;
+    navigation: string;
+    projection: string;
   };
   /** Clip management toolbar strings */
   clipToolbar: {

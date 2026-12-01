@@ -1,7 +1,13 @@
 import { createLocale } from "./types";
 import { en } from "./en";
+import { formatNumber } from "@der-ort/pano-cloud-viewer-core";
+
+const n = (v: number, digits = 1) => formatNumber(v, digits, "de-DE");
+const percentFormat = new Intl.NumberFormat("de-DE", { style: "percent" });
+const pct = (p: number) => percentFormat.format(p / 100);
 
 export const de = createLocale(en, {
+  numberLocale: "de-DE",
   toolbar: {
     viewFit: "Gebäude einpassen",
     viewTop: "Draufsicht",
@@ -17,9 +23,9 @@ export const de = createLocale(en, {
     viewBottom: "Unteransicht",
     viewBottomLabel: "U",
     budget: "Budget",
-    pointBudgetTitle: (m: number) => `Punktbudget: ${m.toFixed(1)}M`,
+    pointBudgetTitle: (m: number) => `Punktbudget: ${n(m)} Mio.`,
     size: "Größe",
-    pointSizeTitle: (s: number) => `Punktgröße: ${s.toFixed(1)}`,
+    pointSizeTitle: (s: number) => `Punktgröße: ${n(s)}`,
     panoramas: "Panoramen",
     togglePanoramas: "Panorama-Marker umschalten",
     minimap: "Minikarte",
@@ -54,6 +60,8 @@ export const de = createLocale(en, {
     camOrthographic: "Ortho",
     camPerspectiveTitle: "Perspektivische Kamera",
     camOrthographicTitle: "Orthografische Kamera",
+    settings: "Einstellungen",
+    millionUnit: "Mio.",
   },
   exportPanel: {
     exportImageTitle: "Orthografisches Bild exportieren",
@@ -68,7 +76,7 @@ export const de = createLocale(en, {
     background: "Hintergrund",
     bgWhite: "weiß",
     bgBlack: "schwarz",
-    bgTransparent: "α",
+    bgTransparent: "Alpha",
     format: "Format",
     exporting: "Exportiere…",
     download: "Herunterladen",
@@ -89,6 +97,11 @@ export const de = createLocale(en, {
     clipModeKeepInside: "Modus: innen behalten (zum Umkehren klicken)",
     clipModeKeepOutside: "Modus: außen behalten (zum Umkehren klicken)",
     removeClipBox: "Ausschnittrahmen entfernen",
+    deselectClipBox: "Schnitt abwählen (Zuschnitt bleibt aktiv)",
+    editClipBox: "Schnitt bearbeiten",
+    clipBox: "Schnittbox",
+    clipPlane: "Schnittebene",
+    cancelMeasurement: "Messung abbrechen",
   },
   sidebar: {
     tabLayers: "Ebenen",
@@ -97,6 +110,8 @@ export const de = createLocale(en, {
     tabMeasurements: "Messungen",
     tabClassification: "Klassifikation",
     tabScenes: "Szenen",
+    collapse: "Seitenleiste einklappen",
+    expand: "Seitenleiste ausklappen",
   },
   scenePanel: {
     pointClouds: "Punktwolken",
@@ -147,6 +162,8 @@ export const de = createLocale(en, {
     typeVolume: "Volumen",
     typeAngle: "Winkel",
     typeProfile: "Profil",
+    clickToRename: "Zum Umbenennen klicken",
+    delete: "Messung löschen",
   },
   viewport: {
     overview: "ÜBERSICHT",
@@ -163,8 +180,8 @@ export const de = createLocale(en, {
     contextLostTitle: "Die Grafikkarte hat die 3D-Ansicht verloren",
     contextLostBody: "Meist brauchte der Scan mehr Grafikspeicher, als dieses Gerät hat. Mit weniger Detail neu laden bringt die Ansicht zurück; wenn nicht, die Seite neu laden.",
     contextLostReload: "Detail verringern und neu laden",
-    statusPts: (m: number) => `${m.toFixed(1)}M Pkt.`,
-    statusBudget: (m: number) => `Budget: ${m.toFixed(1)}M`,
+    statusPts: (m: number) => `${n(m)} Mio. Pkt.`,
+    statusBudget: (m: number) => `Budget: ${n(m)} Mio.`,
     statusFps: (fps: number) => `${fps} fps`,
   },
   renderingSettings: {
@@ -177,10 +194,15 @@ export const de = createLocale(en, {
     brightness: "Helligkeit",
     contrast: "Kontrast",
     range: "Bereich",
+    rangeFrom: "Bereich von",
+    rangeTo: "Bereich bis",
     elevMin: "Min Z",
     elevMax: "Max Z",
     opacity: "Deckkraft",
     reset: "Standardwerte wiederherstellen",
+    display: "Anzeige",
+    measurementsAndMarkers: "Messungen & Marker",
+    close: "Einstellungen schließen",
   },
   scenesPanel: {
     saveScene: "Aktuelle Ansicht speichern",
@@ -191,6 +213,32 @@ export const de = createLocale(en, {
     restore: "Szene wiederherstellen",
     exportJson: "Szenen als JSON exportieren",
     importJson: "Szenen aus JSON importieren",
+    defaultName: (i: number) => `Szene ${i}`,
+    doubleClickToRename: "Zum Umbenennen doppelklicken",
+    deleteScene: "Szene löschen",
+    clipCount: (c: number) => `${c} ${c === 1 ? "Schnitt" : "Schnitte"}`,
+    animation: "Animation",
+    flyTime: "Flugzeit",
+    stay: "Verweilen",
+    easing: "Bewegung",
+    easeSmooth: "Weich",
+    easeLinear: "Linear",
+    easeInOut: "Ein- und ausblenden",
+    videoBackground: "Videohintergrund",
+    bgCurrent: "Aktuell",
+    bgWhite: "Weiß",
+    bgBlack: "Schwarz",
+    bgTransparent: "Transparent",
+    loop: "Endlos",
+    play: "Abspielen",
+    stop: "Stopp",
+    video: "Video",
+    videoTitle: "Einen Durchlauf als 1080p-MP4 rendern (Bild für Bild)",
+    rendering: (p: number) => `1080p-MP4 wird Bild für Bild gerendert… ${pct(p)}`,
+    needTwoScenes: "Zum Animieren mindestens zwei Szenen speichern.",
+    recordingFailed: "Die Aufnahme ist fehlgeschlagen. Videoaufnahme braucht WebCodecs (Chrome oder Edge).",
+    seconds: (s: number) => `${n(s)} s`,
+    percent: (p: number) => pct(p),
   },
   displaySettings: {
     title: "Anzeigeeinstellungen",
@@ -210,6 +258,11 @@ export const de = createLocale(en, {
     markerScale: "Pin-Gr\u00f6\u00dfe",
     markerOpacity: "Pin-Deckkraft",
     markerLabelScale: "Beschriftungsgr\u00f6\u00dfe",
+    markerLabels: "Beschriftungen",
+    markerLabelHover: "Bei Hover",
+    markerLabelAlways: "Immer",
+    markerLabelHidden: "Aus",
+    close: "Anzeigeeinstellungen schließen",
   },
   about: {
     title: "Info",
@@ -219,9 +272,22 @@ export const de = createLocale(en, {
     engineLabel: "Engine: potree-core + Three.js",
     panoramasLabel: "Panoramen: Pannellum 2.5.6",
     uiLabel: "UI: shadcn/ui + Tailwind CSS",
+    versionTitle: "Viewer-Version · Build",
+    georeference: "Georeferenz:",
+    georeferenced: "ja",
+    notGeoreferenced: "nein (lokale Koordinaten)",
+    close: "Schließen",
   },
   panoViewer: {
     close: "Panorama schließen",
+  },
+  palettes: {
+    tools: "Werkzeuge",
+    view: "Ansicht",
+    measure: "Messen",
+    clipping: "Schnitte",
+    navigation: "Navigation",
+    projection: "Projektion",
   },
   uiModes: {
     professional: "Professionell",

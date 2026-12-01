@@ -1,0 +1,7 @@
+# The committed dist must rebuild byte-identically on any OS: its sourcemaps
+# embed the sources, so a CRLF checkout (core.autocrlf on Windows) would make
+# every Windows build differ from the CI build.
+packages/core/src/** text eol=lf
+packages/viewer/src/** text eol=lf
+packages/core/dist/** text eol=lf
+packages/viewer/dist/** text eol=lf

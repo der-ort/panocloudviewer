@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Search, Navigation, Eye, EyeOff } from "lucide-react";
-import { cn } from "../../lib/utils";
+import { cn, formatCoord } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
@@ -12,6 +12,7 @@ export function PanoPanel() {
   const { cameras } = useData();
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -52,12 +53,13 @@ export function PanoPanel() {
           />
         </div>
         <div className="flex items-center justify-between mt-1.5">
-          <p className="text-[10px] text-muted-foreground font-mono">{filtered.length} / {cameras.length}</p>
+          <p className="text-xs text-muted-foreground font-mono">{filtered.length} / {cameras.length}</p>
           <button
             onClick={() => setShowMarkers(!showMarkers)}
             title={tToolbar.togglePanoramas}
+            aria-label={tToolbar.togglePanoramas}
             className={cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers
                 ? "text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] hover:bg-[hsl(var(--brand)/0.2)]"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -101,8 +103,8 @@ export function PanoPanel() {
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-mono truncate text-foreground">{cam.name}</p>
                 {cam.position && (
-                  <p className="text-[9px] text-muted-foreground font-mono">
-                    {cam.position.x.toFixed(1)}, {cam.position.y.toFixed(1)}, {cam.position.z.toFixed(1)}
+                  <p className="text-xs text-muted-foreground font-mono">
+                    {formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang)}
                   </p>
                 )}
               </div>
@@ -110,6 +112,7 @@ export function PanoPanel() {
               <button
                 onClick={e => { e.stopPropagation(); flyTo(cam.index); }}
                 title={t.flyTo}
+                aria-label={t.flyTo}
                 className="shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors"
               >
                 <Navigation size={11} />

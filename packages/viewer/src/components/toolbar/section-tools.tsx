@@ -3,10 +3,12 @@
 import React from "react";
 import { BoxSelect, Slice } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
+import { useLocale } from "../../i18n/locale-context";
 import { ToolbarIconBtn } from "./main-toolbar";
 
 export function SectionTools() {
   const { activeTool, setActiveTool, clipManager, loader } = useViewer();
+  const t = useLocale().toolRail;
 
   const addClipBox = () => {
     if (!clipManager || !loader) return;
@@ -27,13 +29,13 @@ export function SectionTools() {
     <>
       <ToolbarIconBtn
         icon={<BoxSelect size={14} />}
-        title="Clipping box"
+        title={t.clipBox}
         active={hasClipBox}
         onClick={addClipBox}
       />
       <ToolbarIconBtn
         icon={<Slice size={14} />}
-        title="Clipping plane"
+        title={t.clipPlane}
         active={activeTool === "section-plane"}
         onClick={() => setActiveTool(activeTool === "section-plane" ? "none" : "section-plane")}
       />

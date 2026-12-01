@@ -25,21 +25,45 @@ var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
-function formatLength(meters) {
-  return `${meters.toFixed(2)} m`;
+function formatNumber(value, digits = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  const key = `${lang}|${digits}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    formatters.set(key, f);
+  }
+  return f.format(value);
 }
-function formatArea(m2) {
-  return `${m2.toFixed(2)} m\xB2`;
+function parseNumber(text, lang = DEFAULT_NUMBER_LOCALE) {
+  const parts = new Intl.NumberFormat(lang).formatToParts(11111.1);
+  const group = parts.find((p) => p.type === "group")?.value ?? "";
+  const decimal = parts.find((p) => p.type === "decimal")?.value ?? ".";
+  const s = text.trim().replace(/^−/, "-");
+  const [int, frac, extra] = s.split(decimal);
+  if (extra !== void 0) return NaN;
+  const groups = group ? int.split(group) : [int];
+  const sign = /^[+-]/.test(groups[0]) ? groups[0][0] : "";
+  groups[0] = groups[0].slice(sign.length);
+  const groupsOk = groups.length === 1 ? /^\d*$/.test(groups[0]) : /^\d{1,3}$/.test(groups[0]) && groups.slice(1).every((g) => /^\d{3}$/.test(g));
+  if (!groupsOk || frac !== void 0 && !/^\d*$/.test(frac)) return NaN;
+  const digits = groups.join("") + (frac ? `.${frac}` : "");
+  return /\d/.test(digits) ? Number(sign + digits) : NaN;
 }
-function formatVolume(m3) {
-  return `${m3.toFixed(2)} m\xB3`;
+function formatLength(meters, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(meters, 2, lang)} m`;
 }
-function formatAngle(radians) {
-  return `${(radians * 180 / Math.PI).toFixed(1)}\xB0`;
+function formatArea(m2, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m2, 2, lang)} m\xB2`;
 }
-function formatCoord(x, y, z, decimals = 2) {
-  const f = (v) => v.toFixed(decimals);
-  return `X: ${f(x)}, Y: ${f(y)}, Z: ${f(z)}`;
+function formatVolume(m3, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(m3, 2, lang)} m\xB3`;
+}
+function formatAngle(radians, lang = DEFAULT_NUMBER_LOCALE) {
+  return `${formatNumber(radians * 180 / Math.PI, 1, lang)}\xB0`;
+}
+function formatCoord(x, y, z, decimals = 2, lang = DEFAULT_NUMBER_LOCALE) {
+  const f = (v) => formatNumber(v, decimals, lang);
+  return `X: ${f(x)}; Y: ${f(y)}; Z: ${f(z)}`;
 }
 function measurementUnit(type) {
   switch (type) {
@@ -112,16 +136,16 @@ function nextId() {
 }
 function newellVector(pts) {
   const o = pts[0];
-  const n = new THREE5.Vector3();
+  const n3 = new THREE5.Vector3();
   pts.forEach((p, i) => {
     const q = pts[(i + 1) % pts.length];
     const ay = p.y - o.y, az = p.z - o.z, ax = p.x - o.x;
     const by = q.y - o.y, bz = q.z - o.z, bx = q.x - o.x;
-    n.x += (ay - by) * (az + bz);
-    n.y += (az - bz) * (ax + bx);
-    n.z += (ax - bx) * (ay + by);
+    n3.x += (ay - by) * (az + bz);
+    n3.y += (az - bz) * (ax + bx);
+    n3.z += (ax - bx) * (ay + by);
   });
-  return n;
+  return n3;
 }
 function loadMp4Muxer() {
   if (!_muxerPromise) {
@@ -183,7 +207,7 @@ function createAdapter(source) {
       return new S3SourceAdapter(source.basePath);
   }
 }
-var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter;
+var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, DEFAULT_NUMBER_LOCALE, formatters, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     SceneManager = class _SceneManager {
@@ -658,8 +682,8 @@ var init_dist = __esm({
           const meta = await this.adapter.fetchJson(metadataPath);
           const attributes = meta?.attributes ?? [];
           hasRgb = attributes.some((a) => {
-            const n = (a.name ?? "").toLowerCase();
-            return n === "rgb" || n === "rgba" || n === "color";
+            const n3 = (a.name ?? "").toLowerCase();
+            return n3 === "rgb" || n3 === "rgba" || n3 === "color";
           });
           this._projection = typeof meta?.projection === "string" ? meta.projection.trim() : "";
           totalPoints = typeof meta?.points === "number" ? meta.points : 0;
@@ -733,13 +757,13 @@ var init_dist = __esm({
       }
       /** Points loaded so far across all clouds — what `computeCoreBox` has to work with. */
       get loadedPointCount() {
-        let n = 0;
+        let n3 = 0;
         for (const cloud of this.currentClouds) {
           for (const node of cloud.visibleNodes ?? []) {
-            n += node.sceneNode?.geometry?.getAttribute("position")?.count ?? 0;
+            n3 += node.sceneNode?.geometry?.getAttribute("position")?.count ?? 0;
           }
         }
-        return n;
+        return n3;
       }
       /**
        * Per axis the 2nd to 98th percentile of the loaded points, in world space.
@@ -756,7 +780,7 @@ var init_dist = __esm({
             if (points && count) parts.push({ points, count });
           }
         }
-        const total = parts.reduce((n, p) => n + p.count, 0);
+        const total = parts.reduce((n3, p) => n3 + p.count, 0);
         if (total < 1e3) return null;
         const step = Math.max(1, Math.floor(total / sample));
         const xs = [], ys = [], zs = [];
@@ -772,7 +796,7 @@ var init_dist = __esm({
           }
         }
         const q = (a, f) => a[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))];
-        for (const a of [xs, ys, zs]) a.sort((m, n) => m - n);
+        for (const a of [xs, ys, zs]) a.sort((m, n3) => m - n3);
         const box = new THREE5.Box3(
           new THREE5.Vector3(q(xs, tail), q(ys, tail), q(zs, tail)),
           new THREE5.Vector3(q(xs, 1 - tail), q(ys, 1 - tail), q(zs, 1 - tail))
@@ -1348,6 +1372,8 @@ var init_dist = __esm({
         this.scene.remove(this.group);
       }
     };
+    DEFAULT_NUMBER_LOCALE = "de-DE";
+    formatters = /* @__PURE__ */ new Map();
     _idCounter = 0;
     COLORS = {
       point: "#DCD546",
@@ -1367,6 +1393,8 @@ var init_dist = __esm({
       onChange;
       // Active drawing state
       activeMeasurement = null;
+      /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+      numberLocale = DEFAULT_NUMBER_LOCALE;
       previewLine = null;
       // Snap preview — cursor indicator + rubber-band line to show where the
       // next point will land before the user clicks. The indicator is a constant
@@ -1397,6 +1425,12 @@ var init_dist = __esm({
        */
       get snapIndicator() {
         return this._snapCross;
+      }
+      /** Write the labels' numbers in another language; redraws the existing ones. */
+      setNumberLocale(lang) {
+        if (lang === this.numberLocale) return;
+        this.numberLocale = lang;
+        this._rebuildAll();
       }
       /** Apply new display settings and rebuild all existing measurements */
       applyDisplaySettings(settings) {
@@ -1636,7 +1670,8 @@ var init_dist = __esm({
         edges.scale.copy(size);
         edges.renderOrder = 2;
         draftGroup.add(edges);
-        const dims = `${size.x.toFixed(2)} \xD7 ${size.y.toFixed(2)} \xD7 ${size.z.toFixed(2)} m \xB7 ${formatVolume(size.x * size.y * size.z)}`;
+        const n3 = (v) => formatNumber(v, 2, this.numberLocale);
+        const dims = `${n3(size.x)} \xD7 ${n3(size.y)} \xD7 ${n3(size.z)} m \xB7 ${formatVolume(size.x * size.y * size.z, this.numberLocale)}`;
         const label = this.makeTextSprite(dims, COLORS.volume);
         label.position.copy(center).add(new THREE5.Vector3(0, 0, size.z / 2));
         label.center.set(0.5, -0.35);
@@ -1702,7 +1737,7 @@ var init_dist = __esm({
         edges.renderOrder = 2;
         this.group.add(edges);
         objects.push(edges);
-        const text = formatVolume(m.value);
+        const text = formatVolume(m.value, this.numberLocale);
         const sprite = this.makeTextSprite(text, m.color);
         sprite.position.copy(center).add(new THREE5.Vector3(0, 0, size.z / 2));
         sprite.center.set(0.5, -0.35);
@@ -1751,10 +1786,10 @@ var init_dist = __esm({
        */
       polygonArea(pts) {
         if (pts.length < 3) return 0;
-        const n = newellVector(pts);
-        const len = n.length();
+        const n3 = newellVector(pts);
+        const len = n3.length();
         if (len === 0) return 0;
-        return (Math.abs(n.z) / len > FLOOR_NZ ? Math.abs(n.z) : len) / 2;
+        return (Math.abs(n3.z) / len > FLOOR_NZ ? Math.abs(n3.z) : len) / 2;
       }
       convexVolume(pts) {
         const box = new THREE5.Box3();
@@ -1832,26 +1867,27 @@ var init_dist = __esm({
           let text = "";
           switch (m.type) {
             case "distance":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "height":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "profile":
-              text = formatLength(m.value);
+              text = formatLength(m.value, this.numberLocale);
               break;
             case "area":
-              text = formatArea(m.value);
+              text = formatArea(m.value, this.numberLocale);
               break;
             case "angle":
-              text = formatAngle(m.value);
+              text = formatAngle(m.value, this.numberLocale);
               break;
             case "volume":
-              text = formatVolume(m.value);
+              text = formatVolume(m.value, this.numberLocale);
               break;
             case "point": {
               const p = pts[0];
-              text = `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+              const n3 = (v) => formatNumber(v, 2, this.numberLocale);
+              text = `${n3(p.x)}; ${n3(p.y)}; ${n3(p.z)}`;
               break;
             }
           }
@@ -1966,13 +2002,13 @@ var init_dist = __esm({
         if (pts.length < 3) return [];
         const origin = pts[0];
         const rel = pts.map((p) => p.clone().sub(origin));
-        const n = newellVector(pts);
-        if (n.lengthSq() < 1e-12) return [];
-        n.normalize();
-        const floor = Math.abs(n.z) > FLOOR_NZ;
-        if (floor && n.z < 0) n.negate();
-        const u = (floor ? new THREE5.Vector3(1, 0, 0).addScaledVector(n, -n.x) : new THREE5.Vector3(0, 0, 1).cross(n)).normalize();
-        const v = n.clone().cross(u);
+        const n3 = newellVector(pts);
+        if (n3.lengthSq() < 1e-12) return [];
+        n3.normalize();
+        const floor = Math.abs(n3.z) > FLOOR_NZ;
+        if (floor && n3.z < 0) n3.negate();
+        const u = (floor ? new THREE5.Vector3(1, 0, 0).addScaledVector(n3, -n3.x) : new THREE5.Vector3(0, 0, 1).cross(n3)).normalize();
+        const v = n3.clone().cross(u);
         const flat = rel.map((p) => new THREE5.Vector2(p.dot(u), p.dot(v)));
         const fillGeo = new THREE5.BufferGeometry().setFromPoints(rel);
         fillGeo.setIndex(THREE5.ShapeUtils.triangulateShape(flat, []).flat());
@@ -3867,11 +3903,34 @@ var init_data_provider = __esm({
   }
 });
 
+// src/i18n/types.ts
+function createLocale(base, overrides) {
+  return deepMerge(base, overrides);
+}
+function deepMerge(base, overrides) {
+  if (typeof base !== "object" || base === null) return overrides ?? base;
+  const result = { ...base };
+  for (const key of Object.keys(overrides)) {
+    const val = overrides[key];
+    result[key] = val !== void 0 && typeof val === "object" && !Array.isArray(val) ? deepMerge(result[key], val) : val;
+  }
+  return result;
+}
+var init_types = __esm({
+  "src/i18n/types.ts"() {
+  }
+});
+
 // src/i18n/en.ts
-var en;
+var n, percentFormat, pct, en;
 var init_en = __esm({
   "src/i18n/en.ts"() {
+    init_dist();
+    n = (v, digits = 1) => formatNumber(v, digits, "en-US");
+    percentFormat = new Intl.NumberFormat("en-US", { style: "percent" });
+    pct = (p) => percentFormat.format(p / 100);
     en = {
+      numberLocale: "en-US",
       toolbar: {
         viewFit: "Fit building",
         viewTop: "Top view",
@@ -3887,9 +3946,9 @@ var init_en = __esm({
         viewBottom: "Bottom view",
         viewBottomLabel: "Bt",
         budget: "Budget",
-        pointBudgetTitle: (m) => `Point budget: ${m.toFixed(1)}M`,
+        pointBudgetTitle: (m) => `Point budget: ${n(m)}M`,
         size: "Size",
-        pointSizeTitle: (s) => `Point size: ${s.toFixed(1)}`,
+        pointSizeTitle: (s) => `Point size: ${n(s)}`,
         panoramas: "Panoramas",
         togglePanoramas: "Toggle panorama markers",
         minimap: "Minimap",
@@ -3923,7 +3982,9 @@ var init_en = __esm({
         camPerspective: "Persp",
         camOrthographic: "Ortho",
         camPerspectiveTitle: "Perspective camera",
-        camOrthographicTitle: "Orthographic camera"
+        camOrthographicTitle: "Orthographic camera",
+        settings: "Settings",
+        millionUnit: "M"
       },
       exportPanel: {
         exportImageTitle: "Export orthographic image",
@@ -3938,7 +3999,7 @@ var init_en = __esm({
         background: "Background",
         bgWhite: "white",
         bgBlack: "black",
-        bgTransparent: "\u03B1",
+        bgTransparent: "Alpha",
         format: "Format",
         exporting: "Exporting\u2026",
         download: "Download"
@@ -3958,7 +4019,12 @@ var init_en = __esm({
         drawClipBox: "Draw clip box (drag in viewport)",
         clipModeKeepInside: "Mode: keep inside (click to invert)",
         clipModeKeepOutside: "Mode: keep outside (click to invert)",
-        removeClipBox: "Remove clip box"
+        removeClipBox: "Remove clip box",
+        deselectClipBox: "Deselect section (crop stays active)",
+        editClipBox: "Edit section",
+        clipBox: "Clipping box",
+        clipPlane: "Clipping plane",
+        cancelMeasurement: "Cancel measurement"
       },
       sidebar: {
         tabLayers: "Layers",
@@ -3966,7 +4032,9 @@ var init_en = __esm({
         tabScene: "Scene",
         tabMeasurements: "Measurements",
         tabClassification: "Classification",
-        tabScenes: "Scenes"
+        tabScenes: "Scenes",
+        collapse: "Collapse sidebar",
+        expand: "Expand sidebar"
       },
       scenePanel: {
         pointClouds: "Point Clouds",
@@ -4004,8 +4072,8 @@ var init_en = __esm({
       measurementsPanel: {
         noMeasurements: "No measurements yet.",
         useMeasureToolHint: "Use the toolbar to start measuring.",
-        measurementCount: (n) => `${n} measurement${n === 1 ? "" : "s"}`,
-        confirmClearAll: (n) => `Delete ${n === 1 ? "the measurement" : `all ${n} measurements`}? Deleted measurements cannot be restored.`,
+        measurementCount: (n3) => `${n3} measurement${n3 === 1 ? "" : "s"}`,
+        confirmClearAll: (n3) => `Delete ${n3 === 1 ? "the measurement" : `all ${n3} measurements`}? Deleted measurements cannot be restored.`,
         downloadCsv: "Download CSV",
         csv: "CSV",
         clearAll: "Clear all",
@@ -4015,7 +4083,9 @@ var init_en = __esm({
         typeArea: "Area",
         typeVolume: "Volume",
         typeAngle: "Angle",
-        typeProfile: "Profile"
+        typeProfile: "Profile",
+        clickToRename: "Click to rename",
+        delete: "Delete measurement"
       },
       viewport: {
         overview: "OVERVIEW",
@@ -4032,8 +4102,8 @@ var init_en = __esm({
         contextLostTitle: "The graphics card stopped drawing the 3D view",
         contextLostBody: "This usually means the scan needed more graphics memory than this device has. Reloading at lower detail brings it back; if it does not, reload the page.",
         contextLostReload: "Lower detail and reload",
-        statusPts: (m) => `${m.toFixed(1)}M pts`,
-        statusBudget: (m) => `Budget: ${m.toFixed(1)}M`,
+        statusPts: (m) => `${n(m)}M pts`,
+        statusBudget: (m) => `Budget: ${n(m)}M`,
         statusFps: (fps) => `${fps} fps`
       },
       renderingSettings: {
@@ -4046,10 +4116,15 @@ var init_en = __esm({
         brightness: "Brightness",
         contrast: "Contrast",
         range: "Range",
+        rangeFrom: "Range from",
+        rangeTo: "Range to",
         elevMin: "Min Z",
         elevMax: "Max Z",
         opacity: "Opacity",
-        reset: "Reset to defaults"
+        reset: "Reset to defaults",
+        display: "Display",
+        measurementsAndMarkers: "Measurements & markers",
+        close: "Close settings"
       },
       scenesPanel: {
         saveScene: "Save Current View",
@@ -4059,7 +4134,33 @@ var init_en = __esm({
         noScenes: "No saved scenes yet.",
         restore: "Restore scene",
         exportJson: "Export scenes as JSON",
-        importJson: "Import scenes from JSON"
+        importJson: "Import scenes from JSON",
+        defaultName: (i) => `Scene ${i}`,
+        doubleClickToRename: "Double-click to rename",
+        deleteScene: "Delete scene",
+        clipCount: (c) => `${c} ${c === 1 ? "section" : "sections"}`,
+        animation: "Animation",
+        flyTime: "Fly time",
+        stay: "Stay",
+        easing: "Motion",
+        easeSmooth: "Smooth",
+        easeLinear: "Linear",
+        easeInOut: "Ease in-out",
+        videoBackground: "Video background",
+        bgCurrent: "Current",
+        bgWhite: "White",
+        bgBlack: "Black",
+        bgTransparent: "Clear",
+        loop: "Loop",
+        play: "Play",
+        stop: "Stop",
+        video: "Video",
+        videoTitle: "Render a 1080p MP4 of one pass (frame by frame)",
+        rendering: (p) => `Rendering 1080p MP4 frame by frame\u2026 ${pct(p)}`,
+        needTwoScenes: "Save at least two scenes to animate.",
+        recordingFailed: "Recording failed. Video recording needs WebCodecs (Chrome or Edge).",
+        seconds: (s) => `${n(s)} s`,
+        percent: (p) => pct(p)
       },
       displaySettings: {
         title: "Display Settings",
@@ -4078,7 +4179,12 @@ var init_en = __esm({
         markersSection: "Panorama Markers",
         markerScale: "Pin Size",
         markerOpacity: "Pin Opacity",
-        markerLabelScale: "Label Size"
+        markerLabelScale: "Label Size",
+        markerLabels: "Labels",
+        markerLabelHover: "On hover",
+        markerLabelAlways: "Always",
+        markerLabelHidden: "Hidden",
+        close: "Close display settings"
       },
       about: {
         title: "About",
@@ -4086,10 +4192,23 @@ var init_en = __esm({
         description: "A modular point cloud and panorama viewer built with Next.js 15, potree-core, Three.js, and shadcn/ui.",
         engineLabel: "Engine: potree-core + Three.js",
         panoramasLabel: "Panoramas: Pannellum 2.5.6",
-        uiLabel: "UI: shadcn/ui + Tailwind CSS"
+        uiLabel: "UI: shadcn/ui + Tailwind CSS",
+        versionTitle: "Viewer version \xB7 build",
+        georeference: "Georeference:",
+        georeferenced: "yes",
+        notGeoreferenced: "no (local coordinates)",
+        close: "Close"
       },
       panoViewer: {
         close: "Close panorama"
+      },
+      palettes: {
+        tools: "Tools",
+        view: "View",
+        measure: "Measure",
+        clipping: "Clipping",
+        navigation: "Navigation",
+        projection: "Projection"
       },
       uiModes: {
         professional: "Professional",
@@ -4118,18 +4237,337 @@ var init_en = __esm({
     };
   }
 });
+
+// src/i18n/de.ts
+var n2, percentFormat2, pct2, de;
+var init_de = __esm({
+  "src/i18n/de.ts"() {
+    init_types();
+    init_en();
+    init_dist();
+    n2 = (v, digits = 1) => formatNumber(v, digits, "de-DE");
+    percentFormat2 = new Intl.NumberFormat("de-DE", { style: "percent" });
+    pct2 = (p) => percentFormat2.format(p / 100);
+    de = createLocale(en, {
+      numberLocale: "de-DE",
+      toolbar: {
+        viewFit: "Geb\xE4ude einpassen",
+        viewTop: "Draufsicht",
+        viewTopLabel: "O",
+        viewFront: "Vorderansicht",
+        viewFrontLabel: "Vd",
+        viewBack: "R\xFCckansicht",
+        viewBackLabel: "Rk",
+        viewLeft: "Linke Ansicht",
+        viewLeftLabel: "L",
+        viewRight: "Rechte Ansicht",
+        viewRightLabel: "R",
+        viewBottom: "Unteransicht",
+        viewBottomLabel: "U",
+        budget: "Budget",
+        pointBudgetTitle: (m) => `Punktbudget: ${n2(m)} Mio.`,
+        size: "Gr\xF6\xDFe",
+        pointSizeTitle: (s) => `Punktgr\xF6\xDFe: ${n2(s)}`,
+        panoramas: "Panoramen",
+        togglePanoramas: "Panorama-Marker umschalten",
+        minimap: "Minikarte",
+        toggleMinimap: "Minikarte umschalten",
+        clouds: "Wolken",
+        cloudSelector: "Punktwolkenauswahl",
+        theme: "Design",
+        switchToLight: "Zu hell wechseln",
+        switchToDark: "Zu dunkel wechseln",
+        about: "Info",
+        sidebar: "Seitenleiste",
+        toggleSidebar: "Seitenleiste umschalten",
+        colorMode: "Farbmodus",
+        colorRgb: "RGB",
+        colorElevation: "H\xF6he",
+        colorIntensity: "Intensit\xE4t",
+        colorIntensityGradient: "Intensit\xE4tsgradient",
+        colorClassification: "Klassifikation",
+        colorReturnNumber: "R\xFCcklaufnummer",
+        colorSource: "Quelle",
+        quality: "Qualit\xE4t",
+        qualityPerformance: "Leistung",
+        qualityBalanced: "Ausgewogen",
+        qualityHigh: "Hohe Qualit\xE4t",
+        navOrbit: "Orbit",
+        navFree: "Frei",
+        navPan: "Verschieben",
+        navOrbitTitle: "Orbit \u2014 CAD-Drehscheibe, um Ziel rotieren",
+        navFreeTitle: "Frei drehen \u2014 Blender-Stil, keine Horizontbindung",
+        navPanTitle: "Verschieben / Karte \u2014 linke Maustaste verschiebt, Horizont fixiert",
+        camPerspective: "Perspek.",
+        camOrthographic: "Ortho",
+        camPerspectiveTitle: "Perspektivische Kamera",
+        camOrthographicTitle: "Orthografische Kamera",
+        settings: "Einstellungen",
+        millionUnit: "Mio."
+      },
+      exportPanel: {
+        exportImageTitle: "Orthografisches Bild exportieren",
+        title: "Bild exportieren",
+        view: "Ansicht",
+        viewCurrent: "Aktuelle Ansicht",
+        viewTop: "Oben (Plan)",
+        viewFront: "Vorne",
+        viewSide: "Seite",
+        viewBack: "Hinten",
+        scale: "Ma\xDFstab",
+        background: "Hintergrund",
+        bgWhite: "wei\xDF",
+        bgBlack: "schwarz",
+        bgTransparent: "Alpha",
+        format: "Format",
+        exporting: "Exportiere\u2026",
+        download: "Herunterladen"
+      },
+      toolRail: {
+        measureGroup: "M",
+        sectionGroup: "S",
+        measurePoint: "Punktkoordinate",
+        measureDistance: "Abstand",
+        measureHeight: "H\xF6henunterschied",
+        measureArea: "Fl\xE4che",
+        measureVolume: "Volumen",
+        measureAngle: "Winkel",
+        measureProfile: "Profil",
+        magnifier: "Lupe (Zoom beim Messen)",
+        clearMeasurements: "Alle Messungen l\xF6schen",
+        drawClipBox: "Ausschnittrahmen ziehen (im Viewport)",
+        clipModeKeepInside: "Modus: innen behalten (zum Umkehren klicken)",
+        clipModeKeepOutside: "Modus: au\xDFen behalten (zum Umkehren klicken)",
+        removeClipBox: "Ausschnittrahmen entfernen",
+        deselectClipBox: "Schnitt abw\xE4hlen (Zuschnitt bleibt aktiv)",
+        editClipBox: "Schnitt bearbeiten",
+        clipBox: "Schnittbox",
+        clipPlane: "Schnittebene",
+        cancelMeasurement: "Messung abbrechen"
+      },
+      sidebar: {
+        tabLayers: "Ebenen",
+        tabPanoramas: "Panoramen",
+        tabScene: "Szene",
+        tabMeasurements: "Messungen",
+        tabClassification: "Klassifikation",
+        tabScenes: "Szenen",
+        collapse: "Seitenleiste einklappen",
+        expand: "Seitenleiste ausklappen"
+      },
+      scenePanel: {
+        pointClouds: "Punktwolken",
+        noCloudLoaded: "Keine Wolke geladen",
+        measurements: "Messungen",
+        clearAll: "Alle l\xF6schen",
+        none: "Keine",
+        sections: "Schnitte",
+        sectionHint: "Werkzeuge nutzen um Schnittvolumen hinzuzuf\xFCgen",
+        clipModeNote: "Schnittmodus gilt f\xFCr alle Boxen"
+      },
+      panoPanel: {
+        searchPlaceholder: "Panoramen suchen\u2026",
+        noResults: "Keine Panoramen gefunden",
+        flyTo: "Dorthin fliegen"
+      },
+      classificationPanel: {
+        title: "LAS-Klassen",
+        all: "Alle",
+        none: "Keine",
+        classLabels: {
+          0: "Nie klassifiziert",
+          1: "Unklassifiziert",
+          2: "Boden",
+          3: "Niedrige Vegetation",
+          4: "Mittlere Vegetation",
+          5: "Hohe Vegetation",
+          6: "Geb\xE4ude",
+          7: "Tiefpunkt (Rauschen)",
+          9: "Wasser",
+          17: "Br\xFCckenbelag",
+          18: "Starkes Rauschen"
+        }
+      },
+      measurementsPanel: {
+        noMeasurements: "Noch keine Messungen.",
+        useMeasureToolHint: "Werkzeuge nutzen um zu messen.",
+        measurementCount: (n3) => `${n3} Messung${n3 === 1 ? "" : "en"}`,
+        confirmClearAll: (n3) => `${n3 === 1 ? "Die Messung" : `Alle ${n3} Messungen`} l\xF6schen? Gel\xF6schte Messungen lassen sich nicht wiederherstellen.`,
+        downloadCsv: "CSV herunterladen",
+        csv: "CSV",
+        clearAll: "Alle l\xF6schen",
+        typePoint: "Punkt",
+        typeDistance: "Abstand",
+        typeHeight: "H\xF6he",
+        typeArea: "Fl\xE4che",
+        typeVolume: "Volumen",
+        typeAngle: "Winkel",
+        typeProfile: "Profil",
+        clickToRename: "Zum Umbenennen klicken",
+        delete: "Messung l\xF6schen"
+      },
+      viewport: {
+        overview: "\xDCBERSICHT",
+        hintPoint: "Klicken um Punkt zu setzen \u2022 Esc zum Abbrechen",
+        hintDistance: "2 Punkte klicken \u2022 Rechtsklick zum Beenden",
+        hintHeight: "Start- dann Endpunkt klicken",
+        hintArea: "Polygonpunkte klicken \u2022 Rechtsklick zum Schlie\xDFen",
+        hintAngle: "3 Punkte klicken (Mittelpunkt ist der Scheitelpunkt)",
+        hintProfile: "Punkte entlang eines Pfades klicken \u2022 Rechtsklick zum Beenden",
+        hintSectionBox: "Ziehen um Ausschnittrahmen zu definieren",
+        hintVolumeFootprint: "Ziehen um die Volumen-Grundfl\xE4che zu zeichnen",
+        hintVolumeHeight: "Maus hoch/runter f\xFCr die H\xF6he \u2022 Klick zum Best\xE4tigen",
+        initialisingRenderer: "Renderer wird initialisiert\u2026",
+        contextLostTitle: "Die Grafikkarte hat die 3D-Ansicht verloren",
+        contextLostBody: "Meist brauchte der Scan mehr Grafikspeicher, als dieses Ger\xE4t hat. Mit weniger Detail neu laden bringt die Ansicht zur\xFCck; wenn nicht, die Seite neu laden.",
+        contextLostReload: "Detail verringern und neu laden",
+        statusPts: (m) => `${n2(m)} Mio. Pkt.`,
+        statusBudget: (m) => `Budget: ${n2(m)} Mio.`,
+        statusFps: (fps) => `${fps} fps`
+      },
+      renderingSettings: {
+        title: "Rendereinstellungen",
+        rgbSection: "RGB-Anpassungen",
+        intensitySection: "Intensit\xE4ts-Anpassungen",
+        elevationSection: "H\xF6henbereich",
+        generalSection: "Allgemein",
+        gamma: "Gamma",
+        brightness: "Helligkeit",
+        contrast: "Kontrast",
+        range: "Bereich",
+        rangeFrom: "Bereich von",
+        rangeTo: "Bereich bis",
+        elevMin: "Min Z",
+        elevMax: "Max Z",
+        opacity: "Deckkraft",
+        reset: "Standardwerte wiederherstellen",
+        display: "Anzeige",
+        measurementsAndMarkers: "Messungen & Marker",
+        close: "Einstellungen schlie\xDFen"
+      },
+      scenesPanel: {
+        saveScene: "Aktuelle Ansicht speichern",
+        namePlaceholder: "Szenenname\u2026",
+        save: "Speichern",
+        savedScenes: "Gespeicherte Szenen",
+        noScenes: "Noch keine gespeicherten Szenen.",
+        restore: "Szene wiederherstellen",
+        exportJson: "Szenen als JSON exportieren",
+        importJson: "Szenen aus JSON importieren",
+        defaultName: (i) => `Szene ${i}`,
+        doubleClickToRename: "Zum Umbenennen doppelklicken",
+        deleteScene: "Szene l\xF6schen",
+        clipCount: (c) => `${c} ${c === 1 ? "Schnitt" : "Schnitte"}`,
+        animation: "Animation",
+        flyTime: "Flugzeit",
+        stay: "Verweilen",
+        easing: "Bewegung",
+        easeSmooth: "Weich",
+        easeLinear: "Linear",
+        easeInOut: "Ein- und ausblenden",
+        videoBackground: "Videohintergrund",
+        bgCurrent: "Aktuell",
+        bgWhite: "Wei\xDF",
+        bgBlack: "Schwarz",
+        bgTransparent: "Transparent",
+        loop: "Endlos",
+        play: "Abspielen",
+        stop: "Stopp",
+        video: "Video",
+        videoTitle: "Einen Durchlauf als 1080p-MP4 rendern (Bild f\xFCr Bild)",
+        rendering: (p) => `1080p-MP4 wird Bild f\xFCr Bild gerendert\u2026 ${pct2(p)}`,
+        needTwoScenes: "Zum Animieren mindestens zwei Szenen speichern.",
+        recordingFailed: "Die Aufnahme ist fehlgeschlagen. Videoaufnahme braucht WebCodecs (Chrome oder Edge).",
+        seconds: (s) => `${n2(s)} s`,
+        percent: (p) => pct2(p)
+      },
+      displaySettings: {
+        title: "Anzeigeeinstellungen",
+        presetsTab: "Voreinstellungen",
+        advancedTab: "Erweitert",
+        preset_compact: "Kompakt",
+        preset_compact_desc: "Kleine Beschriftungen & Marker",
+        preset_standard: "Standard",
+        preset_standard_desc: "Standardgr\xF6\xDFen",
+        preset_prominent: "Auff\xE4llig",
+        preset_prominent_desc: "Gro\xDFe Beschriftungen & Marker",
+        measurementsSection: "Messungen",
+        lineWidth: "Linienbreite",
+        labelScale: "Beschriftungsgr\xF6\xDFe",
+        sphereRadius: "Punktgr\xF6\xDFe",
+        markersSection: "Panorama-Marker",
+        markerScale: "Pin-Gr\xF6\xDFe",
+        markerOpacity: "Pin-Deckkraft",
+        markerLabelScale: "Beschriftungsgr\xF6\xDFe",
+        markerLabels: "Beschriftungen",
+        markerLabelHover: "Bei Hover",
+        markerLabelAlways: "Immer",
+        markerLabelHidden: "Aus",
+        close: "Anzeigeeinstellungen schlie\xDFen"
+      },
+      about: {
+        title: "Info",
+        productName: "PanoCloud Viewer",
+        description: "Ein modularer Punktwolken- und Panorama-Viewer, erstellt mit Next.js 15, potree-core, Three.js und shadcn/ui.",
+        engineLabel: "Engine: potree-core + Three.js",
+        panoramasLabel: "Panoramen: Pannellum 2.5.6",
+        uiLabel: "UI: shadcn/ui + Tailwind CSS",
+        versionTitle: "Viewer-Version \xB7 Build",
+        georeference: "Georeferenz:",
+        georeferenced: "ja",
+        notGeoreferenced: "nein (lokale Koordinaten)",
+        close: "Schlie\xDFen"
+      },
+      panoViewer: {
+        close: "Panorama schlie\xDFen"
+      },
+      palettes: {
+        tools: "Werkzeuge",
+        view: "Ansicht",
+        measure: "Messen",
+        clipping: "Schnitte",
+        navigation: "Navigation",
+        projection: "Projektion"
+      },
+      uiModes: {
+        professional: "Professionell",
+        lite: "Lite",
+        modeLabel: "Modus"
+      },
+      clipToolbar: {
+        title: "Schnitte",
+        empty: "Keine Schnittboxen. Mit dem Schnittwerkzeug hinzuf\xFCgen.",
+        addBox: "Box hinzuf\xFCgen",
+        clearAll: "Alle entfernen",
+        keepInside: "Innen behalten (alle)",
+        keepOutside: "Au\xDFen behalten (alle)",
+        show: "Anzeigen",
+        hide: "Ausblenden",
+        delete: "L\xF6schen",
+        move: "Verschieben",
+        scale: "Skalieren",
+        rotateZ: "Drehen",
+        clippingOn: "Zuschnitt an",
+        clippingOff: "Zuschnitt aus",
+        outlinesOn: "Umrisse an",
+        outlinesOff: "Umrisse aus",
+        resetRotation: "Drehung zur\xFCcksetzen"
+      }
+    });
+  }
+});
 function useLocale() {
   return useContext(LocaleContext);
 }
-function LocaleProvider({ locale = en, children }) {
+function LocaleProvider({ locale = de, children }) {
   return /* @__PURE__ */ jsx(LocaleContext.Provider, { value: locale, children });
 }
 var LocaleContext;
 var init_locale_context = __esm({
   "src/i18n/locale-context.tsx"() {
     "use client";
-    init_en();
-    LocaleContext = createContext(en);
+    init_de();
+    LocaleContext = createContext(de);
   }
 });
 function cn(...inputs) {
@@ -4232,6 +4670,7 @@ function Viewport({ className }) {
   const containerRef = useRef(null);
   const initialized = useRef(false);
   const t = useLocale().viewport;
+  const numberLocale = useLocale().numberLocale;
   const {
     config,
     setSceneManager,
@@ -4275,6 +4714,9 @@ function Viewport({ className }) {
   const loaderRef = useRef(null);
   const markerRef = useRef(null);
   const measureRef = useRef(null);
+  useEffect(() => {
+    measureRef.current?.setNumberLocale(numberLocale);
+  }, [numberLocale]);
   const clipRef = useRef(null);
   const animRef = useRef(null);
   const axisRef = useRef(null);
@@ -4316,6 +4758,7 @@ function Viewport({ className }) {
     });
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
+    measureMgr.numberLocale = numberLocale;
     measureMgr.onChange = (list) => setMeasurementList(list);
     const markerMgr = new MarkerManager(sm.scene);
     const anim = new CameraAnimator(sm.camera, sm.controls);
@@ -4877,7 +5320,7 @@ function ThemeProvider({
     if (typeof window === "undefined") return defaultTheme;
     return localStorage.getItem(storageKey) ?? defaultTheme;
   });
-  const [, forceUpdate] = useReducer((n) => n + 1, 0);
+  const [, forceUpdate] = useReducer((n3) => n3 + 1, 0);
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) {
@@ -4928,6 +5371,7 @@ function useIsMobile(breakpointPx = 768) {
 // src/components/toolbar/main-toolbar.tsx
 init_utils();
 init_viewer_provider();
+init_locale_context();
 
 // src/hooks/use-navigation-actions.ts
 init_viewer_provider();
@@ -5157,6 +5601,7 @@ function DisplayControls() {
   const { metadata } = useData();
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [quality, setQuality] = useState("balanced");
   const isPro = uiMode === "professional";
   const handleBudget = (e) => {
@@ -5181,7 +5626,7 @@ function DisplayControls() {
     loader?.setPointShape(preset.shape);
     loader?.setPointSizeType(preset.sizeType);
   };
-  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
+  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 px-1", children: [
     isPro && /* @__PURE__ */ jsx(
       "select",
@@ -5203,7 +5648,7 @@ function DisplayControls() {
         children: QUALITY_PRESETS.map((q) => /* @__PURE__ */ jsx("option", { value: q.value, children: t[q.label] ?? q.value }, q.value))
       }
     ),
-    isPro && /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono", children: [
+    isPro && /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-1.5 text-xs text-muted-foreground font-mono", children: [
       /* @__PURE__ */ jsx("span", { className: "hidden lg:block", children: t.budget }),
       /* @__PURE__ */ jsx(
         "input",
@@ -5218,12 +5663,13 @@ function DisplayControls() {
           title: t.pointBudgetTitle(pointBudget / 1e6)
         }
       ),
-      /* @__PURE__ */ jsxs("span", { className: "w-8 text-right tabular-nums", children: [
-        (pointBudget / 1e6).toFixed(0),
-        "M"
+      /* @__PURE__ */ jsxs("span", { className: "text-right tabular-nums whitespace-nowrap", children: [
+        formatNumber(pointBudget / 1e6, 0, lang),
+        " ",
+        t.millionUnit
       ] })
     ] }),
-    isPro && /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono", children: [
+    isPro && /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-1.5 text-xs text-muted-foreground font-mono", children: [
       /* @__PURE__ */ jsx("span", { className: "hidden lg:block", children: t.size }),
       /* @__PURE__ */ jsx(
         "input",
@@ -5318,7 +5764,7 @@ function ExportTools() {
           style: { position: "fixed", top: pos.top, right: pos.right, zIndex: 9999 },
           className: "bg-[hsl(var(--popover))] border border-[hsl(var(--border))] rounded-lg shadow-xl p-3 w-52 text-xs text-foreground",
           children: [
-            /* @__PURE__ */ jsx("p", { className: "font-semibold mb-2 text-[hsl(var(--brand))]", children: t.title }),
+            /* @__PURE__ */ jsx("p", { className: "font-bold mb-2 text-[hsl(var(--brand))]", children: t.title }),
             /* @__PURE__ */ jsx("label", { className: "block mb-1 text-muted-foreground", children: t.view }),
             /* @__PURE__ */ jsx(
               "select",
@@ -5367,7 +5813,7 @@ function ExportTools() {
               {
                 onClick: doExport,
                 disabled: exporting,
-                className: "w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity",
+                className: "w-full py-1.5 bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] rounded font-medium hover:opacity-90 disabled:opacity-50 transition-opacity",
                 children: exporting ? t.exporting : t.download
               }
             )
@@ -5381,11 +5827,12 @@ function ExportTools() {
 function ToolbarSection({ label, children, className }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className), children: [
     children,
-    label && /* @__PURE__ */ jsx("span", { className: "text-[9px] text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider", children: label })
+    label && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground/50 ml-1 hidden xl:block font-mono uppercase tracking-wider", children: label })
   ] });
 }
 function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
   const { uiMode } = useViewer();
+  const t = useLocale().toolbar;
   const isPro = uiMode === "professional";
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center h-10 px-2 gap-0 select-none overflow-x-auto", children: [
     /* @__PURE__ */ jsxs(ToolbarSection, { children: [
@@ -5400,7 +5847,7 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
           icon: /* @__PURE__ */ jsx(SlidersHorizontal, { size: 14 }),
           active: renderSettingsOpen,
           onClick: onToggleRenderSettings,
-          title: "Settings"
+          title: t.settings
         }
       )
     ] }),
@@ -5413,6 +5860,7 @@ function ToolbarIconBtn({ icon, label, active, onClick, title }) {
     "button",
     {
       title,
+      "aria-label": title,
       onClick,
       className: cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
@@ -5442,6 +5890,8 @@ function RailBtn({ icon, title, active, onClick, disabled, compact }) {
     "button",
     {
       title,
+      "aria-label": title,
+      "aria-pressed": active,
       onClick,
       disabled,
       className: cn(
@@ -5503,7 +5953,7 @@ function ToolRail() {
       RailBtn,
       {
         icon: def.icon,
-        title: t[def.titleKey] ?? def.type,
+        title: t[def.titleKey],
         active: activeTool === def.tool,
         onClick: () => toggle(def.tool)
       },
@@ -5515,7 +5965,7 @@ function ToolRail() {
         RailBtn,
         {
           icon: def.icon,
-          title: t[def.titleKey] ?? def.type,
+          title: t[def.titleKey],
           active: activeTool === def.tool,
           onClick: () => toggle(def.tool)
         },
@@ -5547,7 +5997,7 @@ function ToolRail() {
         RailBtn,
         {
           icon: /* @__PURE__ */ jsx(BoxSelect, { size: 15 }),
-          title: !hasClipBox ? t.drawClipBox : clipSelected ? "Deselect section (crop stays active)" : "Edit section",
+          title: !hasClipBox ? t.drawClipBox : clipSelected ? t.deselectClipBox : t.editClipBox,
           active: clipSelected,
           onClick: toggleClipBox
         }
@@ -5618,11 +6068,11 @@ function ClassificationPanel() {
   };
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col h-full overflow-y-auto p-2", children: [
     /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-2", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.title }),
+      /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.title }),
       /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
-        /* @__PURE__ */ jsx("button", { onClick: () => toggleAll(true), className: "text-[9px] text-muted-foreground hover:text-foreground transition-colors", children: t.all }),
-        /* @__PURE__ */ jsx("span", { className: "text-muted-foreground text-[9px]", children: "/" }),
-        /* @__PURE__ */ jsx("button", { onClick: () => toggleAll(false), className: "text-[9px] text-muted-foreground hover:text-foreground transition-colors", children: t.none })
+        /* @__PURE__ */ jsx("button", { onClick: () => toggleAll(true), className: "text-xs text-muted-foreground hover:text-foreground transition-colors", children: t.all }),
+        /* @__PURE__ */ jsx("span", { className: "text-muted-foreground text-xs", children: "/" }),
+        /* @__PURE__ */ jsx("button", { onClick: () => toggleAll(false), className: "text-xs text-muted-foreground hover:text-foreground transition-colors", children: t.none })
       ] })
     ] }),
     CLASS_DEFS.map((cls) => /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-2 py-1 cursor-pointer group", children: [
@@ -5636,8 +6086,8 @@ function ClassificationPanel() {
         }
       ),
       /* @__PURE__ */ jsx("span", { className: "w-2.5 h-2.5 rounded-sm shrink-0", style: { background: cls.color } }),
-      /* @__PURE__ */ jsx("span", { className: "text-[10px] font-mono text-foreground", children: cls.code }),
-      /* @__PURE__ */ jsx("span", { className: "text-[10px] text-muted-foreground truncate", children: t.classLabels[cls.code] ?? String(cls.code) })
+      /* @__PURE__ */ jsx("span", { className: "text-xs font-mono text-foreground", children: cls.code }),
+      /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground truncate", children: t.classLabels[cls.code] ?? String(cls.code) })
     ] }, cls.code))
   ] });
 }
@@ -5661,7 +6111,7 @@ function ToggleRow({ icon, label, active, onToggle, disabled, hint }) {
         /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground", on && "text-[hsl(var(--brand))]"), children: icon }),
         /* @__PURE__ */ jsxs("span", { className: "flex-1 min-w-0", children: [
           /* @__PURE__ */ jsx("span", { className: "block text-xs text-foreground truncate", children: label }),
-          hint && /* @__PURE__ */ jsx("span", { className: "block text-[10px] text-muted-foreground/60 truncate", children: hint })
+          hint && /* @__PURE__ */ jsx("span", { className: "block text-xs text-muted-foreground/60 truncate", children: hint })
         ] }),
         /* @__PURE__ */ jsx(
           "div",
@@ -5699,7 +6149,7 @@ function LayersPanel() {
   const hasPanoramas = cameras.length > 0;
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxs("div", { className: "p-3 space-y-1 overflow-y-auto h-full", children: [
-    /* @__PURE__ */ jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1", children: t.tabLayers }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1 mb-1", children: t.tabLayers }),
     hasPanoramas && /* @__PURE__ */ jsx(
       ToggleRow,
       {
@@ -5751,6 +6201,7 @@ function PanoPanel() {
   const { cameras } = useData();
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const filtered = useMemo(() => {
@@ -5788,7 +6239,7 @@ function PanoPanel() {
         )
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mt-1.5", children: [
-        /* @__PURE__ */ jsxs("p", { className: "text-[10px] text-muted-foreground font-mono", children: [
+        /* @__PURE__ */ jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
           filtered.length,
           " / ",
           cameras.length
@@ -5798,8 +6249,9 @@ function PanoPanel() {
           {
             onClick: () => setShowMarkers(!showMarkers),
             title: tToolbar.togglePanoramas,
+            "aria-label": tToolbar.togglePanoramas,
             className: cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs transition-colors",
               showMarkers ? "text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] hover:bg-[hsl(var(--brand)/0.2)]" : "text-muted-foreground hover:text-foreground hover:bg-muted"
             ),
             children: [
@@ -5831,13 +6283,7 @@ function PanoPanel() {
           ) : /* @__PURE__ */ jsx("div", { className: "w-full h-full flex items-center justify-center", children: /* @__PURE__ */ jsx(Navigation, { size: 10, className: "text-muted-foreground" }) }) }),
           /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ jsx("p", { className: "text-xs font-mono truncate text-foreground", children: cam.name }),
-            cam.position && /* @__PURE__ */ jsxs("p", { className: "text-[9px] text-muted-foreground font-mono", children: [
-              cam.position.x.toFixed(1),
-              ", ",
-              cam.position.y.toFixed(1),
-              ", ",
-              cam.position.z.toFixed(1)
-            ] })
+            cam.position && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground font-mono", children: formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang) })
           ] }),
           /* @__PURE__ */ jsx(
             "button",
@@ -5847,6 +6293,7 @@ function PanoPanel() {
                 flyTo(cam.index);
               },
               title: t.flyTo,
+              "aria-label": t.flyTo,
               className: "shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors",
               children: /* @__PURE__ */ jsx(Navigation, { size: 11 })
             }
@@ -5861,6 +6308,8 @@ function PanoPanel() {
 // src/components/sidebar/scene-panel.tsx
 init_viewer_provider();
 init_locale_context();
+init_data_provider();
+init_utils();
 
 // src/components/toolbar/clip-toolbar.tsx
 init_utils();
@@ -5950,7 +6399,7 @@ function ClipToolbar() {
   const hasBoxes = boxes.length > 0;
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col w-full py-2 px-1 select-none", children: [
     /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between px-1 mb-1.5", children: [
-      /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs font-semibold text-foreground", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-xs font-bold text-foreground", children: [
         /* @__PURE__ */ jsx(BoxSelect, { size: 13, className: "text-[hsl(var(--brand))]" }),
         /* @__PURE__ */ jsx("span", { children: t.title })
       ] }),
@@ -5971,6 +6420,7 @@ function ClipToolbar() {
           "button",
           {
             title: t.clearAll,
+            "aria-label": t.clearAll,
             onClick: clearAll,
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors",
             children: /* @__PURE__ */ jsx(Trash2, { size: 12 })
@@ -6049,6 +6499,7 @@ function ClipToolbar() {
                 "button",
                 {
                   title: box.visible ? t.hide : t.show,
+                  "aria-label": box.visible ? t.hide : t.show,
                   onClick: () => setBoxVisible(box.id, !box.visible),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors",
                   children: box.visible ? /* @__PURE__ */ jsx(Eye, { size: 12 }) : /* @__PURE__ */ jsx(EyeOff, { size: 12 })
@@ -6070,6 +6521,7 @@ function ClipToolbar() {
                 "button",
                 {
                   title: t.delete,
+                  "aria-label": t.delete,
                   onClick: () => removeBox(box.id),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors",
                   children: /* @__PURE__ */ jsx(Trash2, { size: 12 })
@@ -6087,7 +6539,7 @@ function ClipToolbar() {
           {
             onClick: () => resetRotation(),
             title: t.resetRotation,
-            className: "w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-[10px] border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
+            className: "w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-xs border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
             children: [
               /* @__PURE__ */ jsx(RotateCcw, { size: 12 }),
               /* @__PURE__ */ jsx("span", { children: t.resetRotation })
@@ -6101,7 +6553,20 @@ function ClipToolbar() {
 function ScenePanel() {
   const { measurementList, measurementManager, setMeasurementList, loader, uiMode } = useViewer();
   const t = useLocale().scenePanel;
-  const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
+  const tm = useLocale().measurementsPanel;
+  const confirmQuestion = tm.confirmClearAll;
+  const lang = useLocale().numberLocale;
+  const deleteLabel = useLocale().clipToolbar.delete;
+  const { metadata } = useData();
+  const typeLabel = {
+    point: tm.typePoint,
+    distance: tm.typeDistance,
+    height: tm.typeHeight,
+    area: tm.typeArea,
+    volume: tm.typeVolume,
+    angle: tm.typeAngle,
+    profile: tm.typeProfile
+  };
   const isPro = uiMode === "professional";
   const deleteMeasurement = (id) => {
     measurementManager?.remove(id);
@@ -6114,25 +6579,27 @@ function ScenePanel() {
   };
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col h-full overflow-y-auto text-xs", children: [
     /* @__PURE__ */ jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.pointClouds }),
+      /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.pointClouds }),
       loader?.getPointCloud() ? /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2 py-1", children: [
         /* @__PURE__ */ jsx(CloudCog, { size: 12, className: "text-[hsl(var(--brand))] shrink-0" }),
-        /* @__PURE__ */ jsx("span", { className: "flex-1 truncate font-mono text-foreground", children: "pointcloud" })
-      ] }) : /* @__PURE__ */ jsx("p", { className: "text-muted-foreground text-[10px]", children: t.noCloudLoaded })
+        /* @__PURE__ */ jsx("span", { className: "flex-1 truncate font-mono text-foreground", children: metadata?.name || t.pointClouds })
+      ] }) : /* @__PURE__ */ jsx("p", { className: "text-muted-foreground text-xs", children: t.noCloudLoaded })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
-        /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
+        /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
         measurementList.length > 0 && /* @__PURE__ */ jsx("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsx(Trash2, { size: 11 }) })
       ] }),
-      measurementList.length === 0 ? /* @__PURE__ */ jsx("p", { className: "text-[10px] text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
+      measurementList.length === 0 ? /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
         /* @__PURE__ */ jsx(Ruler, { size: 11, className: "text-muted-foreground shrink-0" }),
-        /* @__PURE__ */ jsx("span", { className: "flex-1 truncate font-mono text-foreground capitalize", children: m.type }),
-        m.value !== void 0 && /* @__PURE__ */ jsx("span", { className: "font-mono text-[10px] text-[hsl(var(--brand))]", children: m.value.toFixed(2) }),
+        /* @__PURE__ */ jsx("span", { className: "flex-1 truncate text-foreground", children: typeLabel[m.type] ?? m.label }),
+        m.value !== void 0 && /* @__PURE__ */ jsx("span", { className: "font-mono text-xs text-[hsl(var(--brand))]", children: formatNumber(m.value, 2, lang) }),
         /* @__PURE__ */ jsx(
           "button",
           {
             onClick: () => deleteMeasurement(m.id),
+            title: deleteLabel,
+            "aria-label": deleteLabel,
             className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
             children: /* @__PURE__ */ jsx(Trash2, { size: 10 })
           }
@@ -6140,7 +6607,7 @@ function ScenePanel() {
       ] }, m.id))
     ] }),
     isPro && /* @__PURE__ */ jsxs("div", { className: "border-t border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide px-2 pt-2", children: t.sections }),
+      /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide px-2 pt-2", children: t.sections }),
       /* @__PURE__ */ jsx(ClipToolbar, {})
     ] })
   ] });
@@ -6201,29 +6668,30 @@ function InlineEdit({
     }
   );
 }
-function formatValue(m) {
+function formatValue(m, lang) {
   if (m.value === void 0) return "\u2014";
   switch (m.type) {
     case "distance":
     case "height":
     case "profile":
-      return formatLength(m.value);
+      return formatLength(m.value, lang);
     case "area":
-      return formatArea(m.value);
+      return formatArea(m.value, lang);
     case "volume":
-      return formatVolume(m.value);
+      return formatVolume(m.value, lang);
     case "angle":
-      return formatAngle(m.value);
+      return formatAngle(m.value, lang);
     case "point":
-      if (m.points[0]) return formatCoord(m.points[0].x, m.points[0].y, m.points[0].z);
+      if (m.points[0]) return formatCoord(m.points[0].x, m.points[0].y, m.points[0].z, 2, lang);
       return "\u2014";
     default:
-      return m.value.toFixed(3);
+      return formatNumber(m.value, 3, lang);
   }
 }
 function MeasurementsPanel() {
   const { measurementList, measurementManager, setMeasurementList } = useViewer();
   const t = useLocale().measurementsPanel;
+  const lang = useLocale().numberLocale;
   ({
     point: t.typePoint,
     distance: t.typeDistance,
@@ -6259,19 +6727,19 @@ function MeasurementsPanel() {
   if (measurementList.length === 0) {
     return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center justify-center h-full text-center px-4 gap-2", children: [
       /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: t.noMeasurements }),
-      /* @__PURE__ */ jsx("p", { className: "text-[10px] text-muted-foreground", children: t.useMeasureToolHint })
+      /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: t.useMeasureToolHint })
     ] });
   }
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col h-full", children: [
     /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between px-2 py-1.5 border-b border-[hsl(var(--border))] shrink-0", children: [
-      /* @__PURE__ */ jsx("span", { className: "text-[10px] font-mono text-muted-foreground", children: t.measurementCount(measurementList.length) }),
+      /* @__PURE__ */ jsx("span", { className: "text-xs font-mono text-muted-foreground", children: t.measurementCount(measurementList.length) }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsxs("button", { onClick: downloadCSV, title: t.downloadCsv, className: "text-muted-foreground hover:text-[hsl(var(--brand))] text-[10px] flex items-center gap-1 transition-colors", children: [
+        /* @__PURE__ */ jsxs("button", { onClick: downloadCSV, title: t.downloadCsv, className: "text-muted-foreground hover:text-[hsl(var(--brand))] text-xs flex items-center gap-1 transition-colors", children: [
           /* @__PURE__ */ jsx(Download, { size: 10 }),
           " ",
           t.csv
         ] }),
-        /* @__PURE__ */ jsxs("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive text-[10px] flex items-center gap-1 transition-colors", children: [
+        /* @__PURE__ */ jsxs("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive text-xs flex items-center gap-1 transition-colors", children: [
           /* @__PURE__ */ jsx(Trash2, { size: 10 }),
           " ",
           t.clearAll
@@ -6287,17 +6755,19 @@ function MeasurementsPanel() {
             value: m.label,
             onSave: (name) => handleRename(m.id, name),
             activateOn: "click",
-            title: "Click to rename",
-            displayClassName: "text-[10px] font-semibold text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate",
-            inputClassName: "text-[10px] font-semibold text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+            title: t.clickToRename,
+            displayClassName: "text-xs font-medium text-foreground cursor-pointer hover:text-[hsl(var(--brand))] transition-colors truncate",
+            inputClassName: "text-xs font-medium text-foreground bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
           }
         ),
-        /* @__PURE__ */ jsx("p", { className: "text-[10px] font-mono text-[hsl(var(--brand))]", children: formatValue(m) })
+        /* @__PURE__ */ jsx("p", { className: "text-xs font-mono text-[hsl(var(--brand))]", children: formatValue(m, lang) })
       ] }),
       /* @__PURE__ */ jsx(
         "button",
         {
           onClick: () => del(m.id),
+          title: t.delete,
+          "aria-label": t.delete,
           className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
           children: /* @__PURE__ */ jsx(Trash2, { size: 11 })
         }
@@ -6328,6 +6798,7 @@ function ScenesPanel() {
     config
   } = useViewer();
   const t = useLocale().scenesPanel;
+  const lang = useLocale().numberLocale;
   const [scenes, setScenes] = useState([]);
   const [newName, setNewName] = useState("");
   const pmRef = useRef(null);
@@ -6357,7 +6828,7 @@ function ScenesPanel() {
   }, [cameraAnimator]);
   const handleSave = () => {
     if (!sceneManager || !pmRef.current) return;
-    const name = newName.trim() || `Scene ${scenes.length + 1}`;
+    const name = newName.trim() || t.defaultName(scenes.length + 1);
     const scene = captureScene(
       name,
       sceneManager.camera.position,
@@ -6550,7 +7021,8 @@ function ScenesPanel() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Recording failed.");
+      console.error(e);
+      alert(t.recordingFailed);
     } finally {
       setRecording(false);
       setRecPct(0);
@@ -6558,7 +7030,7 @@ function ScenesPanel() {
   };
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col h-full overflow-y-auto text-xs", children: [
     /* @__PURE__ */ jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.saveScene }),
+      /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: t.saveScene }),
       /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
         /* @__PURE__ */ jsx(
           "input",
@@ -6576,6 +7048,7 @@ function ScenesPanel() {
           {
             onClick: handleSave,
             title: t.save,
+            "aria-label": t.save,
             className: "px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors",
             children: /* @__PURE__ */ jsx(Plus, { size: 13 })
           }
@@ -6584,14 +7057,14 @@ function ScenesPanel() {
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "p-2 flex-1", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
-        /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
+        /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
         /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
-          /* @__PURE__ */ jsx("button", { onClick: handleExport, title: t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Download, { size: 11 }) }),
-          /* @__PURE__ */ jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Upload, { size: 11 }) }),
+          /* @__PURE__ */ jsx("button", { onClick: handleExport, title: t.exportJson, "aria-label": t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Download, { size: 11 }) }),
+          /* @__PURE__ */ jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, "aria-label": t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Upload, { size: 11 }) }),
           /* @__PURE__ */ jsx("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden" })
         ] })
       ] }),
-      scenes.length === 0 ? /* @__PURE__ */ jsx("p", { className: "text-[10px] text-muted-foreground", children: t.noScenes }) : scenes.map((scene) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0", children: [
+      scenes.length === 0 ? /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: t.noScenes }) : scenes.map((scene) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 py-1 group border-b border-[hsl(var(--border)/0.3)] last:border-0", children: [
         /* @__PURE__ */ jsx(Bookmark, { size: 11, className: "text-[hsl(var(--brand))] shrink-0" }),
         /* @__PURE__ */ jsxs("div", { className: "flex-1 min-w-0", children: [
           /* @__PURE__ */ jsx(
@@ -6600,14 +7073,14 @@ function ScenesPanel() {
               value: scene.name,
               onSave: (name) => pmRef.current?.renameScene(scene.id, name),
               activateOn: "dblclick",
-              title: "Double-click to rename",
+              title: t.doubleClickToRename,
               displayClassName: "font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors",
               inputClassName: "font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
             }
           ),
-          /* @__PURE__ */ jsxs("p", { className: "text-[8px] text-muted-foreground font-mono", children: [
-            new Date(scene.createdAt).toLocaleDateString(),
-            scene.clipBoxes.length > 0 && ` \xB7 ${scene.clipBoxes.length} clip`
+          /* @__PURE__ */ jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
+            new Date(scene.createdAt).toLocaleDateString(lang),
+            scene.clipBoxes.length > 0 && ` \xB7 ${t.clipCount(scene.clipBoxes.length)}`
           ] })
         ] }),
         /* @__PURE__ */ jsx(
@@ -6615,6 +7088,7 @@ function ScenesPanel() {
           {
             onClick: () => handleRestore(scene),
             title: t.restore,
+            "aria-label": t.restore,
             className: "text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0",
             children: /* @__PURE__ */ jsx(Play, { size: 12 })
           }
@@ -6623,6 +7097,8 @@ function ScenesPanel() {
           "button",
           {
             onClick: () => pmRef.current?.removeScene(scene.id),
+            title: t.deleteScene,
+            "aria-label": t.deleteScene,
             className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0",
             children: /* @__PURE__ */ jsx(Trash2, { size: 10 })
           }
@@ -6634,15 +7110,15 @@ function ScenesPanel() {
         "button",
         {
           onClick: () => setShowAnim((o) => !o),
-          className: "flex items-center justify-between w-full text-[10px] font-semibold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors",
+          className: "flex items-center justify-between w-full text-xs font-bold text-muted-foreground uppercase tracking-wide hover:text-foreground transition-colors",
           children: [
-            /* @__PURE__ */ jsx("span", { children: "Animation" }),
+            /* @__PURE__ */ jsx("span", { children: t.animation }),
             /* @__PURE__ */ jsx(ChevronRight, { size: 12, className: cn("transition-transform", showAnim && "rotate-90") })
           ]
         }
       ),
       showAnim && /* @__PURE__ */ jsxs("div", { className: "mt-2 space-y-2", children: [
-        /* @__PURE__ */ jsxs(AnimRow, { label: "Fly time", children: [
+        /* @__PURE__ */ jsxs(AnimRow, { label: t.flyTime, children: [
           /* @__PURE__ */ jsx(
             "input",
             {
@@ -6655,12 +7131,9 @@ function ScenesPanel() {
               className: "flex-1 accent-[hsl(var(--brand))] h-1"
             }
           ),
-          /* @__PURE__ */ jsxs("span", { className: "w-9 text-right font-mono text-[10px]", children: [
-            flySec.toFixed(1),
-            "s"
-          ] })
+          /* @__PURE__ */ jsx("span", { className: "w-9 text-right font-mono text-xs", children: t.seconds(flySec) })
         ] }),
-        /* @__PURE__ */ jsxs(AnimRow, { label: "Stay", children: [
+        /* @__PURE__ */ jsxs(AnimRow, { label: t.stay, children: [
           /* @__PURE__ */ jsx(
             "input",
             {
@@ -6673,38 +7146,35 @@ function ScenesPanel() {
               className: "flex-1 accent-[hsl(var(--brand))] h-1"
             }
           ),
-          /* @__PURE__ */ jsxs("span", { className: "w-9 text-right font-mono text-[10px]", children: [
-            staySec.toFixed(1),
-            "s"
-          ] })
+          /* @__PURE__ */ jsx("span", { className: "w-9 text-right font-mono text-xs", children: t.seconds(staySec) })
         ] }),
-        /* @__PURE__ */ jsx(AnimRow, { label: "Type", children: /* @__PURE__ */ jsxs(
+        /* @__PURE__ */ jsx(AnimRow, { label: t.easing, children: /* @__PURE__ */ jsxs(
           "select",
           {
             value: easing,
             onChange: (e) => setEasing(e.target.value),
-            className: "flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] text-foreground",
+            className: "flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs text-foreground",
             children: [
-              /* @__PURE__ */ jsx("option", { value: "smooth", children: "Smooth" }),
-              /* @__PURE__ */ jsx("option", { value: "linear", children: "Linear" }),
-              /* @__PURE__ */ jsx("option", { value: "easeInOut", children: "Ease in-out" })
+              /* @__PURE__ */ jsx("option", { value: "smooth", children: t.easeSmooth }),
+              /* @__PURE__ */ jsx("option", { value: "linear", children: t.easeLinear }),
+              /* @__PURE__ */ jsx("option", { value: "easeInOut", children: t.easeInOut })
             ]
           }
         ) }),
-        /* @__PURE__ */ jsx(AnimRow, { label: "Video bg", children: /* @__PURE__ */ jsx("div", { className: "flex gap-1 flex-1", children: ["current", "white", "black", "transparent"].map((b) => /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx(AnimRow, { label: t.videoBackground, children: /* @__PURE__ */ jsx("div", { className: "flex gap-1 flex-1", children: [["current", t.bgCurrent], ["white", t.bgWhite], ["black", t.bgBlack], ["transparent", t.bgTransparent]].map(([b, label]) => /* @__PURE__ */ jsx(
           "button",
           {
             onClick: () => setRecBg(b),
-            title: b,
+            title: label,
             className: cn(
-              "flex-1 py-0.5 rounded text-[9px] border transition-colors capitalize",
+              "flex-1 py-0.5 rounded text-xs border transition-colors truncate",
               recBg === b ? "border-[hsl(var(--brand))] text-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.15)]" : "border-[hsl(var(--border))] text-muted-foreground hover:text-foreground"
             ),
-            children: b === "transparent" ? "clear" : b
+            children: label
           },
           b
         )) }) }),
-        /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-2 text-[10px] text-muted-foreground cursor-pointer", children: [
+        /* @__PURE__ */ jsxs("label", { className: "flex items-center gap-2 text-xs text-muted-foreground cursor-pointer", children: [
           /* @__PURE__ */ jsx(
             "input",
             {
@@ -6714,7 +7184,7 @@ function ScenesPanel() {
               className: "accent-[hsl(var(--brand))] w-3 h-3"
             }
           ),
-          "Loop"
+          t.loop
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "flex gap-1 pt-0.5", children: [
           !playing ? /* @__PURE__ */ jsxs(
@@ -6722,20 +7192,22 @@ function ScenesPanel() {
             {
               onClick: play,
               disabled: scenes.length < 2 || recording,
-              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-[10px]",
+              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] disabled:opacity-40 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsx(Play, { size: 12 }),
-                " Play"
+                " ",
+                t.play
               ]
             }
           ) : /* @__PURE__ */ jsxs(
             "button",
             {
               onClick: stop,
-              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-[10px]",
+              className: "flex-1 flex items-center justify-center gap-1 py-1 rounded bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsx(Square, { size: 11 }),
-                " Stop"
+                " ",
+                t.stop
               ]
             }
           ),
@@ -6744,29 +7216,25 @@ function ScenesPanel() {
             {
               onClick: record,
               disabled: playing || recording || scenes.length < 2,
-              title: "Render a 1080p MP4 of one pass (frame by frame)",
-              className: "flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-[10px]",
+              title: t.videoTitle,
+              className: "flex items-center justify-center gap-1 px-2 py-1 rounded border border-[hsl(var(--border))] text-muted-foreground hover:text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors text-xs",
               children: [
                 /* @__PURE__ */ jsx(Film, { size: 12 }),
                 " ",
-                recording ? `${recPct}%` : "Video"
+                recording ? t.percent(recPct) : t.video
               ]
             }
           )
         ] }),
-        recording && /* @__PURE__ */ jsxs("p", { className: "text-[9px] text-[hsl(var(--brand))]", children: [
-          "Rendering 1080p MP4 frame by frame\u2026 ",
-          recPct,
-          "%"
-        ] }),
-        scenes.length < 2 && !recording && /* @__PURE__ */ jsx("p", { className: "text-[9px] text-muted-foreground/70", children: "Save at least two scenes to animate." })
+        recording && /* @__PURE__ */ jsx("p", { className: "text-xs text-[hsl(var(--brand))]", children: t.rendering(recPct) }),
+        scenes.length < 2 && !recording && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground/70", children: t.needTwoScenes })
       ] })
     ] })
   ] });
 }
 function AnimRow({ label, children }) {
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-    /* @__PURE__ */ jsx("span", { className: "w-14 text-[10px] text-muted-foreground shrink-0", children: label }),
+    /* @__PURE__ */ jsx("span", { className: "w-14 text-xs text-muted-foreground shrink-0", children: label }),
     children
   ] });
 }
@@ -6797,11 +7265,11 @@ function Sidebar() {
       {
         onClick: () => setTab(tb.id),
         title: tb.label,
-        className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-mono transition-colors
+        className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px" : "text-muted-foreground hover:text-foreground"}`,
         children: [
           tb.icon,
-          /* @__PURE__ */ jsx("span", { className: "hidden xl:block", children: tb.label })
+          /* @__PURE__ */ jsx("span", { className: "hidden xl:block max-w-full truncate px-0.5", children: tb.label })
         ]
       },
       tb.id
@@ -6819,6 +7287,7 @@ function Sidebar() {
 // src/components/overlays/pano-viewer.tsx
 init_viewer_provider();
 init_locale_context();
+init_utils();
 
 // src/components/overlays/pano-engines/pannellum.ts
 var PANNELLUM_VERSION = "2.5.6";
@@ -6939,8 +7408,9 @@ function getPanoEngine(engine) {
   return ENGINES[engine] ?? initPhotoSphere;
 }
 function PanoViewer() {
-  const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine } = useViewer();
+  const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine, config } = useViewer();
   const tPano = useLocale().panoViewer;
+  const lang = useLocale().numberLocale;
   const containerRef = useRef(null);
   const instanceRef = useRef(null);
   useEffect(() => {
@@ -6969,16 +7439,10 @@ function PanoViewer() {
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
         /* @__PURE__ */ jsx(Navigation, { size: 14, className: "text-[hsl(var(--brand))]" }),
         /* @__PURE__ */ jsx("span", { className: "text-sm font-mono text-white", children: selectedCamera.name }),
-        selectedCamera.position && /* @__PURE__ */ jsxs("span", { className: "text-xs text-white/50 font-mono hidden sm:block", children: [
-          selectedCamera.position.x.toFixed(2),
-          ", ",
-          selectedCamera.position.y.toFixed(2),
-          ", ",
-          selectedCamera.position.z.toFixed(2)
-        ] })
+        selectedCamera.position && /* @__PURE__ */ jsx("span", { className: "text-xs text-white/50 font-mono hidden sm:block", children: formatCoord(selectedCamera.position.x, selectedCamera.position.y, selectedCamera.position.z, 2, lang) })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsx(
+        config.showPanoEngineSwitch && /* @__PURE__ */ jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsx(
           "button",
           {
             onClick: () => setPanoEngine(eng),
@@ -6994,6 +7458,7 @@ function PanoViewer() {
             onClick: () => setSelectedCamera(null),
             className: "text-white/70 hover:text-white transition-colors p-1",
             title: tPano.close,
+            "aria-label": tPano.close,
             children: /* @__PURE__ */ jsx(X, { size: 18 })
           }
         )
@@ -7131,6 +7596,7 @@ function RenderingSettings({ open, onClose }) {
   const { resolvedTheme, toggleTheme } = useTheme();
   const t = useLocale().renderingSettings;
   const tb = useLocale().toolbar;
+  const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? void 0 });
   useEffect(() => {
@@ -7171,8 +7637,8 @@ function RenderingSettings({ open, onClose }) {
     const m = mat();
     if (!m) return;
     const group = name.startsWith("rgb") ? ["rgbGamma", "rgbBrightness", "rgbContrast"] : ["intensityGamma", "intensityBrightness", "intensityContrast"];
-    const def = (n) => n.endsWith("Gamma") ? 1 : 0;
-    const isActive = () => group.some((n) => (m[n] ?? def(n)) !== def(n));
+    const def = (n3) => n3.endsWith("Gamma") ? 1 : 0;
+    const isActive = () => group.some((n3) => (m[n3] ?? def(n3)) !== def(n3));
     const wasActive = isActive();
     m[name] = value;
     if (m.uniforms?.[name]) m.uniforms[name].value = value;
@@ -7217,13 +7683,15 @@ function RenderingSettings({ open, onClose }) {
             children: [
               /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
                 /* @__PURE__ */ jsx(SlidersHorizontal, { size: 14, className: "text-[hsl(var(--brand))]" }),
-                /* @__PURE__ */ jsx("span", { className: "text-xs font-semibold", children: "Settings" })
+                /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: tb.settings })
               ] }),
               /* @__PURE__ */ jsx(
                 "button",
                 {
                   onClick: onClose,
                   onMouseDown: (e) => e.stopPropagation(),
+                  title: t.close,
+                  "aria-label": t.close,
                   className: "text-muted-foreground hover:text-foreground transition-colors p-0.5",
                   children: /* @__PURE__ */ jsx(X, { size: 14 })
                 }
@@ -7232,7 +7700,7 @@ function RenderingSettings({ open, onClose }) {
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "p-3 space-y-4 text-xs", children: [
-          /* @__PURE__ */ jsxs(Section, { title: "Display", children: [
+          /* @__PURE__ */ jsxs(Section, { title: t.display, children: [
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-1", children: COLOR_MODES2.map((cm) => /* @__PURE__ */ jsx(
               "button",
               {
@@ -7240,7 +7708,7 @@ function RenderingSettings({ open, onClose }) {
                   setColorMode(cm.value);
                   loader?.setColorMode(cm.value);
                 },
-                className: colorMode === cm.value ? "text-[10px] py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-[10px] py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                className: colorMode === cm.value ? "text-xs py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-xs py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
                 children: tb[cm.key]
               },
               cm.value
@@ -7269,7 +7737,7 @@ function RenderingSettings({ open, onClose }) {
                 max: budgetRange.max,
                 step: budgetRange.step,
                 scale: 1e6,
-                unit: "M",
+                unit: tb.millionUnit,
                 decimals: 1,
                 onChange: (v) => {
                   setPointBudget(v);
@@ -7281,7 +7749,7 @@ function RenderingSettings({ open, onClose }) {
               "button",
               {
                 onClick: () => setQualityPreset(q.value),
-                className: "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                className: "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
                 children: tb[q.key]
               },
               q.value
@@ -7365,8 +7833,9 @@ function RenderingSettings({ open, onClose }) {
                   value: intensityRange[0],
                   min: 0,
                   max: 65535,
+                  "aria-label": t.rangeFrom,
                   onChange: (e) => setIntensity(Number(e.target.value), intensityRange[1]),
-                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono"
+                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
               ),
               /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "\u2013" }),
@@ -7377,8 +7846,9 @@ function RenderingSettings({ open, onClose }) {
                   value: intensityRange[1],
                   min: 0,
                   max: 65535,
+                  "aria-label": t.rangeTo,
                   onChange: (e) => setIntensity(intensityRange[0], Number(e.target.value)),
-                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono"
+                  className: "w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono"
                 }
               )
             ] })
@@ -7422,11 +7892,11 @@ function RenderingSettings({ open, onClose }) {
               onChange: setOpacityVal
             }
           ) }),
-          /* @__PURE__ */ jsxs(Section, { title: "Measurements & markers", children: [
+          /* @__PURE__ */ jsxs(Section, { title: t.measurementsAndMarkers, children: [
             /* @__PURE__ */ jsx(
               Slider,
               {
-                label: "Label size",
+                label: td.labelScale,
                 value: display.measurementLabelScale,
                 min: 0.3,
                 max: 2.5,
@@ -7453,7 +7923,7 @@ function RenderingSettings({ open, onClose }) {
             /* @__PURE__ */ jsx(
               Slider,
               {
-                label: "Pin size",
+                label: td.markerScale,
                 value: display.markerSphereScale,
                 min: 0.4,
                 max: 2,
@@ -7466,7 +7936,7 @@ function RenderingSettings({ open, onClose }) {
             /* @__PURE__ */ jsx(
               Slider,
               {
-                label: "Pin opacity",
+                label: td.markerOpacity,
                 value: display.markerSphereOpacity,
                 min: 0.2,
                 max: 1,
@@ -7475,26 +7945,26 @@ function RenderingSettings({ open, onClose }) {
               }
             ),
             /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsx("span", { className: "w-16 text-muted-foreground shrink-0", children: "Pin labels" }),
-              /* @__PURE__ */ jsx("div", { className: "flex-1 flex items-center gap-1", children: ["hover", "always", "hidden"].map((mode) => /* @__PURE__ */ jsx(
+              /* @__PURE__ */ jsx("span", { className: "w-16 text-muted-foreground shrink-0", children: td.markerLabels }),
+              /* @__PURE__ */ jsx("div", { className: "flex-1 flex items-center gap-1", children: [["hover", td.markerLabelHover], ["always", td.markerLabelAlways], ["hidden", td.markerLabelHidden]].map(([mode, label]) => /* @__PURE__ */ jsx(
                 "button",
                 {
                   onClick: () => updateDisplay("markerLabelMode", mode),
-                  className: (display.markerLabelMode ?? "hover") === mode ? "flex-1 text-[10px] py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize" : "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize",
-                  children: mode
+                  className: (display.markerLabelMode ?? "hover") === mode ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60",
+                  children: label
                 },
                 mode
               )) })
             ] })
           ] }),
-          /* @__PURE__ */ jsx(Section, { title: "Theme", children: /* @__PURE__ */ jsxs(
+          /* @__PURE__ */ jsx(Section, { title: tb.theme, children: /* @__PURE__ */ jsxs(
             "button",
             {
               onClick: toggleTheme,
               className: "w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors",
               children: [
                 resolvedTheme === "dark" ? /* @__PURE__ */ jsx(Sun, { size: 13 }) : /* @__PURE__ */ jsx(Moon, { size: 13 }),
-                /* @__PURE__ */ jsx("span", { className: "text-[11px]", children: resolvedTheme === "dark" ? "Switch to light" : "Switch to dark" })
+                /* @__PURE__ */ jsx("span", { className: "text-[11px]", children: resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark })
               ]
             }
           ) })
@@ -7505,7 +7975,7 @@ function RenderingSettings({ open, onClose }) {
 }
 function Section({ title, children }) {
   return /* @__PURE__ */ jsxs("div", { children: [
-    /* @__PURE__ */ jsx("p", { className: "text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5", children: title }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5", children: title }),
     /* @__PURE__ */ jsx("div", { className: "space-y-1.5", children })
   ] });
 }
@@ -7516,6 +7986,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
       "input",
       {
         type: "range",
+        "aria-label": label,
         min,
         max,
         step,
@@ -7527,6 +7998,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
     /* @__PURE__ */ jsx(
       ValueBox,
       {
+        label,
         value,
         min,
         max,
@@ -7539,44 +8011,60 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
     )
   ] });
 }
-function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }) {
-  const fmt = (v) => {
-    const s = (v / scale).toFixed(decimals);
-    return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
-  };
+function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
+  const lang = useLocale().numberLocale;
+  const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
   const [text, setText] = React26.useState(() => fmt(value));
   const [editing, setEditing] = React26.useState(false);
   React26.useEffect(() => {
     if (!editing) setText(fmt(value));
-  }, [value, editing]);
+  }, [value, editing, lang]);
+  const clamp = (v) => Math.min(max, Math.max(min, v));
   const commit = (s) => {
-    const n = parseFloat(s);
-    if (!Number.isFinite(n)) return;
-    onCommit(Math.min(max, Math.max(min, n * scale)));
+    const n3 = parseNumber(s, lang);
+    if (Number.isFinite(n3)) onCommit(clamp(n3 * scale));
+  };
+  const stepBy = (dir) => {
+    const next = clamp(value + dir * step);
+    onCommit(next);
+    setText(fmt(next));
   };
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-0.5 shrink-0", children: [
     /* @__PURE__ */ jsx(
       "input",
       {
-        type: "number",
+        type: "text",
         inputMode: "decimal",
-        min: min / scale,
-        max: max / scale,
-        step: step / scale,
+        role: "spinbutton",
+        "aria-label": label,
+        "aria-valuenow": value / scale,
+        "aria-valuemin": min / scale,
+        "aria-valuemax": max / scale,
+        "aria-valuetext": unit ? `${fmt(value)} ${unit}` : fmt(value),
         value: text,
         onFocus: () => setEditing(true),
         onChange: (e) => {
           setText(e.target.value);
           commit(e.target.value);
         },
+        onKeyDown: (e) => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            stepBy(1);
+          }
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            stepBy(-1);
+          }
+        },
         onBlur: () => {
           setEditing(false);
           setText(fmt(value));
         },
-        className: "w-11 text-right font-mono text-[10px] tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
+        className: "w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       }
     ),
-    unit && /* @__PURE__ */ jsx("span", { className: "text-[10px] text-muted-foreground/70 w-3", children: unit })
+    unit && /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground/70 min-w-[0.75rem] whitespace-nowrap", children: unit })
   ] });
 }
 
@@ -7619,6 +8107,7 @@ function WorkspaceLayout({ className }) {
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
+  const tSidebar = useLocale().sidebar;
   const isPro = uiMode === "professional";
   useEffect(() => {
     if (activeTool.startsWith("measure-") && !isMobile) setSidebarOpen(true);
@@ -7669,8 +8158,8 @@ function WorkspaceLayout({ className }) {
                 "button",
                 {
                   onClick: () => setSidebarOpen((o) => !o),
-                  title: sidebarOpen ? "Collapse sidebar" : "Expand sidebar",
-                  "aria-label": sidebarOpen ? "Collapse sidebar" : "Expand sidebar",
+                  title: sidebarOpen ? tSidebar.collapse : tSidebar.expand,
+                  "aria-label": sidebarOpen ? tSidebar.collapse : tSidebar.expand,
                   className: cn(
                     "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
                     "flex items-center justify-center w-7 h-16 rounded-l-lg",
@@ -7686,11 +8175,10 @@ function WorkspaceLayout({ className }) {
             ]
           }
         ),
-        /* @__PURE__ */ jsx("div", { className: "absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsx(GlassCard, { className: "pointer-events-none", children: /* @__PURE__ */ jsxs("div", { className: "px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground select-none", children: [
+        /* @__PURE__ */ jsx("div", { className: "absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[calc(0.75rem+env(safe-area-inset-left))] z-30 pointer-events-none hidden md:block", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsx(GlassCard, { className: "pointer-events-none", children: /* @__PURE__ */ jsxs("div", { className: "px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground select-none", children: [
           metadata && /* @__PURE__ */ jsx("span", { children: t.statusPts(metadata.points / 1e6) }),
           /* @__PURE__ */ jsx("span", { children: t.statusBudget(pointBudget / 1e6) }),
-          /* @__PURE__ */ jsx(StatusFps, {}),
-          activeTool !== "none" && /* @__PURE__ */ jsx("span", { className: "text-[hsl(var(--brand))]", children: activeTool })
+          /* @__PURE__ */ jsx(StatusFps, {})
         ] }) }) })
       ]
     }
@@ -7775,7 +8263,7 @@ var DialogTitle = React26.forwardRef(({ className, ...props }, ref) => /* @__PUR
   DialogPrimitive.Title,
   {
     ref,
-    className: cn("text-sm font-semibold", className),
+    className: cn("text-sm font-bold", className),
     ...props
   }
 ));
@@ -8006,7 +8494,7 @@ var SelectLabel = React26.forwardRef(({ className, ...props }, ref) => /* @__PUR
   {
     ref,
     className: cn(
-      "px-2 py-1.5 text-xs font-semibold text-muted-foreground",
+      "px-2 py-1.5 text-xs font-bold text-muted-foreground",
       className
     ),
     ...props
@@ -8096,9 +8584,10 @@ function usePcvRoot() {
 }
 var UiScaleContext = createContext(1);
 function ViewportFallback2() {
+  const t = useLocale().viewport;
   return /* @__PURE__ */ jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-3", children: [
     /* @__PURE__ */ jsx("div", { className: "w-8 h-8 border-2 border-[hsl(var(--brand))] border-t-transparent rounded-full animate-spin" }),
-    /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground font-mono", children: "Initialising renderer\u2026" })
+    /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground font-mono", children: t.initialisingRenderer })
   ] }) });
 }
 function PanoOverlayBridge() {
@@ -8136,10 +8625,13 @@ function useAutoUiScale(explicit) {
   }, [explicit, auto]);
   return explicit ?? auto;
 }
-function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, uiScale, children, components }) {
+function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale, children, components }) {
   const effectiveUiScale = useAutoUiScale(uiScale);
   const adapter = useMemo(() => createAdapter(source), [source]);
-  const config = useMemo(() => ({ source, uiMode, panoEngine }), [source, uiMode, panoEngine]);
+  const config = useMemo(
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
+    [source, uiMode, panoEngine, showPanoEngineSwitch]
+  );
   return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale: effectiveUiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
     children(
       /* @__PURE__ */ jsx(Suspense, { fallback: /* @__PURE__ */ jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsx(Viewport4, {}) })
@@ -8149,8 +8641,8 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 }
 
 // src/version.ts
-var PCV_VERSION = "0.2.0" ;
-var PCV_BUILD = "3283349 \xB7 2026-10-21 10:18Z" ;
+var PCV_VERSION = "0.3.0" ;
+var PCV_BUILD = "7b1c772 \xB7 2026-11-30 16:05Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8163,15 +8655,17 @@ init_utils();
 // src/layouts/minimal/minimal-toolbar.tsx
 init_utils();
 init_viewer_provider();
+init_locale_context();
 
 // src/layouts/minimal/minimal-settings-popover.tsx
 init_utils();
 init_viewer_provider();
+init_locale_context();
 var COLOR_MODES3 = [
-  { value: "rgb", label: "RGB" },
-  { value: "height", label: "Elevation" },
-  { value: "intensity", label: "Intensity" },
-  { value: "classification", label: "Classification" }
+  { value: "rgb", label: "colorRgb" },
+  { value: "height", label: "colorElevation" },
+  { value: "intensity", label: "colorIntensity" },
+  { value: "classification", label: "colorClassification" }
 ];
 function MinimalSettingsPopover({ onClose }) {
   const {
@@ -8185,6 +8679,8 @@ function MinimalSettingsPopover({ onClose }) {
     setPointSize,
     loader
   } = useViewer();
+  const locale = useLocale();
+  const t = locale.toolbar;
   return /* @__PURE__ */ jsx("div", { className: "absolute bottom-20 right-8 z-30", children: /* @__PURE__ */ jsxs(
     "div",
     {
@@ -8195,13 +8691,13 @@ function MinimalSettingsPopover({ onClose }) {
         "rounded-xl shadow-2xl shadow-black/20"
       ),
       children: [
-        /* @__PURE__ */ jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Layers" }),
+        /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: locale.sidebar.tabLayers }),
         /* @__PURE__ */ jsxs("div", { className: "space-y-0.5", children: [
           /* @__PURE__ */ jsx(
             ToggleRow,
             {
               icon: /* @__PURE__ */ jsx(Camera, { size: 14 }),
-              label: "Panoramas",
+              label: t.panoramas,
               active: showMarkers,
               onToggle: () => setShowMarkers(!showMarkers)
             }
@@ -8210,14 +8706,14 @@ function MinimalSettingsPopover({ onClose }) {
             ToggleRow,
             {
               icon: /* @__PURE__ */ jsx(Ruler, { size: 14 }),
-              label: "Measurements",
+              label: locale.sidebar.tabMeasurements,
               active: showMeasurements,
               onToggle: () => setShowMeasurements(!showMeasurements)
             }
           )
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "space-y-1.5", children: [
-          /* @__PURE__ */ jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Color" }),
+          /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: t.colorMode }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-1", children: COLOR_MODES3.map((cm) => /* @__PURE__ */ jsx(
             "button",
             {
@@ -8226,16 +8722,16 @@ function MinimalSettingsPopover({ onClose }) {
                 loader?.setColorMode(cm.value);
               },
               className: cn(
-                "text-[10px] py-1 px-2 rounded-lg transition-colors",
+                "text-xs py-1 px-2 rounded-lg transition-colors",
                 colorMode === cm.value ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               ),
-              children: cm.label
+              children: t[cm.label]
             },
             cm.value
           )) })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "space-y-1.5", children: [
-          /* @__PURE__ */ jsx("p", { className: "text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: "Point Size" }),
+          /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: t.size }),
           /* @__PURE__ */ jsx("div", { className: "px-1", children: /* @__PURE__ */ jsx(
             "input",
             {
@@ -8253,7 +8749,7 @@ function MinimalSettingsPopover({ onClose }) {
             }
           ) })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "border-t border-border pt-2 px-1", children: /* @__PURE__ */ jsxs("p", { className: "text-[9px] font-mono text-muted-foreground/60 leading-tight", title: "Viewer version \xB7 build", children: [
+        /* @__PURE__ */ jsx("div", { className: "border-t border-border pt-2 px-1", children: /* @__PURE__ */ jsxs("p", { className: "text-xs font-mono text-muted-foreground/60 leading-tight", title: locale.about.versionTitle, children: [
           "v",
           PCV_VERSION,
           " \xB7 ",
@@ -8274,6 +8770,7 @@ function GlassButton({
     "button",
     {
       title,
+      "aria-label": title,
       onClick,
       className: cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
@@ -8298,6 +8795,8 @@ function MinimalToolbar() {
     showMagnifier,
     setShowMagnifier
   } = useViewer();
+  const t = useLocale().toolbar;
+  const tRail = useLocale().toolRail;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const toggleMeasure = useCallback(
     (tool) => {
@@ -8326,7 +8825,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Orbit, { size: 16 }),
-              title: "Orbit",
+              title: t.navOrbitTitle,
               active: navigationMode === "orbit",
               onClick: () => setNavigationMode("orbit")
             }
@@ -8335,7 +8834,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Rotate3d, { size: 16 }),
-              title: "Free rotate",
+              title: t.navFreeTitle,
               active: navigationMode === "free",
               onClick: () => setNavigationMode("free")
             }
@@ -8344,7 +8843,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Map$1, { size: 16 }),
-              title: "Pan / Map",
+              title: t.navPanTitle,
               active: navigationMode === "pan",
               onClick: () => setNavigationMode("pan")
             }
@@ -8354,7 +8853,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Maximize, { size: 16 }),
-              title: "Fit to view",
+              title: t.viewFit,
               onClick: fitToView
             }
           ),
@@ -8363,7 +8862,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Ruler, { size: 16 }),
-              title: "Distance",
+              title: tRail.measureDistance,
               active: activeTool === "measure-distance",
               onClick: () => toggleMeasure("measure-distance")
             }
@@ -8372,7 +8871,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(ArrowUpDown, { size: 16 }),
-              title: "Height",
+              title: tRail.measureHeight,
               active: activeTool === "measure-height",
               onClick: () => toggleMeasure("measure-height")
             }
@@ -8381,7 +8880,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Pentagon, { size: 16 }),
-              title: "Area",
+              title: tRail.measureArea,
               active: activeTool === "measure-area",
               onClick: () => toggleMeasure("measure-area")
             }
@@ -8392,7 +8891,7 @@ function MinimalToolbar() {
               GlassButton,
               {
                 icon: /* @__PURE__ */ jsx(ZoomIn, { size: 16 }),
-                title: "Magnifier (zoom while picking)",
+                title: tRail.magnifier,
                 active: showMagnifier,
                 onClick: () => setShowMagnifier(!showMagnifier)
               }
@@ -8401,7 +8900,7 @@ function MinimalToolbar() {
               GlassButton,
               {
                 icon: /* @__PURE__ */ jsx(X, { size: 16 }),
-                title: "Cancel measurement",
+                title: tRail.cancelMeasurement,
                 onClick: () => setActiveTool("none"),
                 className: "text-red-400/80 hover:text-red-400 hover:bg-red-500/10"
               }
@@ -8412,7 +8911,7 @@ function MinimalToolbar() {
             GlassButton,
             {
               icon: /* @__PURE__ */ jsx(Settings, { size: 16 }),
-              title: "View settings",
+              title: t.settings,
               active: settingsOpen,
               onClick: () => setSettingsOpen(!settingsOpen)
             }
@@ -8434,6 +8933,7 @@ function MinimalLayout({ viewport }) {
 init_utils();
 init_viewer_provider();
 init_data_provider();
+init_locale_context();
 
 // src/layouts/workstation/collapsible-sidebar.tsx
 init_utils();
@@ -8487,7 +8987,7 @@ function FloatingPalette({ title, icon, children, defaultCollapsed = false, clas
       "button",
       {
         onClick: () => setCollapsed(!collapsed),
-        className: "flex items-center gap-2 w-full px-3 py-2 text-xs font-semibold text-[hsl(var(--foreground))] hover:bg-muted/40 transition-colors",
+        className: "flex items-center gap-2 w-full px-3 py-2 text-xs font-bold text-[hsl(var(--foreground))] hover:bg-muted/40 transition-colors",
         children: [
           icon && /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: icon }),
           /* @__PURE__ */ jsx("span", { className: "flex-1 text-left", children: title }),
@@ -8518,17 +9018,20 @@ function ToolBtn({ icon, label, active, onClick, disabled }) {
   );
 }
 var MEASURE_TOOLS = [
-  { tool: "measure-point", icon: /* @__PURE__ */ jsx(MapPin, { size: 14 }), label: "Point" },
-  { tool: "measure-distance", icon: /* @__PURE__ */ jsx(Ruler, { size: 14 }), label: "Distance" },
-  { tool: "measure-height", icon: /* @__PURE__ */ jsx(ArrowUpDown, { size: 14 }), label: "Height" },
-  { tool: "measure-area", icon: /* @__PURE__ */ jsx(Pentagon, { size: 14 }), label: "Area" },
-  { tool: "measure-volume", icon: /* @__PURE__ */ jsx(Package, { size: 14 }), label: "Volume" },
-  { tool: "measure-angle", icon: /* @__PURE__ */ jsx(Triangle, { size: 14 }), label: "Angle" },
-  { tool: "measure-profile", icon: /* @__PURE__ */ jsx(Waypoints, { size: 14 }), label: "Profile" }
+  { tool: "measure-point", icon: /* @__PURE__ */ jsx(MapPin, { size: 14 }), label: "measurePoint" },
+  { tool: "measure-distance", icon: /* @__PURE__ */ jsx(Ruler, { size: 14 }), label: "measureDistance" },
+  { tool: "measure-height", icon: /* @__PURE__ */ jsx(ArrowUpDown, { size: 14 }), label: "measureHeight" },
+  { tool: "measure-area", icon: /* @__PURE__ */ jsx(Pentagon, { size: 14 }), label: "measureArea" },
+  { tool: "measure-volume", icon: /* @__PURE__ */ jsx(Package, { size: 14 }), label: "measureVolume" },
+  { tool: "measure-angle", icon: /* @__PURE__ */ jsx(Triangle, { size: 14 }), label: "measureAngle" },
+  { tool: "measure-profile", icon: /* @__PURE__ */ jsx(Waypoints, { size: 14 }), label: "measureProfile" }
 ];
 function ToolsPalette() {
   const { activeTool, setActiveTool, clipManager, loader, measurementManager, setMeasurementList, clipBoxEntries } = useViewer();
   const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
+  const locale = useLocale();
+  const tRail = locale.toolRail;
+  const tp = locale.palettes;
   const toggle = useCallback((tool) => {
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
@@ -8548,22 +9051,22 @@ function ToolsPalette() {
     const next = clipMode === "outside" ? "inside" : "outside";
     for (const b of clipBoxEntries) clipManager?.setBoxMode(b.id, next);
   }, [clipManager, clipBoxEntries, clipMode]);
-  return /* @__PURE__ */ jsxs(FloatingPalette, { title: "Tools", icon: /* @__PURE__ */ jsx(Ruler, { size: 12 }), children: [
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Measure" }),
+  return /* @__PURE__ */ jsxs(FloatingPalette, { title: tp.tools, icon: /* @__PURE__ */ jsx(Ruler, { size: 12 }), children: [
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: tp.measure }),
     /* @__PURE__ */ jsxs("div", { className: "space-y-0.5", children: [
-      MEASURE_TOOLS.map((def) => /* @__PURE__ */ jsx(ToolBtn, { icon: def.icon, label: def.label, active: activeTool === def.tool, onClick: () => toggle(def.tool) }, def.tool)),
-      /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(X, { size: 14 }), label: "Clear All", onClick: () => {
+      MEASURE_TOOLS.map((def) => /* @__PURE__ */ jsx(ToolBtn, { icon: def.icon, label: tRail[def.label], active: activeTool === def.tool, onClick: () => toggle(def.tool) }, def.tool)),
+      /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(X, { size: 14 }), label: locale.measurementsPanel.clearAll, onClick: () => {
         if (!confirmClearAll(measurementManager, confirmQuestion)) return;
         measurementManager?.clearAll();
         setMeasurementList([]);
       } })
     ] }),
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Clipping" }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: tp.clipping }),
     /* @__PURE__ */ jsxs("div", { className: "space-y-0.5", children: [
-      /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(BoxSelect, { size: 14 }), label: hasClipBox ? "Remove Clip Box" : "Add Clip Box", active: hasClipBox, onClick: hasClipBox ? clearClipBox : addClipBox }),
+      /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(BoxSelect, { size: 14 }), label: hasClipBox ? tRail.removeClipBox : locale.clipToolbar.addBox, active: hasClipBox, onClick: hasClipBox ? clearClipBox : addClipBox }),
       hasClipBox && /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(Scissors, { size: 14 }), label: `Mode: ${clipMode === "outside" ? "Keep Inside" : "Keep Outside"}`, onClick: toggleClipMode }),
-        /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(RotateCcw, { size: 14 }), label: "Clear Clips", onClick: clearClipBox })
+        /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(Scissors, { size: 14 }), label: clipMode === "outside" ? tRail.clipModeKeepInside : tRail.clipModeKeepOutside, onClick: toggleClipMode }),
+        /* @__PURE__ */ jsx(ToolBtn, { icon: /* @__PURE__ */ jsx(RotateCcw, { size: 14 }), label: locale.clipToolbar.clearAll, onClick: clearClipBox })
       ] })
     ] })
   ] });
@@ -8573,26 +9076,30 @@ function ToolsPalette() {
 init_utils();
 init_viewer_provider();
 init_data_provider();
+init_locale_context();
 var COLOR_MODES4 = [
-  { value: "rgb", label: "RGB" },
-  { value: "height", label: "Elevation" },
-  { value: "intensity", label: "Intensity" },
-  { value: "intensity_gradient", label: "Intensity Grad." },
-  { value: "classification", label: "Classification" },
-  { value: "return_number", label: "Return #" },
-  { value: "source", label: "Source" }
+  { value: "rgb", label: "colorRgb" },
+  { value: "height", label: "colorElevation" },
+  { value: "intensity", label: "colorIntensity" },
+  { value: "intensity_gradient", label: "colorIntensityGradient" },
+  { value: "classification", label: "colorClassification" },
+  { value: "return_number", label: "colorReturnNumber" },
+  { value: "source", label: "colorSource" }
 ];
 var QUALITY_PRESETS2 = [
-  { label: "Perf", shape: 0, sizeType: 0 },
-  { label: "Balanced", shape: 1, sizeType: 2 },
-  { label: "High", shape: 2, sizeType: 2 }
+  { label: "qualityPerformance", shape: 0, sizeType: 0 },
+  { label: "qualityBalanced", shape: 1, sizeType: 2 },
+  { label: "qualityHigh", shape: 2, sizeType: 2 }
 ];
 function DisplayPalette() {
   const { loader, colorMode, setColorMode, pointBudget, setPointBudget, pointSize, setPointSize } = useViewer();
   const { metadata } = useData();
+  const t = useLocale().toolbar;
+  const tr = useLocale().renderingSettings;
+  const lang = useLocale().numberLocale;
   const budgetRange = budgetSliderRange(metadata?.points);
-  return /* @__PURE__ */ jsxs(FloatingPalette, { title: "Display", icon: /* @__PURE__ */ jsx(Palette, { size: 12 }), children: [
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: "Color" }),
+  return /* @__PURE__ */ jsxs(FloatingPalette, { title: tr.display, icon: /* @__PURE__ */ jsx(Palette, { size: 12 }), children: [
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mb-1", children: t.colorMode }),
     /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-1", children: COLOR_MODES4.map((cm) => /* @__PURE__ */ jsx(
       "button",
       {
@@ -8601,14 +9108,14 @@ function DisplayPalette() {
           loader?.setColorMode(cm.value);
         },
         className: cn(
-          "text-[10px] px-2 py-0.5 rounded transition-colors",
+          "text-xs px-2 py-0.5 rounded transition-colors",
           colorMode === cm.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
         ),
-        children: cm.label
+        children: t[cm.label]
       },
       cm.value
     )) }),
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: "Quality" }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-3 mb-1", children: t.quality }),
     /* @__PURE__ */ jsx("div", { className: "flex gap-1", children: QUALITY_PRESETS2.map((q) => /* @__PURE__ */ jsx(
       "button",
       {
@@ -8616,18 +9123,19 @@ function DisplayPalette() {
           loader?.setPointShape(q.shape);
           loader?.setPointSizeType(q.sizeType);
         },
-        className: "text-[10px] px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors",
-        children: q.label
+        className: "text-xs px-2 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors",
+        children: t[q.label]
       },
       q.label
     )) }),
     /* @__PURE__ */ jsxs("div", { className: "space-y-2 mt-2", children: [
       /* @__PURE__ */ jsxs("div", { children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex justify-between text-[10px] text-muted-foreground mb-0.5", children: [
-          /* @__PURE__ */ jsx("span", { children: "Budget" }),
+        /* @__PURE__ */ jsxs("div", { className: "flex justify-between text-xs text-muted-foreground mb-0.5", children: [
+          /* @__PURE__ */ jsx("span", { children: t.budget }),
           /* @__PURE__ */ jsxs("span", { children: [
-            (pointBudget / 1e6).toFixed(1),
-            "M"
+            formatNumber(pointBudget / 1e6, 1, lang),
+            " ",
+            t.millionUnit
           ] })
         ] }),
         /* @__PURE__ */ jsx(
@@ -8648,9 +9156,9 @@ function DisplayPalette() {
         )
       ] }),
       /* @__PURE__ */ jsxs("div", { children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex justify-between text-[10px] text-muted-foreground mb-0.5", children: [
-          /* @__PURE__ */ jsx("span", { children: "Point Size" }),
-          /* @__PURE__ */ jsx("span", { children: pointSize.toFixed(1) })
+        /* @__PURE__ */ jsxs("div", { className: "flex justify-between text-xs text-muted-foreground mb-0.5", children: [
+          /* @__PURE__ */ jsx("span", { children: t.size }),
+          /* @__PURE__ */ jsx("span", { children: formatNumber(pointSize, 1, lang) })
         ] }),
         /* @__PURE__ */ jsx(
           "input",
@@ -8676,6 +9184,7 @@ function DisplayPalette() {
 // src/layouts/workstation/view-settings-palette.tsx
 init_utils();
 init_viewer_provider();
+init_locale_context();
 function ToggleRow2({ icon, label, active, onClick }) {
   return /* @__PURE__ */ jsxs("button", { onClick, className: "flex items-center gap-2 w-full px-1 py-1 rounded text-xs hover:bg-muted/40 transition-colors", children: [
     /* @__PURE__ */ jsx("span", { className: cn("text-muted-foreground", active && "text-[hsl(var(--brand))]"), children: icon }),
@@ -8685,7 +9194,7 @@ function ToggleRow2({ icon, label, active, onClick }) {
 }
 function ModeBtn({ icon, label, active, onClick }) {
   return /* @__PURE__ */ jsxs("button", { onClick, className: cn(
-    "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-[10px] transition-colors",
+    "flex flex-col items-center gap-0.5 px-2 py-1 rounded text-xs transition-colors",
     active ? "bg-[hsl(var(--brand)/0.15)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
   ), children: [
     icon,
@@ -8694,18 +9203,20 @@ function ModeBtn({ icon, label, active, onClick }) {
 }
 function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
-  return /* @__PURE__ */ jsxs(FloatingPalette, { title: "View", icon: /* @__PURE__ */ jsx(Eye, { size: 12 }), defaultCollapsed: true, children: [
-    /* @__PURE__ */ jsx(ToggleRow2, { icon: /* @__PURE__ */ jsx(Camera, { size: 13 }), label: "Panoramas", active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Navigation" }),
+  const t = useLocale().toolbar;
+  const tp = useLocale().palettes;
+  return /* @__PURE__ */ jsxs(FloatingPalette, { title: tp.view, icon: /* @__PURE__ */ jsx(Eye, { size: 12 }), defaultCollapsed: true, children: [
+    /* @__PURE__ */ jsx(ToggleRow2, { icon: /* @__PURE__ */ jsx(Camera, { size: 13 }), label: t.panoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: tp.navigation }),
     /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
-      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Orbit, { size: 14 }), label: "Orbit", active: navigationMode === "orbit", onClick: () => setNavigationMode("orbit") }),
-      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Rotate3d, { size: 14 }), label: "Free", active: navigationMode === "free", onClick: () => setNavigationMode("free") }),
-      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Map$1, { size: 14 }), label: "Pan", active: navigationMode === "pan", onClick: () => setNavigationMode("pan") })
+      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Orbit, { size: 14 }), label: t.navOrbit, active: navigationMode === "orbit", onClick: () => setNavigationMode("orbit") }),
+      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Rotate3d, { size: 14 }), label: t.navFree, active: navigationMode === "free", onClick: () => setNavigationMode("free") }),
+      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Map$1, { size: 14 }), label: t.navPan, active: navigationMode === "pan", onClick: () => setNavigationMode("pan") })
     ] }),
-    /* @__PURE__ */ jsx("p", { className: "text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: "Projection" }),
+    /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: tp.projection }),
     /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
-      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Box, { size: 14 }), label: "Perspective", active: projection === "perspective", onClick: () => setProjection("perspective") }),
-      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Square, { size: 14 }), label: "Ortho", active: projection === "orthographic", onClick: () => setProjection("orthographic") })
+      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Box, { size: 14 }), label: t.camPerspective, active: projection === "perspective", onClick: () => setProjection("perspective") }),
+      /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Square, { size: 14 }), label: t.camOrthographic, active: projection === "orthographic", onClick: () => setProjection("orthographic") })
     ] })
   ] });
 }
@@ -8713,15 +9224,17 @@ function ViewSettingsPalette() {
 // src/layouts/workstation/export-palette.tsx
 init_utils();
 init_viewer_provider();
+init_locale_context();
 init_dist();
 var VIEWS = [
-  { value: "top", label: "Top" },
-  { value: "front", label: "Front" },
-  { value: "side", label: "Side" },
-  { value: "back", label: "Back" }
+  { value: "top", label: "viewTop" },
+  { value: "front", label: "viewFront" },
+  { value: "side", label: "viewSide" },
+  { value: "back", label: "viewBack" }
 ];
 function ExportPalette() {
   const { exporter } = useViewer();
+  const t = useLocale().exportPanel;
   const [view, setView] = useState("top");
   const [scale, setScale] = useState(2);
   const [format, setFormat] = useState("png");
@@ -8737,28 +9250,28 @@ function ExportPalette() {
       setExporting(false);
     }
   }, [exporter, view, scale, bg, format]);
-  return /* @__PURE__ */ jsxs(FloatingPalette, { title: "Export", icon: /* @__PURE__ */ jsx(Image, { size: 12 }), defaultCollapsed: true, children: [
+  return /* @__PURE__ */ jsxs(FloatingPalette, { title: t.title, icon: /* @__PURE__ */ jsx(Image, { size: 12 }), defaultCollapsed: true, children: [
     /* @__PURE__ */ jsx("div", { className: "flex gap-1", children: VIEWS.map((v) => /* @__PURE__ */ jsx("button", { onClick: () => setView(v.value), className: cn(
-      "text-[10px] px-2 py-0.5 rounded transition-colors",
+      "text-xs px-2 py-0.5 rounded transition-colors",
       view === v.value ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
-    ), children: v.label }, v.value)) }),
+    ), children: t[v.label] }, v.value)) }),
     /* @__PURE__ */ jsxs("div", { className: "flex gap-2 mt-1", children: [
       /* @__PURE__ */ jsx("div", { className: "flex gap-1", children: [1, 2, 4].map((s) => /* @__PURE__ */ jsxs("button", { onClick: () => setScale(s), className: cn(
-        "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+        "text-xs px-1.5 py-0.5 rounded transition-colors",
         scale === s ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
       ), children: [
         s,
         "x"
       ] }, s)) }),
       /* @__PURE__ */ jsx("div", { className: "flex gap-1", children: ["png", "jpeg"].map((f) => /* @__PURE__ */ jsx("button", { onClick: () => setFormat(f), className: cn(
-        "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+        "text-xs px-1.5 py-0.5 rounded transition-colors",
         format === f ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
       ), children: f.toUpperCase() }, f)) })
     ] }),
     /* @__PURE__ */ jsx("div", { className: "flex gap-1 mt-1", children: ["white", "black", "transparent"].map((b) => /* @__PURE__ */ jsx("button", { onClick: () => setBg(b), className: cn(
-      "text-[10px] px-1.5 py-0.5 rounded transition-colors",
+      "text-xs px-1.5 py-0.5 rounded transition-colors",
       bg === b ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-muted/40"
-    ), children: b === "transparent" ? "Alpha" : b }, b)) }),
+    ), children: b === "transparent" ? t.bgTransparent : b === "white" ? t.bgWhite : t.bgBlack }, b)) }),
     /* @__PURE__ */ jsxs(
       "button",
       {
@@ -8771,15 +9284,16 @@ function ExportPalette() {
         ),
         children: [
           /* @__PURE__ */ jsx(Download, { size: 12 }),
-          exporting ? "Exporting..." : "Download"
+          exporting ? t.exporting : t.download
         ]
       }
     )
   ] });
 }
 function WorkstationLayout({ viewport, sidebarSide = "left" }) {
-  const { pointBudget, activeTool } = useViewer();
+  const { pointBudget } = useViewer();
   const { metadata } = useData();
+  const t = useLocale().viewport;
   return /* @__PURE__ */ jsxs("div", { className: "relative w-full h-full overflow-hidden bg-[hsl(var(--background))]", children: [
     /* @__PURE__ */ jsx("div", { className: "absolute inset-0", children: viewport }),
     /* @__PURE__ */ jsx("div", { style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxs(CollapsibleSidebar, { side: sidebarSide, children: [
@@ -8791,20 +9305,12 @@ function WorkstationLayout({ viewport, sidebarSide = "left" }) {
     /* @__PURE__ */ jsxs(
       "div",
       {
-        className: "absolute bottom-0 left-0 right-0 z-10 px-3 h-6 flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70 bg-[hsl(var(--card)/0.8)] backdrop-blur-sm border-t border-[hsl(var(--border)/0.5)]",
+        className: "absolute bottom-0 left-0 right-0 z-10 px-3 h-6 flex items-center gap-4 text-xs font-mono text-muted-foreground/70 bg-[hsl(var(--card)/0.8)] backdrop-blur-sm border-t border-[hsl(var(--border)/0.5)]",
         style: pcvChromeScaleStyle,
         children: [
-          metadata && /* @__PURE__ */ jsxs("span", { children: [
-            (metadata.points / 1e6).toFixed(1),
-            "M pts"
-          ] }),
-          /* @__PURE__ */ jsxs("span", { children: [
-            "Budget: ",
-            (pointBudget / 1e6).toFixed(1),
-            "M"
-          ] }),
-          /* @__PURE__ */ jsx(StatusFps, {}),
-          activeTool !== "none" && /* @__PURE__ */ jsx("span", { className: "text-[hsl(var(--brand))]", children: activeTool })
+          metadata && /* @__PURE__ */ jsx("span", { children: t.statusPts(metadata.points / 1e6) }),
+          /* @__PURE__ */ jsx("span", { children: t.statusBudget(pointBudget / 1e6) }),
+          /* @__PURE__ */ jsx(StatusFps, {})
         ]
       }
     )
@@ -8816,17 +9322,19 @@ init_viewport();
 
 // src/components/toolbar/measure-tools.tsx
 init_viewer_provider();
+init_locale_context();
 var TOOLS = [
-  { type: "point", tool: "measure-point", icon: /* @__PURE__ */ jsx(MapPin, { size: 14 }), title: "Point coordinate" },
-  { type: "distance", tool: "measure-distance", icon: /* @__PURE__ */ jsx(Ruler, { size: 14 }), title: "Distance" },
-  { type: "height", tool: "measure-height", icon: /* @__PURE__ */ jsx(ArrowUpDown, { size: 14 }), title: "Height" },
-  { type: "area", tool: "measure-area", icon: /* @__PURE__ */ jsx(Pentagon, { size: 14 }), title: "Area" },
-  { type: "volume", tool: "measure-volume", icon: /* @__PURE__ */ jsx(Package, { size: 14 }), title: "Volume" },
-  { type: "angle", tool: "measure-angle", icon: /* @__PURE__ */ jsx(Triangle, { size: 14 }), title: "Angle" },
-  { type: "profile", tool: "measure-profile", icon: /* @__PURE__ */ jsx(Waypoints, { size: 14 }), title: "Profile" }
+  { type: "point", tool: "measure-point", icon: /* @__PURE__ */ jsx(MapPin, { size: 14 }), title: "measurePoint" },
+  { type: "distance", tool: "measure-distance", icon: /* @__PURE__ */ jsx(Ruler, { size: 14 }), title: "measureDistance" },
+  { type: "height", tool: "measure-height", icon: /* @__PURE__ */ jsx(ArrowUpDown, { size: 14 }), title: "measureHeight" },
+  { type: "area", tool: "measure-area", icon: /* @__PURE__ */ jsx(Pentagon, { size: 14 }), title: "measureArea" },
+  { type: "volume", tool: "measure-volume", icon: /* @__PURE__ */ jsx(Package, { size: 14 }), title: "measureVolume" },
+  { type: "angle", tool: "measure-angle", icon: /* @__PURE__ */ jsx(Triangle, { size: 14 }), title: "measureAngle" },
+  { type: "profile", tool: "measure-profile", icon: /* @__PURE__ */ jsx(Waypoints, { size: 14 }), title: "measureProfile" }
 ];
 function MeasureTools() {
   const { activeTool, setActiveTool } = useViewer();
+  const tRail = useLocale().toolRail;
   const toggle = (tool) => {
     setActiveTool(activeTool === tool ? "none" : tool);
   };
@@ -8834,7 +9342,7 @@ function MeasureTools() {
     ToolbarIconBtn,
     {
       icon: t.icon,
-      title: t.title,
+      title: tRail[t.title],
       active: activeTool === t.tool,
       onClick: () => toggle(t.tool)
     },
@@ -8844,8 +9352,10 @@ function MeasureTools() {
 
 // src/components/toolbar/section-tools.tsx
 init_viewer_provider();
+init_locale_context();
 function SectionTools() {
   const { activeTool, setActiveTool, clipManager, loader } = useViewer();
+  const t = useLocale().toolRail;
   const addClipBox = () => {
     if (!clipManager || !loader) return;
     const boxes = clipManager.getBoxes();
@@ -8863,7 +9373,7 @@ function SectionTools() {
       ToolbarIconBtn,
       {
         icon: /* @__PURE__ */ jsx(BoxSelect, { size: 14 }),
-        title: "Clipping box",
+        title: t.clipBox,
         active: hasClipBox,
         onClick: addClipBox
       }
@@ -8872,7 +9382,7 @@ function SectionTools() {
       ToolbarIconBtn,
       {
         icon: /* @__PURE__ */ jsx(Slice, { size: 14 }),
-        title: "Clipping plane",
+        title: t.clipPlane,
         active: activeTool === "section-plane",
         onClick: () => setActiveTool(activeTool === "section-plane" ? "none" : "section-plane")
       }
@@ -8894,13 +9404,13 @@ function AboutDialog({ onClose }) {
       onClick: (e) => e.stopPropagation(),
       children: [
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-4", children: [
-          /* @__PURE__ */ jsx("span", { className: "font-semibold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
-          /* @__PURE__ */ jsx("button", { onClick: onClose, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(X, { size: 16 }) })
+          /* @__PURE__ */ jsx("span", { className: "font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
+          /* @__PURE__ */ jsx("button", { onClick: onClose, title: t.close, "aria-label": t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(X, { size: 16 }) })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsx("p", { className: "font-bold text-foreground text-base", children: t.productName }),
           /* @__PURE__ */ jsx("p", { className: "text-muted-foreground text-xs mt-0.5", children: "@der-ort/pano-cloud-viewer" }),
-          /* @__PURE__ */ jsxs("p", { className: "text-[10px] font-mono text-muted-foreground/70 mt-1", title: "Viewer version \xB7 build", children: [
+          /* @__PURE__ */ jsxs("p", { className: "text-xs font-mono text-muted-foreground/70 mt-1", title: t.versionTitle, children: [
             "v",
             PCV_VERSION,
             " \xB7 ",
@@ -8915,11 +9425,11 @@ function AboutDialog({ onClose }) {
         ] }),
         geo && /* @__PURE__ */ jsxs("div", { className: "text-xs text-muted-foreground border-t border-[hsl(var(--border))] pt-3 mt-3", children: [
           /* @__PURE__ */ jsxs("p", { children: [
-            /* @__PURE__ */ jsx("span", { className: "text-foreground", children: "Georeference:" }),
+            /* @__PURE__ */ jsx("span", { className: "text-foreground", children: t.georeference }),
             " ",
-            geo.georeferenced ? "yes" : "no (local coordinates)"
+            geo.georeferenced ? t.georeferenced : t.notGeoreferenced
           ] }),
-          geo.georeferenced && /* @__PURE__ */ jsx("p", { className: "font-mono text-[10px] mt-0.5 break-all", title: geo.projection, children: geo.projection.length > 80 ? geo.projection.slice(0, 80) + "\u2026" : geo.projection })
+          geo.georeferenced && /* @__PURE__ */ jsx("p", { className: "font-mono text-xs mt-0.5 break-all", title: geo.projection, children: geo.projection.length > 80 ? geo.projection.slice(0, 80) + "\u2026" : geo.projection })
         ] })
       ]
     }
@@ -8964,8 +9474,8 @@ function PresetCard({
             children: PRESET_ICONS[preset]
           }
         ),
-        /* @__PURE__ */ jsx("span", { className: "text-xs font-semibold", children: label }),
-        /* @__PURE__ */ jsx("span", { className: "text-[10px] leading-tight text-muted-foreground", children: description })
+        /* @__PURE__ */ jsx("span", { className: "text-xs font-medium", children: label }),
+        /* @__PURE__ */ jsx("span", { className: "text-xs leading-tight text-muted-foreground", children: description })
       ]
     }
   );
@@ -8975,7 +9485,7 @@ function SettingsSection({
   children
 }) {
   return /* @__PURE__ */ jsxs("div", { children: [
-    /* @__PURE__ */ jsx("h4", { className: "mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground", children: title }),
+    /* @__PURE__ */ jsx("h4", { className: "mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground", children: title }),
     /* @__PURE__ */ jsx("div", { className: "space-y-3", children })
   ] });
 }
@@ -8987,6 +9497,7 @@ function SliderRow({
   value,
   onChange
 }) {
+  const lang = useLocale().numberLocale;
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-3", children: [
     /* @__PURE__ */ jsx("span", { className: "w-24 shrink-0 text-xs text-muted-foreground", children: label }),
     /* @__PURE__ */ jsx(
@@ -9001,7 +9512,7 @@ function SliderRow({
         onChange: (e) => onChange(parseFloat(e.target.value))
       }
     ),
-    /* @__PURE__ */ jsx("span", { className: "w-10 text-right text-xs tabular-nums text-muted-foreground", children: value.toFixed(step < 0.1 ? 2 : 1) })
+    /* @__PURE__ */ jsx("span", { className: "w-10 text-right text-xs tabular-nums text-muted-foreground", children: formatNumber(value, step < 0.1 ? 2 : 1, lang) })
   ] });
 }
 function SegmentedRow({
@@ -9020,7 +9531,7 @@ function SegmentedRow({
         className: cn(
           "flex-1 px-2 py-1 text-xs transition-colors",
           i > 0 && "border-l border-[hsl(var(--border))]",
-          value === opt.value ? "bg-[hsl(var(--brand)/.15)] font-semibold text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]"
+          value === opt.value ? "bg-[hsl(var(--brand)/.15)] font-medium text-[hsl(var(--brand))]" : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]"
         ),
         children: opt.label
       },
@@ -9047,14 +9558,6 @@ function DisplaySettingsDialog({
   const settings = viewer.displaySettings;
   const setSettings = viewer.setDisplaySettings;
   const t = useLocale().displaySettings;
-  const tx = t;
-  const isDe = t.advancedTab === "Erweitert";
-  const labelStr = {
-    markerLabels: isDe ? "Beschriftungen" : "Labels",
-    markerLabelHover: isDe ? "Bei Hover" : "On hover",
-    markerLabelAlways: isDe ? "Immer" : "Always",
-    markerLabelHidden: isDe ? "Aus" : "Hidden"
-  };
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable();
   useEffect(() => {
@@ -9080,7 +9583,7 @@ function DisplaySettingsDialog({
             onMouseDown: onDragStart,
             children: [
               /* @__PURE__ */ jsx(DialogTitle2, { children: t.title }),
-              /* @__PURE__ */ jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsx(X, { size: 14 }) })
+              /* @__PURE__ */ jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), title: t.close, "aria-label": t.close, children: /* @__PURE__ */ jsx(X, { size: 14 }) })
             ]
           }
         ),
@@ -9164,12 +9667,12 @@ function DisplaySettingsDialog({
               /* @__PURE__ */ jsx(
                 SegmentedRow,
                 {
-                  label: tx.markerLabels ?? labelStr.markerLabels,
+                  label: t.markerLabels,
                   value: settings.markerLabelMode ?? "hover",
                   options: [
-                    { value: "hover", label: tx.markerLabelHover ?? labelStr.markerLabelHover },
-                    { value: "always", label: tx.markerLabelAlways ?? labelStr.markerLabelAlways },
-                    { value: "hidden", label: tx.markerLabelHidden ?? labelStr.markerLabelHidden }
+                    { value: "hover", label: t.markerLabelHover },
+                    { value: "always", label: t.markerLabelAlways },
+                    { value: "hidden", label: t.markerLabelHidden }
                   ],
                   onChange: (v) => updateField("markerLabelMode", v)
                 }
@@ -9254,269 +9757,9 @@ function useVisibilityActions() {
 init_utils();
 init_locale_context();
 init_en();
+init_de();
+init_types();
 
-// src/i18n/types.ts
-function createLocale(base, overrides) {
-  return deepMerge(base, overrides);
-}
-function deepMerge(base, overrides) {
-  if (typeof base !== "object" || base === null) return overrides ?? base;
-  const result = { ...base };
-  for (const key of Object.keys(overrides)) {
-    const val = overrides[key];
-    result[key] = val !== void 0 && typeof val === "object" && !Array.isArray(val) ? deepMerge(result[key], val) : val;
-  }
-  return result;
-}
-
-// src/i18n/de.ts
-init_en();
-var de = createLocale(en, {
-  toolbar: {
-    viewFit: "Geb\xE4ude einpassen",
-    viewTop: "Draufsicht",
-    viewTopLabel: "O",
-    viewFront: "Vorderansicht",
-    viewFrontLabel: "Vd",
-    viewBack: "R\xFCckansicht",
-    viewBackLabel: "Rk",
-    viewLeft: "Linke Ansicht",
-    viewLeftLabel: "L",
-    viewRight: "Rechte Ansicht",
-    viewRightLabel: "R",
-    viewBottom: "Unteransicht",
-    viewBottomLabel: "U",
-    budget: "Budget",
-    pointBudgetTitle: (m) => `Punktbudget: ${m.toFixed(1)}M`,
-    size: "Gr\xF6\xDFe",
-    pointSizeTitle: (s) => `Punktgr\xF6\xDFe: ${s.toFixed(1)}`,
-    panoramas: "Panoramen",
-    togglePanoramas: "Panorama-Marker umschalten",
-    minimap: "Minikarte",
-    toggleMinimap: "Minikarte umschalten",
-    clouds: "Wolken",
-    cloudSelector: "Punktwolkenauswahl",
-    theme: "Design",
-    switchToLight: "Zu hell wechseln",
-    switchToDark: "Zu dunkel wechseln",
-    about: "Info",
-    sidebar: "Seitenleiste",
-    toggleSidebar: "Seitenleiste umschalten",
-    colorMode: "Farbmodus",
-    colorRgb: "RGB",
-    colorElevation: "H\xF6he",
-    colorIntensity: "Intensit\xE4t",
-    colorIntensityGradient: "Intensit\xE4tsgradient",
-    colorClassification: "Klassifikation",
-    colorReturnNumber: "R\xFCcklaufnummer",
-    colorSource: "Quelle",
-    quality: "Qualit\xE4t",
-    qualityPerformance: "Leistung",
-    qualityBalanced: "Ausgewogen",
-    qualityHigh: "Hohe Qualit\xE4t",
-    navOrbit: "Orbit",
-    navFree: "Frei",
-    navPan: "Verschieben",
-    navOrbitTitle: "Orbit \u2014 CAD-Drehscheibe, um Ziel rotieren",
-    navFreeTitle: "Frei drehen \u2014 Blender-Stil, keine Horizontbindung",
-    navPanTitle: "Verschieben / Karte \u2014 linke Maustaste verschiebt, Horizont fixiert",
-    camPerspective: "Perspek.",
-    camOrthographic: "Ortho",
-    camPerspectiveTitle: "Perspektivische Kamera",
-    camOrthographicTitle: "Orthografische Kamera"
-  },
-  exportPanel: {
-    exportImageTitle: "Orthografisches Bild exportieren",
-    title: "Bild exportieren",
-    view: "Ansicht",
-    viewCurrent: "Aktuelle Ansicht",
-    viewTop: "Oben (Plan)",
-    viewFront: "Vorne",
-    viewSide: "Seite",
-    viewBack: "Hinten",
-    scale: "Ma\xDFstab",
-    background: "Hintergrund",
-    bgWhite: "wei\xDF",
-    bgBlack: "schwarz",
-    bgTransparent: "\u03B1",
-    format: "Format",
-    exporting: "Exportiere\u2026",
-    download: "Herunterladen"
-  },
-  toolRail: {
-    measureGroup: "M",
-    sectionGroup: "S",
-    measurePoint: "Punktkoordinate",
-    measureDistance: "Abstand",
-    measureHeight: "H\xF6henunterschied",
-    measureArea: "Fl\xE4che",
-    measureVolume: "Volumen",
-    measureAngle: "Winkel",
-    measureProfile: "Profil",
-    magnifier: "Lupe (Zoom beim Messen)",
-    clearMeasurements: "Alle Messungen l\xF6schen",
-    drawClipBox: "Ausschnittrahmen ziehen (im Viewport)",
-    clipModeKeepInside: "Modus: innen behalten (zum Umkehren klicken)",
-    clipModeKeepOutside: "Modus: au\xDFen behalten (zum Umkehren klicken)",
-    removeClipBox: "Ausschnittrahmen entfernen"
-  },
-  sidebar: {
-    tabLayers: "Ebenen",
-    tabPanoramas: "Panoramen",
-    tabScene: "Szene",
-    tabMeasurements: "Messungen",
-    tabClassification: "Klassifikation",
-    tabScenes: "Szenen"
-  },
-  scenePanel: {
-    pointClouds: "Punktwolken",
-    noCloudLoaded: "Keine Wolke geladen",
-    measurements: "Messungen",
-    clearAll: "Alle l\xF6schen",
-    none: "Keine",
-    sections: "Schnitte",
-    sectionHint: "Werkzeuge nutzen um Schnittvolumen hinzuzuf\xFCgen",
-    clipModeNote: "Schnittmodus gilt f\xFCr alle Boxen"
-  },
-  panoPanel: {
-    searchPlaceholder: "Panoramen suchen\u2026",
-    noResults: "Keine Panoramen gefunden",
-    flyTo: "Dorthin fliegen"
-  },
-  classificationPanel: {
-    title: "LAS-Klassen",
-    all: "Alle",
-    none: "Keine",
-    classLabels: {
-      0: "Nie klassifiziert",
-      1: "Unklassifiziert",
-      2: "Boden",
-      3: "Niedrige Vegetation",
-      4: "Mittlere Vegetation",
-      5: "Hohe Vegetation",
-      6: "Geb\xE4ude",
-      7: "Tiefpunkt (Rauschen)",
-      9: "Wasser",
-      17: "Br\xFCckenbelag",
-      18: "Starkes Rauschen"
-    }
-  },
-  measurementsPanel: {
-    noMeasurements: "Noch keine Messungen.",
-    useMeasureToolHint: "Werkzeuge nutzen um zu messen.",
-    measurementCount: (n) => `${n} Messung${n === 1 ? "" : "en"}`,
-    confirmClearAll: (n) => `${n === 1 ? "Die Messung" : `Alle ${n} Messungen`} l\xF6schen? Gel\xF6schte Messungen lassen sich nicht wiederherstellen.`,
-    downloadCsv: "CSV herunterladen",
-    csv: "CSV",
-    clearAll: "Alle l\xF6schen",
-    typePoint: "Punkt",
-    typeDistance: "Abstand",
-    typeHeight: "H\xF6he",
-    typeArea: "Fl\xE4che",
-    typeVolume: "Volumen",
-    typeAngle: "Winkel",
-    typeProfile: "Profil"
-  },
-  viewport: {
-    overview: "\xDCBERSICHT",
-    hintPoint: "Klicken um Punkt zu setzen \u2022 Esc zum Abbrechen",
-    hintDistance: "2 Punkte klicken \u2022 Rechtsklick zum Beenden",
-    hintHeight: "Start- dann Endpunkt klicken",
-    hintArea: "Polygonpunkte klicken \u2022 Rechtsklick zum Schlie\xDFen",
-    hintAngle: "3 Punkte klicken (Mittelpunkt ist der Scheitelpunkt)",
-    hintProfile: "Punkte entlang eines Pfades klicken \u2022 Rechtsklick zum Beenden",
-    hintSectionBox: "Ziehen um Ausschnittrahmen zu definieren",
-    hintVolumeFootprint: "Ziehen um die Volumen-Grundfl\xE4che zu zeichnen",
-    hintVolumeHeight: "Maus hoch/runter f\xFCr die H\xF6he \u2022 Klick zum Best\xE4tigen",
-    initialisingRenderer: "Renderer wird initialisiert\u2026",
-    contextLostTitle: "Die Grafikkarte hat die 3D-Ansicht verloren",
-    contextLostBody: "Meist brauchte der Scan mehr Grafikspeicher, als dieses Ger\xE4t hat. Mit weniger Detail neu laden bringt die Ansicht zur\xFCck; wenn nicht, die Seite neu laden.",
-    contextLostReload: "Detail verringern und neu laden",
-    statusPts: (m) => `${m.toFixed(1)}M Pkt.`,
-    statusBudget: (m) => `Budget: ${m.toFixed(1)}M`,
-    statusFps: (fps) => `${fps} fps`
-  },
-  renderingSettings: {
-    title: "Rendereinstellungen",
-    rgbSection: "RGB-Anpassungen",
-    intensitySection: "Intensit\xE4ts-Anpassungen",
-    elevationSection: "H\xF6henbereich",
-    generalSection: "Allgemein",
-    gamma: "Gamma",
-    brightness: "Helligkeit",
-    contrast: "Kontrast",
-    range: "Bereich",
-    elevMin: "Min Z",
-    elevMax: "Max Z",
-    opacity: "Deckkraft",
-    reset: "Standardwerte wiederherstellen"
-  },
-  scenesPanel: {
-    saveScene: "Aktuelle Ansicht speichern",
-    namePlaceholder: "Szenenname\u2026",
-    save: "Speichern",
-    savedScenes: "Gespeicherte Szenen",
-    noScenes: "Noch keine gespeicherten Szenen.",
-    restore: "Szene wiederherstellen",
-    exportJson: "Szenen als JSON exportieren",
-    importJson: "Szenen aus JSON importieren"
-  },
-  displaySettings: {
-    title: "Anzeigeeinstellungen",
-    presetsTab: "Voreinstellungen",
-    advancedTab: "Erweitert",
-    preset_compact: "Kompakt",
-    preset_compact_desc: "Kleine Beschriftungen & Marker",
-    preset_standard: "Standard",
-    preset_standard_desc: "Standardgr\xF6\xDFen",
-    preset_prominent: "Auff\xE4llig",
-    preset_prominent_desc: "Gro\xDFe Beschriftungen & Marker",
-    measurementsSection: "Messungen",
-    lineWidth: "Linienbreite",
-    labelScale: "Beschriftungsgr\xF6\xDFe",
-    sphereRadius: "Punktgr\xF6\xDFe",
-    markersSection: "Panorama-Marker",
-    markerScale: "Pin-Gr\xF6\xDFe",
-    markerOpacity: "Pin-Deckkraft",
-    markerLabelScale: "Beschriftungsgr\xF6\xDFe"
-  },
-  about: {
-    title: "Info",
-    productName: "PanoCloud Viewer",
-    description: "Ein modularer Punktwolken- und Panorama-Viewer, erstellt mit Next.js 15, potree-core, Three.js und shadcn/ui.",
-    engineLabel: "Engine: potree-core + Three.js",
-    panoramasLabel: "Panoramen: Pannellum 2.5.6",
-    uiLabel: "UI: shadcn/ui + Tailwind CSS"
-  },
-  panoViewer: {
-    close: "Panorama schlie\xDFen"
-  },
-  uiModes: {
-    professional: "Professionell",
-    lite: "Lite",
-    modeLabel: "Modus"
-  },
-  clipToolbar: {
-    title: "Schnitte",
-    empty: "Keine Schnittboxen. Mit dem Schnittwerkzeug hinzuf\xFCgen.",
-    addBox: "Box hinzuf\xFCgen",
-    clearAll: "Alle entfernen",
-    keepInside: "Innen behalten (alle)",
-    keepOutside: "Au\xDFen behalten (alle)",
-    show: "Anzeigen",
-    hide: "Ausblenden",
-    delete: "L\xF6schen",
-    move: "Verschieben",
-    scale: "Skalieren",
-    rotateZ: "Drehen",
-    clippingOn: "Zuschnitt an",
-    clippingOff: "Zuschnitt aus",
-    outlinesOn: "Umrisse an",
-    outlinesOff: "Umrisse aus",
-    resetRotation: "Drehung zur\xFCcksetzen"
-  }
-});
-
-export { AboutDialog, AxisGizmo, Button, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatVolume, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
+export { AboutDialog, AxisGizmo, Button, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

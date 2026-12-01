@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { X, Minus, Circle, Plus } from "lucide-react";
-import { cn } from "../../lib/utils";
+import { cn, formatNumber } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { usePcvRoot } from "../pano-cloud-viewer";
@@ -52,8 +52,8 @@ function PresetCard({
       >
         {PRESET_ICONS[preset]}
       </span>
-      <span className="text-xs font-semibold">{label}</span>
-      <span className="text-[10px] leading-tight text-muted-foreground">
+      <span className="text-xs font-medium">{label}</span>
+      <span className="text-xs leading-tight text-muted-foreground">
         {description}
       </span>
     </button>
@@ -69,7 +69,7 @@ function SettingsSection({
 }) {
   return (
     <div>
-      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
         {title}
       </h4>
       <div className="space-y-3">{children}</div>
@@ -92,6 +92,7 @@ function SliderRow({
   value: number;
   onChange: (v: number) => void;
 }) {
+  const lang = useLocale().numberLocale;
   return (
     <div className="flex items-center gap-3">
       <span className="w-24 shrink-0 text-xs text-muted-foreground">
@@ -107,7 +108,7 @@ function SliderRow({
         onChange={(e) => onChange(parseFloat(e.target.value))}
       />
       <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-        {value.toFixed(step < 0.1 ? 2 : 1)}
+        {formatNumber(value, step < 0.1 ? 2 : 1, lang)}
       </span>
     </div>
   );
@@ -139,7 +140,7 @@ function SegmentedRow<T extends string>({
               "flex-1 px-2 py-1 text-xs transition-colors",
               i > 0 && "border-l border-[hsl(var(--border))]",
               value === opt.value
-                ? "bg-[hsl(var(--brand)/.15)] font-semibold text-[hsl(var(--brand))]"
+                ? "bg-[hsl(var(--brand)/.15)] font-medium text-[hsl(var(--brand))]"
                 : "text-muted-foreground hover:bg-[hsl(var(--muted)/.4)]",
             )}
           >
@@ -179,18 +180,6 @@ export function DisplaySettingsDialog({
   const setSettings = viewer.setDisplaySettings;
 
   const t = useLocale().displaySettings;
-  // The marker-label-mode strings are not part of the strict ViewerLocale
-  // interface, so they live here as fallbacks (English + German). We pick the
-  // language heuristically from an existing localized string, then allow the
-  // locale dictionary to override if a future build adds the keys.
-  const tx = t as typeof t & Partial<Record<string, string>>;
-  const isDe = t.advancedTab === "Erweitert";
-  const labelStr = {
-    markerLabels: isDe ? "Beschriftungen" : "Labels",
-    markerLabelHover: isDe ? "Bei Hover" : "On hover",
-    markerLabelAlways: isDe ? "Immer" : "Always",
-    markerLabelHidden: isDe ? "Aus" : "Hidden",
-  };
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable();
 
@@ -222,7 +211,7 @@ export function DisplaySettingsDialog({
           onMouseDown={onDragStart}
         >
           <DialogTitle>{t.title}</DialogTitle>
-          <DialogClose onMouseDown={(e) => e.stopPropagation()}>
+          <DialogClose onMouseDown={(e) => e.stopPropagation()} title={t.close} aria-label={t.close}>
             <X size={14} />
           </DialogClose>
         </DialogHeader>
@@ -307,12 +296,12 @@ export function DisplaySettingsDialog({
                   onChange={(v) => updateField("markerLabelScale", v)}
                 />
                 <SegmentedRow<NonNullable<DisplaySettings["markerLabelMode"]>>
-                  label={tx.markerLabels ?? labelStr.markerLabels}
+                  label={t.markerLabels}
                   value={settings.markerLabelMode ?? "hover"}
                   options={[
-                    { value: "hover", label: tx.markerLabelHover ?? labelStr.markerLabelHover },
-                    { value: "always", label: tx.markerLabelAlways ?? labelStr.markerLabelAlways },
-                    { value: "hidden", label: tx.markerLabelHidden ?? labelStr.markerLabelHidden },
+                    { value: "hover", label: t.markerLabelHover },
+                    { value: "always", label: t.markerLabelAlways },
+                    { value: "hidden", label: t.markerLabelHidden },
                   ]}
                   onChange={(v) => updateField("markerLabelMode", v)}
                 />

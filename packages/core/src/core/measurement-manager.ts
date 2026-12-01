@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { DisplaySettings, Measurement, MeasurementType } from "../types";
 import { DISPLAY_PRESETS } from "../types";
-import { formatLength, formatArea, formatAngle, formatVolume } from "../format";
+import { formatLength, formatArea, formatAngle, formatVolume, formatNumber, DEFAULT_NUMBER_LOCALE } from "../format";
 
 let _idCounter = 0;
 function nextId() { return `m-${++_idCounter}`; }
@@ -48,6 +48,8 @@ export class MeasurementManager {
 
   // Active drawing state
   activeMeasurement: Measurement | null = null;
+  /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
+  numberLocale = DEFAULT_NUMBER_LOCALE;
   private previewLine: THREE.Line | null = null;
 
   // Snap preview — cursor indicator + rubber-band line to show where the
@@ -82,6 +84,13 @@ export class MeasurementManager {
    */
   get snapIndicator(): THREE.Sprite | null {
     return this._snapCross;
+  }
+
+  /** Write the labels' numbers in another language; redraws the existing ones. */
+  setNumberLocale(lang: string): void {
+    if (lang === this.numberLocale) return;
+    this.numberLocale = lang;
+    this._rebuildAll();
   }
 
   /** Apply new display settings and rebuild all existing measurements */
@@ -357,7 +366,8 @@ export class MeasurementManager {
     draftGroup.add(edges);
 
     // Live dimensions readout above the box top
-    const dims = `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m · ${formatVolume(size.x * size.y * size.z)}`;
+    const n = (v: number) => formatNumber(v, 2, this.numberLocale);
+    const dims = `${n(size.x)} × ${n(size.y)} × ${n(size.z)} m · ${formatVolume(size.x * size.y * size.z, this.numberLocale)}`;
     const label = this.makeTextSprite(dims, COLORS.volume);
     label.position.copy(center).add(new THREE.Vector3(0, 0, size.z / 2));
     label.center.set(0.5, -0.35); // screen-space lift above the anchor
@@ -430,7 +440,7 @@ export class MeasurementManager {
     objects.push(edges);
 
     // Volume label — anchored to the box's top face, lifted in screen space.
-    const text = formatVolume(m.value!);
+    const text = formatVolume(m.value!, this.numberLocale);
     const sprite = this.makeTextSprite(text, m.color);
     sprite.position.copy(center).add(new THREE.Vector3(0, 0, size.z / 2));
     sprite.center.set(0.5, -0.35);
@@ -573,15 +583,16 @@ export class MeasurementManager {
     if (m.value !== undefined) {
       let text = "";
       switch (m.type) {
-        case "distance": text = formatLength(m.value); break;
-        case "height":   text = formatLength(m.value); break;
-        case "profile":  text = formatLength(m.value); break;
-        case "area":     text = formatArea(m.value); break;
-        case "angle":    text = formatAngle(m.value); break;
-        case "volume":   text = formatVolume(m.value); break;
+        case "distance": text = formatLength(m.value, this.numberLocale); break;
+        case "height":   text = formatLength(m.value, this.numberLocale); break;
+        case "profile":  text = formatLength(m.value, this.numberLocale); break;
+        case "area":     text = formatArea(m.value, this.numberLocale); break;
+        case "angle":    text = formatAngle(m.value, this.numberLocale); break;
+        case "volume":   text = formatVolume(m.value, this.numberLocale); break;
         case "point": {
           const p = pts[0];
-          text = `${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}`;
+          const n = (v: number) => formatNumber(v, 2, this.numberLocale);
+          text = `${n(p.x)}; ${n(p.y)}; ${n(p.z)}`;
           break;
         }
       }

@@ -40,7 +40,7 @@ export function ClipToolbar() {
     <div className="flex flex-col w-full py-2 px-1 select-none">
       {/* Header row */}
       <div className="flex items-center justify-between px-1 mb-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
           <BoxSelect size={13} className="text-[hsl(var(--brand))]" />
           <span>{t.title}</span>
         </div>
@@ -55,6 +55,7 @@ export function ClipToolbar() {
           </button>
           <button
             title={t.clearAll}
+            aria-label={t.clearAll}
             onClick={clearAll}
             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors"
           >
@@ -148,6 +149,7 @@ export function ClipToolbar() {
               {/* Visibility toggle */}
               <button
                 title={box.visible ? t.hide : t.show}
+                aria-label={box.visible ? t.hide : t.show}
                 onClick={() => setBoxVisible(box.id, !box.visible)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -169,6 +171,7 @@ export function ClipToolbar() {
               {/* Delete */}
               <button
                 title={t.delete}
+                aria-label={t.delete}
                 onClick={() => removeBox(box.id)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors"
               >
@@ -188,7 +191,7 @@ export function ClipToolbar() {
             <button
               onClick={() => resetRotation()}
               title={t.resetRotation}
-              className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-[10px] border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded text-xs border border-border text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <RotateCcw size={12} />
               <span>{t.resetRotation}</span>

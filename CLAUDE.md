@@ -65,6 +65,8 @@ pnpm dev                                              # Run Next.js dev server (
 pnpm --filter @der-ort/pano-cloud-viewer build        # Build viewer library only
 pnpm build:web                                        # Build Next.js static export → apps/web/out/
 pnpm lint                                             # TypeScript check across all packages
+pnpm --filter @der-ort/pano-cloud-viewer-core test     # Headless vitest for the core managers (CI also diffs a fresh dist build)
+pnpm --filter @der-ort/pano-cloud-viewer test          # Locale completeness (German translates every key) and number format
 ```
 
 ---
@@ -123,12 +125,12 @@ Central Three.js scene, camera, renderer, and animation loop.
 ### `PointCloudLoader` (`core/point-cloud-loader.ts`)
 Loads Potree 2.0 point clouds via `potree-core`.
 
-- **`load(metadataPath, pointBudget?)`**: Lazy-imports `potree-core`, calls `potree.loadPointCloud()` with a `requestManager` built from the `FileSourceAdapter`. Detects RGB attribute in `metadata.json` and sets appropriate `PointColorType`. Sets `outputColorEncoding=1` (see Color Rendering section). Fits camera to world box — **unless the camera moved while the scan loaded** (pose compared with the one at the call, before the first await): a shared view link, a restored scene or the person set a view, and it wins. **`keptView`** says which happened (`true` = the fit was skipped); the Viewport then skips its auto-frame onto `coreBox` too. Point size and colour are reset to the defaults on every load, so a saved display state is applied after it resolves. **Budget**: when `pointBudget` is omitted, it is **derived from the cloud's total point count** via `calcOptimalBudget(metadata.points)` — no fixed cap. The applied value is exposed as `loader.appliedBudget`; the Viewport syncs it back into React state (`setPointBudget`) after load so sliders/status show the real number. An explicit `config.pointBudget` passes through unchanged.
+- **`load(metadataPath, pointBudget?)`**: Lazy-imports `potree-core`, calls `potree.loadPointCloud()` with a `requestManager` built from the `FileSourceAdapter`. Detects RGB attribute in `metadata.json` and sets appropriate `PointColorType`. Sets `outputColorEncoding=1` (see Color Rendering section). Fits camera to world box — **unless the camera moved while the scan loaded** (pose compared with the one at the call, before the first await): a shared view link, a restored scene or the person set a view, and it wins. **`keptView`** says which happened (`true` = the fit was skipped); the Viewport then skips its auto-frame onto `coreBox` too. Point size and colour are reset to the defaults on every load, so a saved display state is applied after it resolves. **Budget**: when `pointBudget` is omitted, it is **derived from the cloud's total point count** via `calcOptimalBudget(metadata.points)`, capped at `MAX_AUTO_BUDGET` (6 M). The applied value is exposed as `loader.appliedBudget`; the Viewport syncs it back into React state (`setPointBudget`) after load so sliders/status show the real number. An explicit `config.pointBudget` passes through unchanged.
 - **`setColorMode(mode)`**: Switches `PointColorType` on all loaded materials. Always re-applies `outputColorEncoding=1` after switching to preserve the gamma fix.
 - **`setPointBudget(budget)`**: Sets `potree.pointBudget`.
 - **`setPointSize(size)` / `setPointShape(shape)` / `setPointSizeType(type)`**: Direct material property setters.
 - **`readMetadata(path)`**: Returns `PointCloudMetadata | null`.
-- **`static calcOptimalBudget(totalPoints)`**: Heuristic budget (30% / 15% / 8% of total depending on size), floored at 500K, **never above the cloud's own total — no fixed upper cap**. The three budget sliders (Settings panel, toolbar, workstation palette) scale their `max` to `metadata.points` via the shared `budgetSliderRange()` helper in viewer `lib/utils`.
+- **`static calcOptimalBudget(totalPoints)`**: Heuristic budget (30% / 15% / 8% of total depending on size), floored at 500K, never above the cloud's own total, and **capped at `PointCloudLoader.MAX_AUTO_BUDGET` (6 M)** — 8% of an 870 M-point scan overran a laptop GPU. An explicit budget (the sliders) can go higher. The three budget sliders (Settings panel, toolbar, workstation palette) scale their `max` to `metadata.points` via the shared `budgetSliderRange()` helper in viewer `lib/utils`.
 - **`worldBox`**: `THREE.Box3` of the loaded cloud in world space, available post-load.
 - **`hasRgbData`**: `boolean` getter.
 - **`ColorMode` export**: `"rgb" | "height" | "intensity" | "intensity_gradient" | "classification" | "return_number" | "source"`
@@ -288,7 +290,7 @@ Fetches `cameras.json` and `metadata.json` from the adapter on mount. Exposes: `
 Dark/light/system theme. Persists to `localStorage` (`pcv-theme` key). Applies `dark`/`light` class and `data-theme` attribute to `document.documentElement`. Exposes: `theme`, `resolvedTheme`, `setTheme()`, `toggleTheme()`. **The `theme` prop is controllable**: an effect syncs `defaultTheme` prop *changes* into state (skipping the first run so the persisted choice wins on mount), so an embedding site can drive dark/light from its own toggle by changing the `theme` prop; the in-viewer toggle still works between prop changes.
 
 ### `LocaleProvider` + `useLocale()`
-Provides the active `ViewerLocale` dictionary to all components. Accepts an optional `locale` prop; falls back to `en`. Wrap at the root (already done by `PanoCloudViewer`). Components call `useLocale().toolbar.about` etc. for all UI strings.
+Provides the active `ViewerLocale` dictionary to all components. Accepts an optional `locale` prop; falls back to **`de`** (German is the product default; the host passes `en` or its own). Wrap at the root (already done by `PanoCloudViewer`). Components call `useLocale().toolbar.about` etc. for all UI strings.
 
 ---
 
@@ -374,10 +376,10 @@ Every slider in the panel has an **editable value box** beside it (`ValueBox`, k
 The viewer bakes its **version + build identity** into the bundle so a consuming app can confirm a viewer update actually shipped. `tsup.config.ts` injects two `define`s at build time — `__PCV_VERSION__` (the package version) and `__PCV_BUILD__` (`<short-git-sha> · <UTC build time>`) — which `src/version.ts` reads into the exported `PCV_VERSION`, `PCV_BUILD`, and `PCV_VERSION_STRING`. These are shown in the UI (the pro **QuickSettingsPopover** footer, the **MinimalSettingsPopover** footer, and the **AboutDialog**) and are exported from the public API so the host app can read them programmatically. Because updates ship via the **git dependency** (the package version rarely changes between commits), the **build SHA + time is the real "did it ship" signal** — bump `version` in both `package.json`s for a meaningful semver marker on releases.
 
 ### Metric measurement formatting
-`format.ts` reports lengths/areas/volumes in **plain metric with 2 decimals** — `formatLength` → `"X.XX m"`, `formatArea` → `"X.XX m²"`, `formatVolume` → `"X.XX m³"` (no cm/km adaptive switching). Measurement labels (3D sprites) and the measurements panel both go through these, so units stay consistent.
+`format.ts` reports lengths/areas/volumes in **plain metric with 2 decimals**, written with `Intl.NumberFormat` (cached per language and digit count) in the language passed as the last argument, **`de-DE` by default** — `formatLength` → `"1,23 m"` (`"1.23 m"` in `en-US`), `formatArea` → `"… m²"`, `formatVolume` → `"… m³"` (no cm/km adaptive switching). `formatCoord` separates the axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`). `parseNumber(text, lang)` reads typed numbers back (NaN for trailing text or a misplaced group separator). Measurement labels (3D sprites, via `MeasurementManager.setNumberLocale`) and the measurements panel both go through these, so units stay consistent. The CSV export keeps machine-readable decimal points.
 
 ### Pluggable panorama engine (`panoEngine`)
-The 360° overlay (`PanoViewer`) is engine-pluggable via the `panoEngine` prop / config field (`"photo-sphere-viewer"` default | `"pannellum"` fallback), also switchable at runtime through `useViewer().setPanoEngine` (the overlay header has an A/B toggle). Engine adapters live in `packages/viewer/src/components/overlays/pano-engines/` — each exports a `PanoEngineInit` (`(container, camera) => Promise<{ destroy() }>`). `getPanoEngine(engine)` maps the config value to its adapter. Both engines load **lazily from CDN** (nothing ships in the SSR/initial bundle).
+The 360° overlay (`PanoViewer`) is engine-pluggable via the `panoEngine` prop / config field (`"photo-sphere-viewer"` default | `"pannellum"` fallback), also switchable at runtime through `useViewer().setPanoEngine` (the overlay header shows an A/B toggle only when the host passes `showPanoEngineSwitch` — default off, it is a developer tool). Engine adapters live in `packages/viewer/src/components/overlays/pano-engines/` — each exports a `PanoEngineInit` (`(container, camera) => Promise<{ destroy() }>`). `getPanoEngine(engine)` maps the config value to its adapter. Both engines load **lazily from CDN** (nothing ships in the SSR/initial bundle).
 
 - **Photo Sphere Viewer (PSV)** — default engine. Loaded from jsDelivr's `+esm` endpoint, with on-screen zoom/move/fullscreen controls (`navbar`) + mousewheel zoom. PSV requires `three@^0.184` while this project pins `three@0.170`, so PSV runs with its **own isolated Three.js** (the `+esm` endpoint resolves PSV's `three` to a separate CDN copy — no importmap needed). This is safe because the panorama overlay is a fully separate scene sharing no Three.js objects with the potree viewport. The CDN ESM module is loaded via a `new Function("u","return import(u)")` indirection so esbuild/webpack/Next never try to statically resolve the absolute `https://` URL.
 - **Pannellum** — optional fallback. UMD global injected via `<script>`/`<link>` (jsDelivr). The loader caches a single load promise that resolves only once `window.pannellum` is actually defined — never on mere `<script>`-tag presence — to avoid a race (StrictMode double-invoke / engine switch) where the global is still `undefined`.
@@ -439,7 +441,8 @@ Switch via `setNavigationMode(mode)` in `ViewerProvider` — Viewport syncs to `
 ## i18n System
 
 - **`ViewerLocale`** (`i18n/types.ts`): Full interface with sections `toolbar`, `exportPanel`, `toolRail`, `sidebar`, `scenePanel`, `panoPanel`, `classificationPanel`, `measurementsPanel`, `viewport`, `renderingSettings`, `scenesPanel`, `about`, `panoViewer`. Some values are functions: `statusPts: (millions: number) => string`.
-- **Built-in locales**: `en` (`i18n/en.ts`), `de` (`i18n/de.ts`).
+- **Built-in locales**: `en` (`i18n/en.ts`), `de` (`i18n/de.ts`, the default). `de` is overrides on `en`, so a missing German key silently shows English — `packages/viewer/test/locale.test.ts` fails on it.
+- **Numbers**: `ViewerLocale.numberLocale` (`"de-DE"` / `"en-US"`) is passed to `formatNumber` / `formatLength` … (core, `Intl.NumberFormat`, default `de-DE`); never `toFixed` for display. `MeasurementManager.numberLocale` drives the 3D labels. No user-visible string outside the locale, no text below 11 px (`text-xs` is the smallest step), no `font-semibold` (headings `font-bold`, emphasis `font-medium`).
 - **`createLocale(base, overrides)`**: Deep-merges `DeepPartial<ViewerLocale>` into a base locale. Use for partial overrides without writing a full locale object.
 - **`LocaleProvider`** (`i18n/locale-context.tsx`): Wraps the component tree. Accepts `locale?: ViewerLocale` prop.
 - **`useLocale()`**: Returns the active `ViewerLocale`. Components access individual sections: `const t = useLocale().toolbar`.
@@ -454,7 +457,7 @@ Switch via `setNavigationMode(mode)` in `ViewerProvider` — Viewport syncs to `
 - **Styling**: Tailwind CSS + CSS custom properties. Colors always via `hsl(var(--brand))` pattern — never hardcoded hex in JSX.
 - **Icons**: `lucide-react`.
 - **`cn()` utility** (`lib/utils.ts`): `clsx` + `tailwind-merge` for conditional class names.
-- **Format utilities**: `formatLength`, `formatArea`, `formatVolume`, `formatAngle`, `formatCoord` in `lib/utils.ts`.
+- **Format utilities**: `formatNumber`, `formatLength`, `formatArea`, `formatVolume`, `formatAngle`, `formatCoord` in `lib/utils.ts` (each takes the locale's `numberLocale`).
 
 ---
 

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
-import { budgetSliderRange } from "../../lib/utils";
+import { budgetSliderRange, formatNumber } from "../../lib/utils";
 import type { ColorMode } from "@der-ort/pano-cloud-viewer-core";
 import type { CameraProjection, NavigationMode } from "@der-ort/pano-cloud-viewer-core";
 
@@ -165,6 +165,7 @@ export function DisplayControls() {
   // Budget slider scales with the loaded cloud — no fixed 10M cap.
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
+  const lang = useLocale().numberLocale;
   const [quality, setQuality] = useState("balanced");
 
   const isPro = uiMode === "professional";
@@ -195,7 +196,7 @@ export function DisplayControls() {
     loader?.setPointSizeType(preset.sizeType);
   };
 
-  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
+  const selectClass = "bg-[hsl(var(--toolbar-bg))] border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))] cursor-pointer";
 
   return (
     <div className="flex items-center gap-2 px-1">
@@ -233,7 +234,7 @@ export function DisplayControls() {
 
       {/* Budget slider — Professional only */}
       {isPro && (
-        <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
           <span className="hidden lg:block">{t.budget}</span>
           <input
             type="range"
@@ -245,13 +246,13 @@ export function DisplayControls() {
             className="pcv-slider w-16"
             title={t.pointBudgetTitle(pointBudget / 1e6)}
           />
-          <span className="w-8 text-right tabular-nums">{(pointBudget / 1e6).toFixed(0)}M</span>
+          <span className="text-right tabular-nums whitespace-nowrap">{formatNumber(pointBudget / 1e6, 0, lang)} {t.millionUnit}</span>
         </label>
       )}
 
       {/* Size slider — Professional only */}
       {isPro && (
-        <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
           <span className="hidden lg:block">{t.size}</span>
           <input
             type="range"

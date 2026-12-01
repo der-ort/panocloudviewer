@@ -10,7 +10,7 @@ import { useDisplaySettings } from "../../hooks/use-display-settings";
 import { useLocale } from "../../i18n/locale-context";
 import { usePcvRoot } from "../pano-cloud-viewer";
 import { useDraggable } from "../../hooks/use-draggable";
-import { budgetSliderRange } from "../../lib/utils";
+import { budgetSliderRange, parseNumber } from "../../lib/utils";
 import type { ColorMode } from "@der-ort/pano-cloud-viewer-core";
 
 interface RenderingSettingsProps {
@@ -48,6 +48,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
   const { resolvedTheme, toggleTheme } = useTheme();
   const t = useLocale().renderingSettings;
   const tb = useLocale().toolbar;
+  const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? undefined });
 
@@ -146,11 +147,13 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
       >
         <div className="flex items-center gap-2">
           <SlidersHorizontal size={14} className="text-[hsl(var(--brand))]" />
-          <span className="text-xs font-semibold">Settings</span>
+          <span className="text-xs font-bold">{tb.settings}</span>
         </div>
         <button
           onClick={onClose}
           onMouseDown={(e) => e.stopPropagation()}
+          title={t.close}
+          aria-label={t.close}
           className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
         >
           <X size={14} />
@@ -159,7 +162,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
 
       <div className="p-3 space-y-4 text-xs">
         {/* ── Display ────────────────────────────────────────────── */}
-        <Section title="Display">
+        <Section title={t.display}>
           <div className="grid grid-cols-2 gap-1">
             {COLOR_MODES.map(cm => (
               <button
@@ -167,8 +170,8 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
                 onClick={() => { setColorMode(cm.value); loader?.setColorMode(cm.value); }}
                 className={
                   colorMode === cm.value
-                    ? "text-[10px] py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
-                    : "text-[10px] py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    ? "text-xs py-1 px-2 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
+                    : "text-xs py-1 px-2 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 }
               >
                 {tb[cm.key]}
@@ -179,12 +182,12 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
             decimals={1}
             onChange={v => { setPointSize(v); loader?.setPointSize(v); }} />
           <Slider label={tb.budget} value={pointBudget} min={budgetRange.min} max={budgetRange.max} step={budgetRange.step}
-            scale={1e6} unit="M" decimals={1}
+            scale={1e6} unit={tb.millionUnit} decimals={1}
             onChange={v => { setPointBudget(v); loader?.setPointBudget(v); }} />
           <div className="flex items-center gap-1 pt-0.5">
             {QUALITY.map(q => (
               <button key={q.value} onClick={() => setQualityPreset(q.value)}
-                className="flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60">
+                className="flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60">
                 {tb[q.key]}
               </button>
             ))}
@@ -211,13 +214,13 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
             onChange={v => setUniform(setIntensityContrast, "intensityContrast", v)} />
           <div className="flex items-center gap-2">
             <span className="w-16 text-muted-foreground">{t.range}</span>
-            <input type="number" value={intensityRange[0]} min={0} max={65535}
+            <input type="number" value={intensityRange[0]} min={0} max={65535} aria-label={t.rangeFrom}
               onChange={e => setIntensity(Number(e.target.value), intensityRange[1])}
-              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono" />
+              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
             <span className="text-muted-foreground">–</span>
-            <input type="number" value={intensityRange[1]} min={0} max={65535}
+            <input type="number" value={intensityRange[1]} min={0} max={65535} aria-label={t.rangeTo}
               onChange={e => setIntensity(intensityRange[0], Number(e.target.value))}
-              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-[10px] font-mono" />
+              className="w-16 bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 text-xs font-mono" />
           </div>
         </Section>
 
@@ -238,28 +241,28 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
         {/* ── Measurements & markers ─────────────────────────────── */}
         {/* Live writes to viewer.displaySettings — the viewport syncs the
             managers on every change, so these apply in real time. */}
-        <Section title="Measurements & markers">
-          <Slider label="Label size" value={display.measurementLabelScale} min={0.3} max={2.5} step={0.1}
+        <Section title={t.measurementsAndMarkers}>
+          <Slider label={td.labelScale} value={display.measurementLabelScale} min={0.3} max={2.5} step={0.1}
             unit="×" decimals={1} onChange={v => updateDisplay("measurementLabelScale", v)} />
           <Slider label={tb.size} value={display.measurementSphereRadius} min={0.05} max={0.4} step={0.01}
             scale={0.15} unit="×" decimals={1} onChange={v => updateDisplay("measurementSphereRadius", v)} />
-          <Slider label="Pin size" value={display.markerSphereScale} min={0.4} max={2} step={0.1}
+          <Slider label={td.markerScale} value={display.markerSphereScale} min={0.4} max={2} step={0.1}
             unit="×" decimals={1} onChange={v => updateDisplay("markerSphereScale", v)} />
-          <Slider label="Pin opacity" value={display.markerSphereOpacity} min={0.2} max={1} step={0.05}
+          <Slider label={td.markerOpacity} value={display.markerSphereOpacity} min={0.2} max={1} step={0.05}
             onChange={v => updateDisplay("markerSphereOpacity", v)} />
           <div className="flex items-center gap-2">
-            <span className="w-16 text-muted-foreground shrink-0">Pin labels</span>
+            <span className="w-16 text-muted-foreground shrink-0">{td.markerLabels}</span>
             <div className="flex-1 flex items-center gap-1">
-              {(["hover", "always", "hidden"] as const).map(mode => (
+              {([["hover", td.markerLabelHover], ["always", td.markerLabelAlways], ["hidden", td.markerLabelHidden]] as const).map(([mode, label]) => (
                 <button key={mode}
                   onClick={() => updateDisplay("markerLabelMode", mode)}
                   className={
                     (display.markerLabelMode ?? "hover") === mode
-                      ? "flex-1 text-[10px] py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] capitalize"
-                      : "flex-1 text-[10px] py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60 capitalize"
+                      ? "flex-1 text-xs py-1 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
+                      : "flex-1 text-xs py-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }
                 >
-                  {mode}
+                  {label}
                 </button>
               ))}
             </div>
@@ -267,11 +270,11 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
         </Section>
 
         {/* ── Theme ──────────────────────────────────────────────── */}
-        <Section title="Theme">
+        <Section title={tb.theme}>
           <button onClick={toggleTheme}
             className="w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors">
             {resolvedTheme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
-            <span className="text-[11px]">{resolvedTheme === "dark" ? "Switch to light" : "Switch to dark"}</span>
+            <span className="text-[11px]">{resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark}</span>
           </button>
         </Section>
       </div>
@@ -282,7 +285,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">{title}</p>
+      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5">{title}</p>
       <div className="space-y-1.5">{children}</div>
     </div>
   );
@@ -309,6 +312,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
       <span className="w-16 text-muted-foreground shrink-0">{label}</span>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}
@@ -316,7 +320,7 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
         onChange={e => onChange(Number(e.target.value))}
         className="flex-1 accent-[hsl(var(--brand))] h-1"
       />
-      <ValueBox value={value} min={min} max={max} step={step}
+      <ValueBox label={label} value={value} min={min} max={max} step={step}
         scale={scale} unit={unit} decimals={decimals} onCommit={onChange} />
     </div>
   );
@@ -325,43 +329,60 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 /**
  * Editable numeric box beside a slider — type an exact value instead of
  * fiddling the handle. Keeps local text state while focused so mid-edit input
- * (e.g. "1.") isn't clobbered; syncs to the external value otherwise; commits
+ * (e.g. "1,") isn't clobbered; syncs to the external value otherwise; commits
  * clamped to [min,max]. `scale` lets the box show/accept a friendlier unit
  * (e.g. budget in millions).
+ *
+ * A text box in the locale's number format (`type="number"` takes only a
+ * decimal point), with the spinbutton role and ArrowUp/ArrowDown stepping
+ * that `type="number"` would give. Text that is not a number in the locale
+ * ("12abc", "1.5" in German) is ignored.
  */
-function ValueBox({ value, min, max, step, scale, unit, decimals, onCommit }: {
-  value: number; min: number; max: number; step: number;
+function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }: {
+  label: string; value: number; min: number; max: number; step: number;
   scale: number; unit?: string; decimals: number; onCommit: (v: number) => void;
 }) {
-  const fmt = (v: number) => {
-    const s = (v / scale).toFixed(decimals);
-    return s.includes(".") ? s.replace(/\.?0+$/, "") : s; // trim trailing zeros
-  };
+  const lang = useLocale().numberLocale;
+  // Trailing zeros trimmed; no grouping, so a typed value parses back.
+  const fmt = (v: number) =>
+    new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
   const [text, setText] = React.useState(() => fmt(value));
   const [editing, setEditing] = React.useState(false);
-  React.useEffect(() => { if (!editing) setText(fmt(value)); }, [value, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (!editing) setText(fmt(value)); }, [value, editing, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
   const commit = (s: string) => {
-    const n = parseFloat(s);
-    if (!Number.isFinite(n)) return;
-    onCommit(Math.min(max, Math.max(min, n * scale)));
+    const n = parseNumber(s, lang);
+    if (Number.isFinite(n)) onCommit(clamp(n * scale));
+  };
+  const stepBy = (dir: 1 | -1) => {
+    const next = clamp(value + dir * step);
+    onCommit(next);
+    setText(fmt(next));
   };
 
   return (
     <div className="flex items-center gap-0.5 shrink-0">
       <input
-        type="number"
+        type="text"
         inputMode="decimal"
-        min={min / scale}
-        max={max / scale}
-        step={step / scale}
+        role="spinbutton"
+        aria-label={label}
+        aria-valuenow={value / scale}
+        aria-valuemin={min / scale}
+        aria-valuemax={max / scale}
+        aria-valuetext={unit ? `${fmt(value)} ${unit}` : fmt(value)}
         value={text}
         onFocus={() => setEditing(true)}
         onChange={e => { setText(e.target.value); commit(e.target.value); }}
+        onKeyDown={e => {
+          if (e.key === "ArrowUp") { e.preventDefault(); stepBy(1); }
+          if (e.key === "ArrowDown") { e.preventDefault(); stepBy(-1); }
+        }}
         onBlur={() => { setEditing(false); setText(fmt(value)); }}
-        className="w-11 text-right font-mono text-[10px] tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
+        className="w-11 text-right font-mono text-xs tabular-nums bg-muted/40 border border-[hsl(var(--border))] rounded px-1 py-0.5 outline-none focus:border-[hsl(var(--brand))]"
       />
-      {unit && <span className="text-[10px] text-muted-foreground/70 w-3">{unit}</span>}
+      {unit && <span className="text-xs text-muted-foreground/70 min-w-[0.75rem] whitespace-nowrap">{unit}</span>}
     </div>
   );
 }

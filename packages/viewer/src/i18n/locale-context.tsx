@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, type ReactNode } from "react";
 import type { ViewerLocale } from "./types";
-import { en } from "./en";
+import { de } from "./de";
 
-const LocaleContext = createContext<ViewerLocale>(en);
+const LocaleContext = createContext<ViewerLocale>(de);
 
 export function useLocale(): ViewerLocale {
   return useContext(LocaleContext);
@@ -15,7 +15,8 @@ interface LocaleProviderProps {
   children: ReactNode;
 }
 
-export function LocaleProvider({ locale = en, children }: LocaleProviderProps) {
+/** German unless the host passes another locale (`en`, or its own). */
+export function LocaleProvider({ locale = de, children }: LocaleProviderProps) {
   return (
     <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
   );
