@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import { Layers } from "lucide-react";
 import { STOREY_CUT_NAME, cutToStorey, validateStoreys } from "@der-ort/pano-cloud-viewer-core";
 import { cn } from "../lib/utils";
+import { IconButton } from "../ui/icon-button";
 import { useViewer } from "../providers/viewer-provider";
 import { useLocale } from "../i18n/locale-context";
 
@@ -77,29 +78,25 @@ export function StoreyRail({ className }: { className?: string }) {
       )}
     >
       {ordered.map((s) => (
-        <button
+        <IconButton
           key={s.index}
-          type="button"
           className={cn(round, active === s.index ? chosen : idle)}
-          aria-label={t.jump(s.index, s.name)}
+          label={t.jump(s.index, s.name)}
           aria-pressed={active === s.index}
-          title={s.name ?? t.jump(s.index)}
           onClick={() => cut(s.index)}
         >
           {s.index}
-        </button>
+        </IconButton>
       ))}
       {doc && (
-        <button
-          type="button"
+        <IconButton
           className={cn(round, active === null ? chosen : idle)}
-          aria-label={t.whole}
+          label={t.whole}
           aria-pressed={active === null}
-          title={t.whole}
           onClick={() => cut(null)}
         >
           <Layers size={16} aria-hidden />
-        </button>
+        </IconButton>
       )}
       {actions}
     </div>

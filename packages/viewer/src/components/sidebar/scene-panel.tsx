@@ -4,6 +4,7 @@ import React from "react";
 import { CloudCog, Ruler, Trash2 } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { useData } from "../../providers/data-provider";
 import { formatNumber } from "../../lib/utils";
 import { ClipToolbar } from "../toolbar/clip-toolbar";
@@ -57,9 +58,9 @@ export function ScenePanel() {
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.measurements}</p>
           {measurementList.length > 0 && (
-            <button onClick={clearAll} title={t.clearAll} className="text-muted-foreground hover:text-destructive transition-colors">
+            <IconButton onClick={clearAll} label={t.clearAll} className="text-muted-foreground hover:text-destructive transition-colors">
               <Trash2 size={11} />
-            </button>
+            </IconButton>
           )}
         </div>
         {measurementList.length === 0 ? (
@@ -72,14 +73,13 @@ export function ScenePanel() {
               {m.value !== undefined && (
                 <span className="font-mono text-xs text-[hsl(var(--brand))]">{formatNumber(m.value, 2, lang)}</span>
               )}
-              <button
+              <IconButton
                 onClick={() => deleteMeasurement(m.id)}
-                title={deleteLabel}
-                aria-label={deleteLabel}
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                label={deleteLabel}
+                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all"
               >
                 <Trash2 size={10} />
-              </button>
+              </IconButton>
             </div>
           ))
         )}

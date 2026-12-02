@@ -313,7 +313,20 @@ All toolbar components must be inside `ViewerProvider`. They read state via `use
 
 ### `<ToolbarIconBtn>` and `<ToolbarSection>`
 
-Primitive building blocks for custom toolbars exported from `main-toolbar`. `ToolbarIconBtn` is a styled icon button with active/disabled states. `ToolbarSection` is a flex row group with an optional divider.
+Primitive building blocks for custom toolbars exported from `main-toolbar`. `ToolbarIconBtn` is a styled icon button with an active state, a 32 px hit target and its `title` as name and tooltip. `ToolbarSection` is a flex row group with an optional divider.
+
+### Icon-only buttons: `<IconButton>` and `<Tip>`
+
+Every icon-only button in the packaged layouts shows its name in a tooltip on mouse hover and on keyboard focus — not on touch, and not when a script moved the focus there (a dialog's autofocus, focus returning after a menu closes). The first Esc on an open tooltip closes only the tooltip. A native `title` is not used: a keyboard never sees it.
+
+```tsx
+import { IconButton, Tip } from '@der-ort/pano-cloud-viewer';
+
+<IconButton label="Fit building" onClick={fit}><FitIcon /></IconButton>   // aria-label + tooltip
+<Tip label="Storey 1"><button aria-label="Storey 1">1</button></Tip>        // any one trigger
+```
+
+The tooltip text is the name, so the trigger gets no `aria-describedby` (a screen reader would read it twice); a `Tip` whose label differs from the child's `aria-label` keeps it. Tooltips portal into the `.pcv` root (`usePcvRoot`), so the theme applies and fullscreen shows them. `PanoCloudViewer` wraps its tree in a `TooltipProvider` (one shared delay); a `Tip` outside one brings its own.
 
 ---
 
@@ -1310,4 +1323,4 @@ import type { ViewerComponents, ComponentsProviderProps } from '@der-ort/pano-cl
 | `defaultComponents` | The built-in primitive set |
 | `ViewerComponents` | The slot map type |
 
-All shadcn-style UI primitives are also re-exported from the package root (`export * from "./ui"`).
+All shadcn-style UI primitives are also re-exported from the package root (`export * from "./ui"`), including `IconButton` and `Tip` (section 5).

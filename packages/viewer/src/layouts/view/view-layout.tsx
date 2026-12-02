@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { MapPin, SlidersHorizontal } from "lucide-react";
 import { cn, pcvChromeScaleStyle as chromeScale } from "../../lib/utils";
+import { IconButton } from "../../ui/icon-button";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
@@ -13,10 +14,8 @@ import { StoreyRail } from "../../components/storey-rail";
 /** 44 px: on a touch device these are the primary controls. */
 function CornerButton({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
+    <IconButton
+      label={label}
       aria-pressed={active}
       onClick={onClick}
       className={cn(
@@ -27,7 +26,7 @@ function CornerButton({ label, active, onClick, children }: { label: string; act
       )}
     >
       {children}
-    </button>
+    </IconButton>
   );
 }
 

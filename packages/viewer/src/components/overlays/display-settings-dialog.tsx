@@ -5,6 +5,7 @@ import { X, Minus, Circle, Plus } from "lucide-react";
 import { cn, formatNumber } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { usePcvRoot } from "../pano-cloud-viewer";
 import { useComponents } from "../../providers/components-provider";
 import { useDraggable } from "../../hooks/use-draggable";
@@ -211,8 +212,10 @@ export function DisplaySettingsDialog({
           onMouseDown={onDragStart}
         >
           <DialogTitle>{t.title}</DialogTitle>
-          <DialogClose onMouseDown={(e) => e.stopPropagation()} title={t.close} aria-label={t.close}>
-            <X size={14} />
+          <DialogClose asChild onMouseDown={(e) => e.stopPropagation()}>
+            <IconButton label={t.close}>
+              <X size={14} />
+            </IconButton>
           </DialogClose>
         </DialogHeader>
 

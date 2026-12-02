@@ -15,6 +15,7 @@ import {
 import { cn } from "../../lib/utils";
 import { useClipActions } from "../../hooks/use-clip-actions";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 
 export function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } =
@@ -53,14 +54,13 @@ export function ClipToolbar() {
             <Plus size={12} />
             <span className="text-xs">{t.addBox}</span>
           </button>
-          <button
-            title={t.clearAll}
-            aria-label={t.clearAll}
+          <IconButton
+            label={t.clearAll}
             onClick={clearAll}
             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors"
           >
             <Trash2 size={12} />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -147,14 +147,13 @@ export function ClipToolbar() {
               )}
             >
               {/* Visibility toggle */}
-              <button
-                title={box.visible ? t.hide : t.show}
-                aria-label={box.visible ? t.hide : t.show}
+              <IconButton
+                label={box.visible ? t.hide : t.show}
                 onClick={() => setBoxVisible(box.id, !box.visible)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
               >
                 {box.visible ? <Eye size={12} /> : <EyeOff size={12} />}
-              </button>
+              </IconButton>
 
               {/* Name — click to select / deselect */}
               <button
@@ -169,14 +168,13 @@ export function ClipToolbar() {
               </button>
 
               {/* Delete */}
-              <button
-                title={t.delete}
-                aria-label={t.delete}
+              <IconButton
+                label={t.delete}
                 onClick={() => removeBox(box.id)}
                 className="flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors"
               >
                 <Trash2 size={12} />
-              </button>
+              </IconButton>
             </div>
           );
         })}

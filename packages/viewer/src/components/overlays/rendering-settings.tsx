@@ -8,6 +8,7 @@ import { useTheme } from "../../providers/theme-provider";
 import { useDisplayActions } from "../../hooks/use-display-actions";
 import { useDisplaySettings } from "../../hooks/use-display-settings";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { usePcvRoot } from "../pano-cloud-viewer";
 import { useDraggable } from "../../hooks/use-draggable";
 import { budgetSliderRange, parseNumber } from "../../lib/utils";
@@ -149,15 +150,14 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
           <SlidersHorizontal size={14} className="text-[hsl(var(--brand))]" />
           <span className="text-xs font-bold">{tb.settings}</span>
         </div>
-        <button
+        <IconButton
           onClick={onClose}
           onMouseDown={(e) => e.stopPropagation()}
-          title={t.close}
-          aria-label={t.close}
+          label={t.close}
           className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
         >
           <X size={14} />
-        </button>
+        </IconButton>
       </div>
 
       <div className="p-3 space-y-4 text-xs">

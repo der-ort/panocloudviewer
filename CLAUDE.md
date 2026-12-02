@@ -467,6 +467,7 @@ Switch via `setNavigationMode(mode)` in `ViewerProvider` — Viewport syncs to `
 - **UI primitives**: Radix UI (accessible, unstyled) for dialogs, dropdowns, sliders, tabs.
 - **Styling**: Tailwind CSS + CSS custom properties. Colors always via `hsl(var(--brand))` pattern — never hardcoded hex in JSX.
 - **Icons**: `lucide-react`.
+- **Icon-only buttons** use `IconButton` (`ui/icon-button.tsx`, `label` = aria-label + tooltip) or wrap the button in `Tip` (`ui/tooltip.tsx`): a Radix tooltip that opens on mouse hover and on focus after a Tab/Arrow keydown, never on touch or a focus a script moved, portals into the `.pcv` root, and sets no `aria-describedby` when its text is the name. No native `title` on them (smaug decision 152). Toolbar icon buttons are at least 32 × 32 px (`min-w-8 min-h-8` or `w-8 h-8`+); the view corner and storey rail 44. `test/tooltips.test.tsx` Tab-focuses every icon-only button in the layouts, `dist.test.ts` holds the 32 px floor on the toolbars' button functions.
 - **`cn()` utility** (`lib/utils.ts`): `clsx` + `tailwind-merge` for conditional class names.
 - **Format utilities**: `formatNumber`, `formatLength`, `formatArea`, `formatVolume`, `formatAngle`, `formatCoord` in `lib/utils.ts` (each takes the locale's `numberLocale`).
 

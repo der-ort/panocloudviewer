@@ -1,18 +1,18 @@
 import * as THREE6 from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper.js';
-import React29, { createContext, lazy, useContext, useSyncExternalStore, useState, useRef, useCallback, useEffect, useReducer, useMemo, Suspense } from 'react';
-import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
+import React30, { createContext, lazy, useContext, useSyncExternalStore, useState, useRef, useCallback, useEffect, useReducer, useMemo, Suspense } from 'react';
+import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { cva } from 'class-variance-authority';
 import { X, ChevronDown, ChevronUp, Check, Download, SlidersHorizontal, ZoomIn, BoxSelect, Search, Eye, EyeOff, Navigation, Plus, Trash2, Scissors, ScissorsLineDashed, Power, RotateCcw, CloudCog, Ruler, Upload, Bookmark, Play, ChevronRight, Square, Film, Layers, Camera, Box, Sun, Moon, ChevronLeft, MapPin, Slice, Minimize2, Maximize2, ArrowUpDown, Pentagon, Package, Triangle, Waypoints, Orbit, Rotate3d, Map as Map$1, Maximize, Settings, Palette, Image, Tag, Circle, Minus } from 'lucide-react';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { createPortal } from 'react-dom';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as TogglePrimitive from '@radix-ui/react-toggle';
 import * as SelectPrimitive from '@radix-ui/react-select';
 
@@ -4841,7 +4841,7 @@ var init_button = __esm({
         }
       }
     );
-    Button = React29.forwardRef(
+    Button = React30.forwardRef(
       ({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
         "button",
         {
@@ -5777,6 +5777,77 @@ init_locale_context();
 
 // src/components/workspace-layout.tsx
 init_utils();
+
+// src/ui/tooltip.tsx
+init_utils();
+var armed = false;
+var keyboard = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", (e) => {
+    const key = typeof e.key === "string" ? e.key : "";
+    armed = key === "Tab" || key.startsWith("Arrow");
+  }, true);
+  document.addEventListener("pointerdown", () => armed = false, true);
+  document.addEventListener("focusin", () => {
+    keyboard = armed;
+    armed = false;
+  }, true);
+}
+var Grouped = React30.createContext(false);
+function TooltipProvider({ children, ...props }) {
+  return /* @__PURE__ */ jsx(TooltipPrimitive.Provider, { ...props, children: /* @__PURE__ */ jsx(Grouped.Provider, { value: true, children }) });
+}
+var Tooltip = TooltipPrimitive.Root;
+var TooltipTrigger = TooltipPrimitive.Trigger;
+var TooltipContent = React30.forwardRef(({ className, sideOffset = 4, ...props }, ref) => {
+  const root = usePcvRoot();
+  return /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { container: root?.current ?? void 0, children: /* @__PURE__ */ jsx(
+    TooltipPrimitive.Content,
+    {
+      ref,
+      sideOffset,
+      className: cn(
+        "z-50 overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--popover))] px-3 py-1.5 text-xs text-[hsl(var(--popover-foreground))] shadow-md",
+        "animate-in fade-in-0 zoom-in-95",
+        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
+        "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        className
+      ),
+      ...props
+    }
+  ) });
+});
+TooltipContent.displayName = "TooltipContent";
+function Tip({ label, children, onFocus, onPointerMove, ...props }) {
+  const grouped = React30.useContext(Grouped);
+  const repeatsName = React30.isValidElement(children) && children.props["aria-label"] === label;
+  const tip = /* @__PURE__ */ jsxs(TooltipPrimitive.Root, { children: [
+    /* @__PURE__ */ jsx(
+      TooltipPrimitive.Trigger,
+      {
+        asChild: true,
+        ...props,
+        ...repeatsName ? { "aria-describedby": void 0 } : {},
+        onFocus: (e) => {
+          onFocus?.(e);
+          if (!keyboard) e.preventDefault();
+        },
+        onPointerMove: (e) => {
+          onPointerMove?.(e);
+          if (e.pointerType !== "mouse") e.preventDefault();
+        },
+        children
+      }
+    ),
+    /* @__PURE__ */ jsx(TooltipContent, { children: label })
+  ] });
+  return grouped ? tip : /* @__PURE__ */ jsx(TooltipPrimitive.Provider, { children: tip });
+}
+var IconButton = React30.forwardRef(({ label, type = "button", ...props }, ref) => /* @__PURE__ */ jsx(Tip, { label, children: /* @__PURE__ */ jsx("button", { ref, type, "aria-label": label, ...props }) }));
+IconButton.displayName = "IconButton";
+
+// src/components/workspace-layout.tsx
 init_viewer_provider();
 init_data_provider();
 init_locale_context();
@@ -5995,26 +6066,28 @@ var PROJ_MODES = [
   { value: "perspective", icon: PerspectiveIcon, titleKey: "camPerspectiveTitle" },
   { value: "orthographic", icon: OrthoIcon, titleKey: "camOrthographicTitle" }
 ];
-var iconBtnClass = (active) => `p-1 rounded transition-colors cursor-pointer border ${active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] border-[hsl(var(--brand)/0.4)]" : "text-muted-foreground hover:text-foreground border-transparent hover:border-[hsl(var(--border))]"}`;
+var iconBtnClass = (active) => `flex items-center justify-center min-w-8 min-h-8 p-1 rounded transition-colors cursor-pointer border ${active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] border-[hsl(var(--brand)/0.4)]" : "text-muted-foreground hover:text-foreground border-transparent hover:border-[hsl(var(--border))]"}`;
 function ViewModeControls() {
   const { navigationMode, setNavigationMode, projection, setProjection } = useViewer();
   const t = useLocale().toolbar;
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 px-1", children: [
     /* @__PURE__ */ jsx("div", { className: "flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5", children: NAV_MODES.map((nm) => /* @__PURE__ */ jsx(
-      "button",
+      IconButton,
       {
         className: iconBtnClass(navigationMode === nm.value),
-        title: t[nm.titleKey],
+        label: t[nm.titleKey],
+        "aria-pressed": navigationMode === nm.value,
         onClick: () => setNavigationMode(nm.value),
         children: /* @__PURE__ */ jsx(nm.icon, {})
       },
       nm.value
     )) }),
     /* @__PURE__ */ jsx("div", { className: "flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5", children: PROJ_MODES.map((pm) => /* @__PURE__ */ jsx(
-      "button",
+      IconButton,
       {
         className: iconBtnClass(projection === pm.value),
-        title: t[pm.titleKey],
+        label: t[pm.titleKey],
+        "aria-pressed": projection === pm.value,
         onClick: () => setProjection(pm.value),
         children: /* @__PURE__ */ jsx(pm.icon, {})
       },
@@ -6267,7 +6340,7 @@ function useFullscreenState(root, target, onChange, show = true) {
   useEffect(() => {
     if (!full) return;
     const esc = (e) => {
-      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+      if (e.key === "Escape" && !e.defaultPrevented && !document.fullscreenElement) setFull(false);
     };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
@@ -6353,13 +6426,13 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
 }
 function ToolbarIconBtn({ icon, label, active, onClick, title }) {
   return /* @__PURE__ */ jsxs(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title ?? label ?? "",
       onClick,
       className: cn(
-        "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        // 32 px hit target around the 14 px icon.
+        "flex items-center justify-center gap-1 min-w-8 min-h-8 px-1.5 py-1 rounded text-xs transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
       ),
@@ -6384,16 +6457,15 @@ function confirmClearAll(manager, question) {
 }
 function RailBtn({ icon, title, active, onClick, disabled, compact }) {
   return /* @__PURE__ */ jsx(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title,
       "aria-pressed": active,
       onClick,
       disabled,
       className: cn(
         "flex items-center justify-center rounded transition-colors",
-        compact ? "w-7 h-7" : "w-9 h-9",
+        compact ? "w-8 h-8" : "w-9 h-9",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
         disabled && "opacity-30 cursor-not-allowed"
       ),
@@ -6669,7 +6741,7 @@ function LayersPanel() {
   ] });
 }
 function ClassificationSection() {
-  const [open, setOpen] = React29.useState(false);
+  const [open, setOpen] = React30.useState(false);
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxs("div", { className: "mt-1 border-t border-border pt-1", children: [
     /* @__PURE__ */ jsxs(
@@ -6783,14 +6855,13 @@ function PanoPanel() {
             cam.position && /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground font-mono", children: formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang) })
           ] }),
           /* @__PURE__ */ jsx(
-            "button",
+            IconButton,
             {
               onClick: (e) => {
                 e.stopPropagation();
                 flyTo(cam.index);
               },
-              title: t.flyTo,
-              "aria-label": t.flyTo,
+              label: t.flyTo,
               className: "shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors",
               children: /* @__PURE__ */ jsx(Navigation, { size: 11 })
             }
@@ -6885,9 +6956,9 @@ init_locale_context();
 function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } = useClipActions();
   const t = useLocale().clipToolbar;
-  const [enabled, setEnabledLocal] = React29.useState(isEnabled);
-  const [outlines, setOutlinesLocal] = React29.useState(outlinesVisible);
-  React29.useEffect(() => {
+  const [enabled, setEnabledLocal] = React30.useState(isEnabled);
+  const [outlines, setOutlinesLocal] = React30.useState(outlinesVisible);
+  React30.useEffect(() => {
     setEnabledLocal(isEnabled);
     setOutlinesLocal(outlinesVisible);
   }, [isEnabled, outlinesVisible, boxes]);
@@ -6914,10 +6985,9 @@ function ClipToolbar() {
           }
         ),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
-            title: t.clearAll,
-            "aria-label": t.clearAll,
+            label: t.clearAll,
             onClick: clearAll,
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors",
             children: /* @__PURE__ */ jsx(Trash2, { size: 12 })
@@ -6993,10 +7063,9 @@ function ClipToolbar() {
             ),
             children: [
               /* @__PURE__ */ jsx(
-                "button",
+                IconButton,
                 {
-                  title: box.visible ? t.hide : t.show,
-                  "aria-label": box.visible ? t.hide : t.show,
+                  label: box.visible ? t.hide : t.show,
                   onClick: () => setBoxVisible(box.id, !box.visible),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors",
                   children: box.visible ? /* @__PURE__ */ jsx(Eye, { size: 12 }) : /* @__PURE__ */ jsx(EyeOff, { size: 12 })
@@ -7015,10 +7084,9 @@ function ClipToolbar() {
                 }
               ),
               /* @__PURE__ */ jsx(
-                "button",
+                IconButton,
                 {
-                  title: t.delete,
-                  "aria-label": t.delete,
+                  label: t.delete,
                   onClick: () => removeBox(box.id),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors",
                   children: /* @__PURE__ */ jsx(Trash2, { size: 12 })
@@ -7085,19 +7153,18 @@ function ScenePanel() {
     /* @__PURE__ */ jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
         /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
-        measurementList.length > 0 && /* @__PURE__ */ jsx("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsx(Trash2, { size: 11 }) })
+        measurementList.length > 0 && /* @__PURE__ */ jsx(IconButton, { onClick: clearAll, label: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsx(Trash2, { size: 11 }) })
       ] }),
       measurementList.length === 0 ? /* @__PURE__ */ jsx("p", { className: "text-xs text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
         /* @__PURE__ */ jsx(Ruler, { size: 11, className: "text-muted-foreground shrink-0" }),
         /* @__PURE__ */ jsx("span", { className: "flex-1 truncate text-foreground", children: typeLabel[m.type] ?? m.label }),
         m.value !== void 0 && /* @__PURE__ */ jsx("span", { className: "font-mono text-xs text-[hsl(var(--brand))]", children: formatNumber(m.value, 2, lang) }),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
             onClick: () => deleteMeasurement(m.id),
-            title: deleteLabel,
-            "aria-label": deleteLabel,
-            className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
+            label: deleteLabel,
+            className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all",
             children: /* @__PURE__ */ jsx(Trash2, { size: 10 })
           }
         )
@@ -7260,12 +7327,11 @@ function MeasurementsPanel() {
         /* @__PURE__ */ jsx("p", { className: "text-xs font-mono text-[hsl(var(--brand))]", children: formatValue(m, lang) })
       ] }),
       /* @__PURE__ */ jsx(
-        "button",
+        IconButton,
         {
           onClick: () => del(m.id),
-          title: t.delete,
-          "aria-label": t.delete,
-          className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
+          label: t.delete,
+          className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all",
           children: /* @__PURE__ */ jsx(Trash2, { size: 11 })
         }
       )
@@ -7533,11 +7599,10 @@ function ScenesPanel() {
           }
         ),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
             onClick: handleSave,
-            title: t.save,
-            "aria-label": t.save,
+            label: t.save,
             className: "px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors",
             children: /* @__PURE__ */ jsx(Plus, { size: 13 })
           }
@@ -7548,8 +7613,8 @@ function ScenesPanel() {
       /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
         /* @__PURE__ */ jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
         /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
-          /* @__PURE__ */ jsx("button", { onClick: handleExport, title: t.exportJson, "aria-label": t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Download, { size: 11 }) }),
-          /* @__PURE__ */ jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, "aria-label": t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Upload, { size: 11 }) }),
+          /* @__PURE__ */ jsx(IconButton, { onClick: handleExport, label: t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Download, { size: 11 }) }),
+          /* @__PURE__ */ jsx(IconButton, { onClick: () => fileInputRef.current?.click(), label: t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(Upload, { size: 11 }) }),
           /* @__PURE__ */ jsx("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden" })
         ] })
       ] }),
@@ -7573,22 +7638,20 @@ function ScenesPanel() {
           ] })
         ] }),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
             onClick: () => handleRestore(scene),
-            title: t.restore,
-            "aria-label": t.restore,
+            label: t.restore,
             className: "text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0",
             children: /* @__PURE__ */ jsx(Play, { size: 12 })
           }
         ),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
             onClick: () => pmRef.current?.removeScene(scene.id),
-            title: t.deleteScene,
-            "aria-label": t.deleteScene,
-            className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0",
+            label: t.deleteScene,
+            className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0",
             children: /* @__PURE__ */ jsx(Trash2, { size: 10 })
           }
         )
@@ -7750,10 +7813,10 @@ function Sidebar() {
   const activeTab = TABS.some((tb) => tb.id === tab) ? tab : "layers";
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col h-full", children: [
     /* @__PURE__ */ jsx("div", { className: "flex border-b border-border shrink-0", children: TABS.map((tb) => /* @__PURE__ */ jsxs(
-      "button",
+      IconButton,
       {
         onClick: () => setTab(tb.id),
-        title: tb.label,
+        label: tb.label,
         className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px" : "text-muted-foreground hover:text-foreground"}`,
         children: [
@@ -7939,12 +8002,11 @@ function PanoViewer() {
           eng
         )) }),
         /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
             onClick: () => setSelectedCamera(null),
             className: "text-white/70 hover:text-white transition-colors p-1",
-            title: tPano.close,
-            "aria-label": tPano.close,
+            label: tPano.close,
             children: /* @__PURE__ */ jsx(X, { size: 18 })
           }
         )
@@ -8172,12 +8234,11 @@ function RenderingSettings({ open, onClose }) {
                 /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: tb.settings })
               ] }),
               /* @__PURE__ */ jsx(
-                "button",
+                IconButton,
                 {
                   onClick: onClose,
                   onMouseDown: (e) => e.stopPropagation(),
-                  title: t.close,
-                  "aria-label": t.close,
+                  label: t.close,
                   className: "text-muted-foreground hover:text-foreground transition-colors p-0.5",
                   children: /* @__PURE__ */ jsx(X, { size: 14 })
                 }
@@ -8500,9 +8561,9 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
-  const [text, setText] = React29.useState(() => fmt(value));
-  const [editing, setEditing] = React29.useState(false);
-  React29.useEffect(() => {
+  const [text, setText] = React30.useState(() => fmt(value));
+  const [editing, setEditing] = React30.useState(false);
+  React30.useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing, lang]);
   const clamp = (v) => Math.min(max, Math.max(min, v));
@@ -8612,26 +8673,22 @@ function StoreyRail({ className }) {
       ),
       children: [
         ordered.map((s) => /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
-            type: "button",
             className: cn(round, active === s.index ? chosen : idle),
-            "aria-label": t.jump(s.index, s.name),
+            label: t.jump(s.index, s.name),
             "aria-pressed": active === s.index,
-            title: s.name ?? t.jump(s.index),
             onClick: () => cut(s.index),
             children: s.index
           },
           s.index
         )),
         doc && /* @__PURE__ */ jsx(
-          "button",
+          IconButton,
           {
-            type: "button",
             className: cn(round, active === null ? chosen : idle),
-            "aria-label": t.whole,
+            label: t.whole,
             "aria-pressed": active === null,
-            title: t.whole,
             onClick: () => cut(null),
             children: /* @__PURE__ */ jsx(Layers, { size: 16, "aria-hidden": true })
           }
@@ -8721,14 +8778,13 @@ function WorkspaceLayout({ className }) {
             style: pcvChromeScaleStyle,
             children: [
               /* @__PURE__ */ jsx(
-                "button",
+                IconButton,
                 {
                   onClick: () => setSidebarOpen((o) => !o),
-                  title: sidebarOpen ? tSidebar.collapse : tSidebar.expand,
-                  "aria-label": sidebarOpen ? tSidebar.collapse : tSidebar.expand,
+                  label: sidebarOpen ? tSidebar.collapse : tSidebar.expand,
                   className: cn(
-                    "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
-                    "flex items-center justify-center w-7 h-16 rounded-l-lg",
+                    "absolute top-1/2 -translate-y-1/2 -left-8 z-40",
+                    "flex items-center justify-center w-8 h-16 rounded-l-lg",
                     "backdrop-blur-xl bg-[hsl(var(--card)/0.85)]",
                     "border border-r-0 border-border",
                     "shadow-2xl shadow-black/30",
@@ -8758,11 +8814,9 @@ init_data_provider();
 init_locale_context();
 function CornerButton({ label, active, onClick, children }) {
   return /* @__PURE__ */ jsx(
-    "button",
+    IconButton,
     {
-      type: "button",
-      title: label,
-      "aria-label": label,
+      label,
       "aria-pressed": active,
       onClick,
       className: cn(
@@ -8806,7 +8860,7 @@ init_button();
 
 // src/ui/slider.tsx
 init_utils();
-var Slider2 = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(
+var Slider2 = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(
   SliderPrimitive.Root,
   {
     ref,
@@ -8828,7 +8882,7 @@ init_utils();
 var Dialog = DialogPrimitive.Root;
 var DialogTrigger = DialogPrimitive.Trigger;
 var DialogPortal = DialogPrimitive.Portal;
-var DialogOverlay = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogOverlay = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Overlay,
   {
     ref,
@@ -8837,7 +8891,7 @@ var DialogOverlay = React29.forwardRef(({ className, ...props }, ref) => /* @__P
   }
 ));
 DialogOverlay.displayName = "DialogOverlay";
-var DialogContent = React29.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
+var DialogContent = React30.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
   const dx = dragOffset?.x ?? 0;
   const dy = dragOffset?.y ?? 0;
   return /* @__PURE__ */ jsxs(DialogPortal, { container: container ?? void 0, children: [
@@ -8875,7 +8929,7 @@ var DialogHeader = ({
   }
 );
 DialogHeader.displayName = "DialogHeader";
-var DialogTitle = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogTitle = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Title,
   {
     ref,
@@ -8884,7 +8938,7 @@ var DialogTitle = React29.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 DialogTitle.displayName = "DialogTitle";
-var DialogClose = React29.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogClose = React30.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Close,
   {
     ref,
@@ -8901,7 +8955,7 @@ DialogClose.displayName = "DialogClose";
 // src/ui/tabs.tsx
 init_utils();
 var Tabs = TabsPrimitive.Root;
-var TabsList = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsList = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.List,
   {
     ref,
@@ -8913,7 +8967,7 @@ var TabsList = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   }
 ));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsTrigger = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.Trigger,
   {
     ref,
@@ -8928,7 +8982,7 @@ var TabsTrigger = React29.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsContent = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.Content,
   {
     ref,
@@ -8946,7 +9000,7 @@ init_utils();
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var PopoverContent = React29.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React30.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -8965,29 +9019,6 @@ var PopoverContent = React29.forwardRef(({ className, align = "center", sideOffs
   }
 ) }));
 PopoverContent.displayName = "PopoverContent";
-
-// src/ui/tooltip.tsx
-init_utils();
-var TooltipProvider = TooltipPrimitive.Provider;
-var Tooltip = TooltipPrimitive.Root;
-var TooltipTrigger = TooltipPrimitive.Trigger;
-var TooltipContent = React29.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx(
-  TooltipPrimitive.Content,
-  {
-    ref,
-    sideOffset,
-    className: cn(
-      "z-50 overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--popover))] px-3 py-1.5 text-xs text-[hsl(var(--popover-foreground))] shadow-md",
-      "animate-in fade-in-0 zoom-in-95",
-      "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-      "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
-      "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-      className
-    ),
-    ...props
-  }
-) }));
-TooltipContent.displayName = "TooltipContent";
 
 // src/ui/toggle.tsx
 init_utils();
@@ -9011,7 +9042,7 @@ var toggleVariants = cva(
     }
   }
 );
-var Toggle = React29.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
+var Toggle = React30.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
   TogglePrimitive.Root,
   {
     ref,
@@ -9026,7 +9057,7 @@ init_utils();
 var Select = SelectPrimitive.Root;
 var SelectGroup = SelectPrimitive.Group;
 var SelectValue = SelectPrimitive.Value;
-var SelectTrigger = React29.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var SelectTrigger = React30.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   SelectPrimitive.Trigger,
   {
     ref,
@@ -9046,7 +9077,7 @@ var SelectTrigger = React29.forwardRef(({ className, children, ...props }, ref) 
   }
 ));
 SelectTrigger.displayName = "SelectTrigger";
-var SelectScrollUpButton = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollUpButton = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollUpButton,
   {
     ref,
@@ -9059,7 +9090,7 @@ var SelectScrollUpButton = React29.forwardRef(({ className, ...props }, ref) => 
   }
 ));
 SelectScrollUpButton.displayName = "SelectScrollUpButton";
-var SelectScrollDownButton = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollDownButton = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollDownButton,
   {
     ref,
@@ -9072,7 +9103,7 @@ var SelectScrollDownButton = React29.forwardRef(({ className, ...props }, ref) =
   }
 ));
 SelectScrollDownButton.displayName = "SelectScrollDownButton";
-var SelectContent = React29.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsxs(
+var SelectContent = React30.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsxs(
   SelectPrimitive.Content,
   {
     ref,
@@ -9105,7 +9136,7 @@ var SelectContent = React29.forwardRef(({ className, children, position = "poppe
   }
 ) }));
 SelectContent.displayName = "SelectContent";
-var SelectLabel = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectLabel = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Label,
   {
     ref,
@@ -9117,7 +9148,7 @@ var SelectLabel = React29.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 SelectLabel.displayName = "SelectLabel";
-var SelectItem = React29.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var SelectItem = React30.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   SelectPrimitive.Item,
   {
     ref,
@@ -9135,7 +9166,7 @@ var SelectItem = React29.forwardRef(({ className, children, ...props }, ref) => 
   }
 ));
 SelectItem.displayName = "SelectItem";
-var SelectSeparator = React29.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectSeparator = React30.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Separator,
   {
     ref,
@@ -9224,7 +9255,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
       "data-theme": resolvedTheme,
       "data-pcv-fullscreen": fullscreen.full || void 0,
       style: rootStyle,
-      children
+      children: /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 300, children })
     }
   ) }) }) });
 }
@@ -9264,7 +9295,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.5.0" ;
-var PCV_BUILD = "eff25b2 \xB7 2026-12-02 15:29Z" ;
+var PCV_BUILD = "e6b0054 \xB7 2026-12-02 21:11Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9391,10 +9422,9 @@ function GlassButton({
   className
 }) {
   return /* @__PURE__ */ jsx(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title,
       onClick,
       className: cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
@@ -9576,8 +9606,10 @@ init_locale_context();
 
 // src/layouts/workstation/collapsible-sidebar.tsx
 init_utils();
+init_locale_context();
 function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60" }) {
   const [open, setOpen] = useState(defaultOpen);
+  const t = useLocale().sidebar;
   const isLeft = side === "left";
   const ChevronIcon = open ? isLeft ? ChevronLeft : ChevronRight : isLeft ? ChevronRight : ChevronLeft;
   return /* @__PURE__ */ jsxs("div", { className: cn(
@@ -9592,9 +9624,10 @@ function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60"
       open ? width : "w-0"
     ), children: open && /* @__PURE__ */ jsx("div", { className: "p-2 space-y-2 min-w-[230px]", children }) }),
     /* @__PURE__ */ jsx(
-      "button",
+      IconButton,
       {
         onClick: () => setOpen(!open),
+        label: open ? t.collapse : t.expand,
         className: cn(
           "self-center -mx-px z-10",
           "flex items-center justify-center w-5 h-10 rounded-md",
@@ -10046,7 +10079,7 @@ function AboutDialog({ onClose }) {
       children: [
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between mb-4", children: [
           /* @__PURE__ */ jsx("span", { className: "font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
-          /* @__PURE__ */ jsx("button", { onClick: onClose, title: t.close, "aria-label": t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(X, { size: 16 }) })
+          /* @__PURE__ */ jsx(IconButton, { onClick: onClose, label: t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx(X, { size: 16 }) })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsx("p", { className: "font-bold text-foreground text-base", children: t.productName }),
@@ -10224,7 +10257,7 @@ function DisplaySettingsDialog({
             onMouseDown: onDragStart,
             children: [
               /* @__PURE__ */ jsx(DialogTitle2, { children: t.title }),
-              /* @__PURE__ */ jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), title: t.close, "aria-label": t.close, children: /* @__PURE__ */ jsx(X, { size: 14 }) })
+              /* @__PURE__ */ jsx(DialogClose2, { asChild: true, onMouseDown: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsx(IconButton, { label: t.close, children: /* @__PURE__ */ jsx(X, { size: 14 }) }) })
             ]
           }
         ),
@@ -10401,6 +10434,6 @@ init_en();
 init_de();
 init_types();
 
-export { ASSET_PATHS, AboutDialog, AxisGizmo, Button, CUT_BELOW, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PICK_WINDOW, PRECISE_PICK_WINDOW, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, StoreyRail, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewLayout, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, assetUrl, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, insetRect, magnifierCrop, parseNumber, pickWindowSize, projectToInset, setAssetBase, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
+export { ASSET_PATHS, AboutDialog, AxisGizmo, Button, CUT_BELOW, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, IconButton, LocaleProvider, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PICK_WINDOW, PRECISE_PICK_WINDOW, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, StoreyRail, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Tip, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewLayout, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, assetUrl, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, insetRect, magnifierCrop, parseNumber, pickWindowSize, projectToInset, setAssetBase, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

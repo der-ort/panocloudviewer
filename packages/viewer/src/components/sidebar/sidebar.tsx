@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Camera, Layers, Ruler, Bookmark, Box } from "lucide-react";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { LayersPanel } from "./layers-panel";
@@ -49,10 +50,10 @@ export function Sidebar() {
       {/* Tab bar */}
       <div className="flex border-b border-border shrink-0">
         {TABS.map(tb => (
-          <button
+          <IconButton
             key={tb.id}
             onClick={() => setTab(tb.id)}
-            title={tb.label}
+            label={tb.label}
             className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id
                 ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px"
@@ -60,7 +61,7 @@ export function Sidebar() {
           >
             {tb.icon}
             <span className="hidden xl:block max-w-full truncate px-0.5">{tb.label}</span>
-          </button>
+          </IconButton>
         ))}
       </div>
 

@@ -6,6 +6,7 @@ import { cn, formatCoord } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 
 export function PanoPanel() {
   const { cameraAnimator, markerManager, setSelectedCamera, showMarkers, setShowMarkers } = useViewer();
@@ -109,14 +110,13 @@ export function PanoPanel() {
                 )}
               </div>
 
-              <button
+              <IconButton
                 onClick={e => { e.stopPropagation(); flyTo(cam.index); }}
-                title={t.flyTo}
-                aria-label={t.flyTo}
+                label={t.flyTo}
                 className="shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors"
               >
                 <Navigation size={11} />
-              </button>
+              </IconButton>
             </div>
           ))
         )}

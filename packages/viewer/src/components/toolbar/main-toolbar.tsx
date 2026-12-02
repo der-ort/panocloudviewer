@@ -9,6 +9,7 @@ import { ViewControls } from "./view-controls";
 import { DisplayControls, ViewModeControls } from "./display-controls";
 import { ExportTools } from "./export-tools";
 import { FullscreenIcon, useFullscreen } from "../fullscreen";
+import { IconButton } from "../../ui/icon-button";
 
 interface ToolbarSectionProps {
   label?: string;
@@ -90,17 +91,18 @@ interface ToolbarIconBtnProps {
   label?: string;
   active?: boolean;
   onClick?: () => void;
+  /** The name: aria-label and tooltip. */
   title?: string;
 }
 
 export function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarIconBtnProps) {
   return (
-    <button
-      title={title}
-      aria-label={title}
+    <IconButton
+      label={title ?? label ?? ""}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        // 32 px hit target around the 14 px icon.
+        "flex items-center justify-center gap-1 min-w-8 min-h-8 px-1.5 py-1 rounded text-xs transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active
           ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
@@ -109,6 +111,6 @@ export function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarI
     >
       {icon}
       {label && <span className="hidden xl:block">{label}</span>}
-    </button>
+    </IconButton>
   );
 }

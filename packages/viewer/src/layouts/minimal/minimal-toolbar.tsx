@@ -14,6 +14,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { IconButton } from "../../ui/icon-button";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { MinimalSettingsPopover } from "./minimal-settings-popover";
@@ -34,9 +35,8 @@ function GlassButton({
   className?: string;
 }) {
   return (
-    <button
-      title={title}
-      aria-label={title}
+    <IconButton
+      label={title}
       onClick={onClick}
       className={cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
@@ -48,7 +48,7 @@ function GlassButton({
       )}
     >
       {icon}
-    </button>
+    </IconButton>
   );
 }
 

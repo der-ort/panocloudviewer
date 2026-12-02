@@ -15,6 +15,7 @@ import { createAdapter, setAssetBase } from "@der-ort/pano-cloud-viewer-core";
 import type { Measurement, PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
+import { TooltipProvider } from "../ui/tooltip";
 import type { ViewerComponents } from "../providers/components-provider";
 
 const Viewport = lazy(() => import("./viewport").then(m => ({ default: m.Viewport })));
@@ -291,7 +292,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
             data-pcv-fullscreen={fullscreen.full || undefined}
             style={rootStyle}
           >
-            {children}
+            <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
           </div>
         </FullscreenProvider>
       </UiScaleContext.Provider>
