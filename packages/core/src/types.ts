@@ -110,6 +110,14 @@ export type UiMode = "professional" | "lite";
  */
 export type PanoEngine = "pannellum" | "photo-sphere-viewer";
 
+/** A camera pose in the cloud's own coordinates (Z up). */
+export interface ViewerView {
+  position: [number, number, number];
+  target: [number, number, number];
+  /** Default `[0, 0, 1]`. */
+  up?: [number, number, number];
+}
+
 export interface ViewerConfig {
   source: PointCloudSource;
   theme?: Theme;
@@ -138,6 +146,11 @@ export interface ViewerConfig {
   panoEngine?: PanoEngine;
   /** Show the Pannellum / PSV switch in the panorama header (default false: a developer tool). */
   showPanoEngineSwitch?: boolean;
+  /**
+   * Where the camera opens. Applied while the scan loads, so neither the load's
+   * fit nor the auto-frame flight moves away from it. Read once, at mount.
+   */
+  initialView?: ViewerView;
 }
 
 export type ActiveTool =

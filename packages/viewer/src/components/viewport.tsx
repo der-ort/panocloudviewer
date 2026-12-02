@@ -233,7 +233,20 @@ export function Viewport({ className }: ViewportProps) {
     // "Gebäude einpassen" button and the view presets.
     let frameTimer: number | undefined;
     let disposed = false;
-    loader.load("metadata.json", config.pointBudget).then(() => {
+    const loading = loader.load("metadata.json", config.pointBudget);
+    // The host's opening view, set after load() noted the camera's pose: the
+    // load sees a camera that moved while it loaded, keeps it (`keptView`) and
+    // the auto-frame below stays out of it.
+    // ponytail: a view identical to SceneManager's default pose counts as "not
+    // moved" and gets framed; nobody asks for that pose.
+    const view = config.initialView;
+    if (view) {
+      sm.camera.position.set(...view.position);
+      sm.camera.up.set(...(view.up ?? [0, 0, 1]));
+      sm.controls.target.set(...view.target);
+      sm.controls.update();
+    }
+    loading.then(() => {
       // Unmounted while loading: the cloud arrived into a disposed scene.
       if (disposed) { loader.clear(); return; }
       setPointBudget(loader.appliedBudget);

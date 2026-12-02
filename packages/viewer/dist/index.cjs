@@ -4853,7 +4853,15 @@ function Viewport({ className }) {
     sm.start();
     let frameTimer;
     let disposed = false;
-    loader.load("metadata.json", config.pointBudget).then(() => {
+    const loading = loader.load("metadata.json", config.pointBudget);
+    const view = config.initialView;
+    if (view) {
+      sm.camera.position.set(...view.position);
+      sm.camera.up.set(...view.up ?? [0, 0, 1]);
+      sm.controls.target.set(...view.target);
+      sm.controls.update();
+    }
+    loading.then(() => {
       if (disposed) {
         loader.clear();
         return;
@@ -8645,10 +8653,13 @@ function PcvRoot({ className, uiScale = 1, children }) {
     }
   ) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, children, components }) {
   const adapter = React26.useMemo(() => createAdapter(source), [source]);
   const config = React26.useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView }),
+    // initialView is read once, at mount: a new literal each render must not
+    // rebuild the config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [source, uiMode, panoEngine, showPanoEngineSwitch]
   );
   return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
@@ -8661,7 +8672,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "ad4a7a6 \xB7 2026-12-02 13:49Z" ;
+var PCV_BUILD = "b4ec806 \xB7 2026-12-02 13:52Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

@@ -9,7 +9,7 @@ import { WorkspaceLayout } from "./workspace-layout";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
 import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
-import type { PointCloudSource, UiMode, PanoEngine } from "@der-ort/pano-cloud-viewer-core";
+import type { PointCloudSource, UiMode, PanoEngine, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
 import type { ViewerComponents } from "../providers/components-provider";
@@ -128,6 +128,16 @@ export interface PanoCloudViewerProps {
    */
   uiScale?: number;
   /**
+   * Where the camera opens, in the cloud's own coordinates (Z up; `up`
+   * defaults to `[0, 0, 1]`). The scan's auto-framing does not override it.
+   * Read once, at mount: to move the camera later, use `useViewer().sceneManager`
+   * or `cameraAnimator`.
+   *
+   * @example
+   * <PanoCloudViewer source={source} initialView={{ position: [12, -40, 18], target: [12, 3, 2] }} />
+   */
+  initialView?: ViewerView;
+  /**
    * Custom UI via render prop. Receives the viewport element that must be rendered.
    * When omitted, the default WorkspaceLayout is used.
    *
@@ -227,14 +237,17 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, children, components }: PanoCloudViewerProps) {
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView }),
+    // initialView is read once, at mount: a new literal each render must not
+    // rebuild the config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [source, uiMode, panoEngine, showPanoEngineSwitch],
   );
 

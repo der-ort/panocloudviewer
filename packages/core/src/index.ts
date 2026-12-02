@@ -43,6 +43,7 @@ export type {
   DisplayPreset,
   DisplaySettings,
   ViewerConfig,
+  ViewerView,
   Theme,
   UiMode,
   PanoEngine,

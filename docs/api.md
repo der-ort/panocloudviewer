@@ -56,6 +56,7 @@ The component fills its container — give the container an explicit size.
 | `panoEngine` | `PanoEngine` (`"photo-sphere-viewer" \| "pannellum"`) | `"photo-sphere-viewer"` | Which 360° engine renders the panorama overlay. Both load lazily from CDN. Switchable at runtime via `useViewer().setPanoEngine`. |
 | `showPanoEngineSwitch` | `boolean` | `false` | Show the Pannellum / PSV switch in the panorama header. A developer tool: keep it off for customers. |
 | `uiScale` | `number` | `1` | Scales the UI **chrome only** (toolbars, tool-rail, sidebar, floating palettes, dialogs) via a `--pcv-scale` CSS variable + `zoom`. The 3D viewport/canvas stays at full resolution. Use e.g. `1.25` to enlarge controls on large displays. |
+| `initialView` | `ViewerView` (`{ position: [x,y,z]; target: [x,y,z]; up?: [x,y,z] }`) | `undefined` | Where the camera opens, in the cloud's own coordinates (Z up; `up` defaults to `[0,0,1]`). Applied while the scan loads, so neither the load's fit nor the auto-frame flight overrides it. Read once, at mount. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
 
@@ -109,10 +110,12 @@ interface ViewerConfig {
   panoEngine?: PanoEngine;
   /** Show the Pannellum / PSV switch in the panorama header (default false). */
   showPanoEngineSwitch?: boolean;
+  /** Camera pose at mount; the auto-frame keeps out of it */
+  initialView?: ViewerView;
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine` and `showPanoEngineSwitch` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch` and `initialView` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 
