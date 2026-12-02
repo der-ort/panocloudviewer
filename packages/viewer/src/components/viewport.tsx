@@ -241,12 +241,8 @@ export function Viewport({ className }: ViewportProps) {
     let frameTimer: number | undefined;
     let disposed = false;
     const load = () => {
-      const loading = loader.load("metadata.json", config.pointBudget);
-      // The host's opening view, set after load() noted the camera's pose: the
-      // load sees a camera that moved while it loaded, keeps it (`keptView`) and
-      // the auto-frame below stays out of it.
-      // ponytail: a view identical to SceneManager's default pose counts as "not
-      // moved" and gets framed; nobody asks for that pose.
+      // The host's opening view: set on every load (a retry too) and kept by
+      // the load (`keepView` → `keptView`), so the auto-frame below stays out.
       const view = config.initialView;
       if (view) {
         sm.camera.position.set(...view.position);
@@ -254,7 +250,7 @@ export function Viewport({ className }: ViewportProps) {
         sm.controls.target.set(...view.target);
         sm.controls.update();
       }
-      loading.then(() => {
+      loader.load("metadata.json", config.pointBudget, { keepView: !!view }).then(() => {
         // Unmounted while loading: the cloud arrived into a disposed scene.
         if (disposed) { loader.clear(); return; }
         setPointBudget(loader.appliedBudget);

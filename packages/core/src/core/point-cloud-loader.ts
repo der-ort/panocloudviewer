@@ -57,10 +57,13 @@ export class PointCloudLoader {
    *                    {@link PointCloudLoader.calcOptimalBudget} — no fixed cap.
    *
    * Frames the camera on the scan unless the camera moved while it loaded
-   * (see {@link keptView}). Resets point size and colour to the defaults;
-   * apply a saved display state after the promise resolves.
+   * (see {@link keptView}), or `options.keepView` says the current view is
+   * the one to keep (a host's opening view, set before the call — e.g. on a
+   * retry, where the camera already sits there and so does not "move").
+   * Resets point size and colour to the defaults; apply a saved display state
+   * after the promise resolves.
    */
-  async load(metadataPath = "metadata.json", pointBudget?: number): Promise<void> {
+  async load(metadataPath = "metadata.json", pointBudget?: number, options?: { keepView?: boolean }): Promise<void> {
     // Where the camera is now, before the first await: anything that moves it
     // before the scan arrives has set a view, and the fit must not undo it.
     const camera = this.sceneManager.camera;
@@ -164,7 +167,7 @@ export class PointCloudLoader {
 
     this.worldBox = worldBox.clone();
 
-    this.keptView = camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
+    this.keptView = !!options?.keepView || camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
     if (!worldBox.isEmpty()) {
       if (!this.keptView) this.sceneManager.fitToBox(worldBox);
 

@@ -748,10 +748,15 @@ declare class PointCloudLoader {
      *                    {@link PointCloudLoader.calcOptimalBudget} — no fixed cap.
      *
      * Frames the camera on the scan unless the camera moved while it loaded
-     * (see {@link keptView}). Resets point size and colour to the defaults;
-     * apply a saved display state after the promise resolves.
+     * (see {@link keptView}), or `options.keepView` says the current view is
+     * the one to keep (a host's opening view, set before the call — e.g. on a
+     * retry, where the camera already sits there and so does not "move").
+     * Resets point size and colour to the defaults; apply a saved display state
+     * after the promise resolves.
      */
-    load(metadataPath?: string, pointBudget?: number): Promise<void>;
+    load(metadataPath?: string, pointBudget?: number, options?: {
+        keepView?: boolean;
+    }): Promise<void>;
     /**
      * The building, not the scan: the box the camera frames. A scan's bounding box
      * also holds the street, the neighbours and stray points metres up in the sky,

@@ -134,6 +134,19 @@ describe("a load that fails", () => {
     expect(viewer.loaded).toBe(true);
   });
 
+  it("the retry keeps the host's initialView", async () => {
+    const flyTo = vi.spyOn(CameraAnimator.prototype, "flyTo");
+    const view = { position: [10, 20, 30] as [number, number, number], target: [1, 2, 3] as [number, number, number] };
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en} initialView={view}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    await act(async () => loads[0].reject(new Error("offline")));
+    await settle();
+    await click(el.querySelector('[role="alert"] button'));
+    await act(async () => loads[1].resolve());
+    await settle();
+    expect(viewer.sceneManager!.camera.position.toArray()).toEqual([10, 20, 30]);
+    expect(flyTo).not.toHaveBeenCalled();
+  });
+
   it("speaks German by default", async () => {
     const el = await mount(<PanoCloudViewer source={SOURCE}>{(vp) => vp}</PanoCloudViewer>);
     await act(async () => loads[0].reject(new Error("x")));
