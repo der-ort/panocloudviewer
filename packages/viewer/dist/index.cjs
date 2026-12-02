@@ -179,10 +179,16 @@ function newellVector(pts) {
   });
   return n3;
 }
+function setAssetBase(next) {
+  base = next ? next.replace(/\/+$/, "") : null;
+}
+function assetUrl(name) {
+  return base === null ? CDN[name] : `${base}/${exports.ASSET_PATHS[name]}`;
+}
 function loadMp4Muxer() {
   if (!_muxerPromise) {
     const runtimeImport2 = new Function("u", "return import(u)");
-    _muxerPromise = runtimeImport2("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport2(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }
@@ -280,7 +286,7 @@ function validateStoreys(input) {
   });
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
-exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
+exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     exports.SceneManager = class _SceneManager {
@@ -2169,6 +2175,24 @@ var init_dist = __esm({
         this.scene.remove(this.group);
       }
     };
+    PANNELLUM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build";
+    PSV = "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5";
+    CDN = {
+      pannellumJs: `${PANNELLUM}/pannellum.js`,
+      pannellumCss: `${PANNELLUM}/pannellum.css`,
+      /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+      psvEsm: `${PSV}/+esm`,
+      psvCss: `${PSV}/index.css`,
+      mp4Muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm"
+    };
+    exports.ASSET_PATHS = {
+      pannellumJs: "pannellum/pannellum.js",
+      pannellumCss: "pannellum/pannellum.css",
+      psvEsm: "psv/core.mjs",
+      psvCss: "psv/core.css",
+      mp4Muxer: "mp4-muxer.mjs"
+    };
+    base = null;
     VIEW_DIRECTIONS = {
       top: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) },
       front: { pos: new THREE5__namespace.Vector3(0, -1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
@@ -3980,12 +4004,12 @@ var init_data_provider = __esm({
 });
 
 // src/i18n/types.ts
-function createLocale(base, overrides) {
-  return deepMerge(base, overrides);
+function createLocale(base2, overrides) {
+  return deepMerge(base2, overrides);
 }
-function deepMerge(base, overrides) {
-  if (typeof base !== "object" || base === null) return overrides ?? base;
-  const result = { ...base };
+function deepMerge(base2, overrides) {
+  if (typeof base2 !== "object" || base2 === null) return overrides ?? base2;
+  const result = { ...base2 };
   for (const key of Object.keys(overrides)) {
     const val = overrides[key];
     result[key] = val !== void 0 && typeof val === "object" && !Array.isArray(val) ? deepMerge(result[key], val) : val;
@@ -5209,14 +5233,14 @@ function Viewport({ className }) {
       } else if (vd.phase === "height" && vd.footprintBox && vd.startClientY !== void 0) {
         const deltaY = vd.startClientY - e.clientY;
         const extent = Math.max(0.1, Math.abs(deltaY) * worldUnitsPerPixel());
-        const base = vd.baseZ ?? vd.footprintBox.min.z;
+        const base2 = vd.baseZ ?? vd.footprintBox.min.z;
         const box = vd.footprintBox.clone();
         if (deltaY >= 0) {
-          box.min.z = base;
-          box.max.z = base + extent;
+          box.min.z = base2;
+          box.max.z = base2 + extent;
         } else {
-          box.min.z = base - extent;
-          box.max.z = base;
+          box.min.z = base2 - extent;
+          box.max.z = base2;
         }
         vd.footprintBox.copy(box);
         measureRef.current?.setVolumeDraft(box);
@@ -5263,8 +5287,8 @@ function Viewport({ className }) {
       const { nx, ny } = getNDC(e);
       const endWorld = projectToPlaneZ(nx, ny, vdUp.planeZ);
       if (endWorld) {
-        const base = vdUp.baseZ ?? vdUp.planeZ;
-        const box = footprintSlab(vdUp.startWorld, endWorld, base);
+        const base2 = vdUp.baseZ ?? vdUp.planeZ;
+        const box = footprintSlab(vdUp.startWorld, endWorld, base2);
         if (!box.isEmpty()) {
           volumeDragRef.current = {
             phase: "height",
@@ -5272,7 +5296,7 @@ function Viewport({ className }) {
             planeZ: vdUp.planeZ,
             footprintBox: box,
             startClientY: e.clientY,
-            baseZ: base
+            baseZ: base2
           };
           return;
         }
@@ -7472,8 +7496,7 @@ init_locale_context();
 init_utils();
 
 // src/components/overlays/pano-engines/pannellum.ts
-var PANNELLUM_VERSION = "2.5.6";
-var CDN = `https://cdn.jsdelivr.net/npm/pannellum@${PANNELLUM_VERSION}/build`;
+init_dist();
 var pannellumPromise = null;
 function loadPannellum() {
   const w = window;
@@ -7484,13 +7507,13 @@ function loadPannellum() {
       const link = document.createElement("link");
       link.id = "pannellum-css";
       link.rel = "stylesheet";
-      link.href = `${CDN}/pannellum.css`;
+      link.href = assetUrl("pannellumCss");
       document.head.appendChild(link);
     }
     const onLoad = () => resolve(window.pannellum);
     const onError = () => {
       pannellumPromise = null;
-      reject(new Error("Failed to load Pannellum from CDN"));
+      reject(new Error(`Failed to load Pannellum from ${assetUrl("pannellumJs")}`));
     };
     const existing = document.getElementById("pannellum-js");
     if (existing) {
@@ -7504,7 +7527,7 @@ function loadPannellum() {
     }
     const script = document.createElement("script");
     script.id = "pannellum-js";
-    script.src = `${CDN}/pannellum.js`;
+    script.src = assetUrl("pannellumJs");
     script.onload = onLoad;
     script.onerror = onError;
     document.head.appendChild(script);
@@ -7538,13 +7561,11 @@ var initPannellum = async (container, camera) => {
 };
 
 // src/components/overlays/pano-engines/photo-sphere.ts
-var PSV_VERSION = "5";
-var PSV_ESM_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/+esm`;
-var PSV_CSS_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/index.css`;
+init_dist();
 var runtimeImport = new Function("u", "return import(u)");
 var psvModulePromise = null;
 function loadPsv() {
-  if (!psvModulePromise) psvModulePromise = runtimeImport(PSV_ESM_URL);
+  if (!psvModulePromise) psvModulePromise = runtimeImport(assetUrl("psvEsm"));
   return psvModulePromise;
 }
 var initPhotoSphere = async (container, camera) => {
@@ -7554,7 +7575,7 @@ var initPhotoSphere = async (container, camera) => {
     const link = document.createElement("link");
     link.id = "psv-core-css";
     link.rel = "stylesheet";
-    link.href = PSV_CSS_URL;
+    link.href = assetUrl("psvCss");
     document.head.appendChild(link);
   }
   const mod = await loadPsv();
@@ -8911,7 +8932,8 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
     }
   ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase }) {
+  if (assetBase !== void 0) setAssetBase(assetBase);
   const onLoadErrorRef = React29.useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
   const adapter = React29.useMemo(() => createAdapter(source), [source]);
@@ -8932,7 +8954,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "0d9f600 \xB7 2026-12-02 14:04Z" ;
+var PCV_BUILD = "63e5578 \xB7 2026-12-02 14:07Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -10134,6 +10156,7 @@ exports.Viewport = Viewport;
 exports.WorkspaceLayout = WorkspaceLayout;
 exports.WorkstationLayout = WorkstationLayout;
 exports.applyScene = applyScene;
+exports.assetUrl = assetUrl;
 exports.captureScene = captureScene;
 exports.cn = cn;
 exports.createAdapter = createAdapter;
@@ -10149,6 +10172,7 @@ exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
 exports.parseNumber = parseNumber;
+exports.setAssetBase = setAssetBase;
 exports.toggleVariants = toggleVariants;
 exports.useClipActions = useClipActions;
 exports.useComponents = useComponents;

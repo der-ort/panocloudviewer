@@ -1,11 +1,9 @@
 "use client";
 
+import { assetUrl } from "@der-ort/pano-cloud-viewer-core";
 import type { PanoEngineInit } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Pannellum ships no types */
-
-const PANNELLUM_VERSION = "2.5.6";
-const CDN = `https://cdn.jsdelivr.net/npm/pannellum@${PANNELLUM_VERSION}/build`;
 
 /**
  * Cached load promise that resolves only once `window.pannellum` is actually
@@ -27,14 +25,14 @@ function loadPannellum(): Promise<any> {
       const link = document.createElement("link");
       link.id = "pannellum-css";
       link.rel = "stylesheet";
-      link.href = `${CDN}/pannellum.css`;
+      link.href = assetUrl("pannellumCss");
       document.head.appendChild(link);
     }
 
     const onLoad = () => resolve((window as any).pannellum);
     const onError = () => {
       pannellumPromise = null; // allow a later retry
-      reject(new Error("Failed to load Pannellum from CDN"));
+      reject(new Error(`Failed to load Pannellum from ${assetUrl("pannellumJs")}`));
     };
 
     const existing = document.getElementById("pannellum-js") as HTMLScriptElement | null;
@@ -48,7 +46,7 @@ function loadPannellum(): Promise<any> {
 
     const script = document.createElement("script");
     script.id = "pannellum-js";
-    script.src = `${CDN}/pannellum.js`;
+    script.src = assetUrl("pannellumJs");
     script.onload = onLoad;
     script.onerror = onError;
     document.head.appendChild(script);

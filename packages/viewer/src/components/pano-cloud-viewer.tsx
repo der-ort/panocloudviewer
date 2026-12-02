@@ -10,7 +10,7 @@ import { ViewLayout } from "../layouts/view";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
 import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
-import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
+import { createAdapter, setAssetBase } from "@der-ort/pano-cloud-viewer-core";
 import type { PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
@@ -196,6 +196,15 @@ export interface PanoCloudViewerProps {
    * button either way; this is for the host's own reporting.
    */
   onLoadError?: (error: unknown) => void;
+  /**
+   * Serve the panorama engines and the MP4 muxer from here instead of
+   * jsDelivr, e.g. `"/vendor"`: `pannellum/pannellum.js`, `pannellum/pannellum.css`,
+   * `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with
+   * three inlined), `psv/core.css`, `mp4-muxer.mjs` (`ASSET_PATHS`). Omitted:
+   * the CDN. Module-wide, like `setAssetBase()`, which a host without this
+   * component calls itself.
+   */
+  assetBase?: string;
   /** Called when fullscreen turns on or off, Esc included. */
   onFullscreenChange?: (full: boolean) => void;
 }
@@ -279,7 +288,9 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase }: PanoCloudViewerProps) {
+  // Before any child can load an engine: they load on a click, after mount.
+  if (assetBase !== undefined) setAssetBase(assetBase);
   // The latest callback, behind a stable function: an inline arrow must not
   // rebuild the config on every render.
   const onLoadErrorRef = useRef(onLoadError);

@@ -2041,6 +2041,34 @@ var MeasurementManager = class {
     this.scene.remove(this.group);
   }
 };
+
+// src/assets.ts
+var PANNELLUM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build";
+var PSV = "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5";
+var CDN = {
+  pannellumJs: `${PANNELLUM}/pannellum.js`,
+  pannellumCss: `${PANNELLUM}/pannellum.css`,
+  /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+  psvEsm: `${PSV}/+esm`,
+  psvCss: `${PSV}/index.css`,
+  mp4Muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm"
+};
+var ASSET_PATHS = {
+  pannellumJs: "pannellum/pannellum.js",
+  pannellumCss: "pannellum/pannellum.css",
+  psvEsm: "psv/core.mjs",
+  psvCss: "psv/core.css",
+  mp4Muxer: "mp4-muxer.mjs"
+};
+var base = null;
+function setAssetBase(next) {
+  base = next ? next.replace(/\/+$/, "") : null;
+}
+function assetUrl(name) {
+  return base === null ? CDN[name] : `${base}/${ASSET_PATHS[name]}`;
+}
+
+// src/core/export-manager.ts
 var VIEW_DIRECTIONS = {
   top: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) },
   front: { pos: new THREE5__namespace.Vector3(0, -1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
@@ -2052,7 +2080,7 @@ var _muxerPromise = null;
 function loadMp4Muxer() {
   if (!_muxerPromise) {
     const runtimeImport = new Function("u", "return import(u)");
-    _muxerPromise = runtimeImport("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }
@@ -3780,6 +3808,7 @@ function validateStoreys(input) {
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
 
+exports.ASSET_PATHS = ASSET_PATHS;
 exports.AxisGizmo = AxisGizmo;
 exports.CUT_BELOW = CUT_BELOW;
 exports.CameraAnimator = CameraAnimator;
@@ -3797,6 +3826,7 @@ exports.PresentationManager = PresentationManager;
 exports.S3SourceAdapter = S3SourceAdapter;
 exports.STOREY_CUT_NAME = STOREY_CUT_NAME;
 exports.SceneManager = SceneManager;
+exports.assetUrl = assetUrl;
 exports.captureScene = captureScene;
 exports.createAdapter = createAdapter;
 exports.cutRange = cutRange;
@@ -3809,6 +3839,7 @@ exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
 exports.parseNumber = parseNumber;
+exports.setAssetBase = setAssetBase;
 exports.validateStoreys = validateStoreys;
 //# sourceMappingURL=index.cjs.map
 //# sourceMappingURL=index.cjs.map

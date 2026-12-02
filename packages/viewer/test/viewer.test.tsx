@@ -6,6 +6,8 @@ import { act } from "react";
 import { WorkspaceLayout } from "../src/components/workspace-layout";
 import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
+import { setAssetBase } from "@der-ort/pano-cloud-viewer-core";
+import { initPannellum } from "../src/components/overlays/pano-engines/pannellum";
 import { click, render, SOURCE } from "./render";
 
 // The layouts mount the Viewport: give it a core without WebGL.
@@ -112,5 +114,15 @@ describe('uiMode "view"', () => {
     const el = await render(<PanoCloudViewer source={SOURCE} uiMode="view">{() => <p>mine</p>}</PanoCloudViewer>);
     expect(el.querySelectorAll("button")).toHaveLength(0);
     expect(el.textContent).toBe("mine");
+  });
+});
+
+describe("assetBase", () => {
+  it("loads the panorama engine from the host's copy", async () => {
+    await render(<PanoCloudViewer source={SOURCE} assetBase="/vendor">{() => null}</PanoCloudViewer>);
+    void initPannellum(document.createElement("div"), { name: "p", index: 0, image: "p.jpg" }).catch(() => {});
+    expect(document.querySelector<HTMLScriptElement>("#pannellum-js")!.getAttribute("src")).toBe("/vendor/pannellum/pannellum.js");
+    expect(document.querySelector<HTMLLinkElement>("#pannellum-css")!.getAttribute("href")).toBe("/vendor/pannellum/pannellum.css");
+    setAssetBase(null);
   });
 });

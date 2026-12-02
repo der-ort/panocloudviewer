@@ -1,19 +1,18 @@
 "use client";
 
+import { assetUrl } from "@der-ort/pano-cloud-viewer-core";
 import type { PanoEngineInit } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- PSV is loaded at runtime from CDN, untyped here */
 
-const PSV_VERSION = "5";
-/**
- * jsDelivr's `+esm` endpoint rewrites the package's bare `three` import to a
- * resolved CDN ESM URL, so PSV pulls its OWN Three.js (currently ^0.184) without
- * an importmap and without clashing with the viewer's pinned three@0.170. The
- * panorama overlay is a fully separate scene, so two Three.js copies coexisting
- * is fine.
+/*
+ * jsDelivr's `+esm` endpoint (core `assetUrl("psvEsm")`) rewrites the package's
+ * bare `three` import to a resolved CDN ESM URL, so PSV pulls its OWN Three.js
+ * (currently ^0.184) without an importmap and without clashing with the
+ * viewer's pinned three@0.170. The panorama overlay is a fully separate scene,
+ * so two Three.js copies coexisting is fine. A host's own copy under its asset
+ * base must be bundled the same way.
  */
-const PSV_ESM_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/+esm`;
-const PSV_CSS_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/index.css`;
 
 /**
  * Runtime dynamic import that is opaque to the bundler. Using `new Function`
@@ -24,7 +23,7 @@ const runtimeImport = new Function("u", "return import(u)") as (url: string) => 
 
 let psvModulePromise: Promise<any> | null = null;
 function loadPsv(): Promise<any> {
-  if (!psvModulePromise) psvModulePromise = runtimeImport(PSV_ESM_URL);
+  if (!psvModulePromise) psvModulePromise = runtimeImport(assetUrl("psvEsm"));
   return psvModulePromise;
 }
 
@@ -39,7 +38,7 @@ export const initPhotoSphere: PanoEngineInit = async (container, camera) => {
     const link = document.createElement("link");
     link.id = "psv-core-css";
     link.rel = "stylesheet";
-    link.href = PSV_CSS_URL;
+    link.href = assetUrl("psvCss");
     document.head.appendChild(link);
   }
 

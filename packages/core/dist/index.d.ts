@@ -1303,6 +1303,30 @@ declare function captureScene(name: string, cameraPos: {
     z: number;
 }): Omit<ViewerScene, "id" | "createdAt">;
 
+declare const CDN: {
+    pannellumJs: string;
+    pannellumCss: string;
+    /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+    psvEsm: string;
+    psvCss: string;
+    mp4Muxer: string;
+};
+type AssetName = keyof typeof CDN;
+/**
+ * The files under an asset base. `psv/core.mjs` must be a browser-ready ESM
+ * bundle with three inlined (what jsDelivr's `+esm` serves), not the npm
+ * package's entry, whose bare `three` import a browser cannot resolve.
+ */
+declare const ASSET_PATHS: Record<AssetName, string>;
+/**
+ * Load the engines from `base` (e.g. `"/vendor"`) in the {@link ASSET_PATHS}
+ * layout; `null` goes back to the CDN. Set it before the first panorama opens
+ * or video records: a module that has loaded stays loaded.
+ */
+declare function setAssetBase(next: string | null | undefined): void;
+/** Where `name` loads from now. */
+declare function assetUrl(name: AssetName): string;
+
 /**
  * The language numbers are written in when a caller names none: German, the
  * product's default (1.234,56). Pass a BCP 47 tag ("en-US") for another.
@@ -1332,4 +1356,4 @@ declare function formatCoord(x: number, y: number, z: number, decimals?: number,
 /** Export measurements as a CSV string */
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
-export { type ActiveTool, AxisGizmo, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, type Storey, type StoreysConfig, type StoreysResult, type Theme, type UiMode, type ViewerConfig, type ViewerScene, type ViewerView, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, validateStoreys };
+export { ASSET_PATHS, type ActiveTool, type AssetName, AxisGizmo, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, type Storey, type StoreysConfig, type StoreysResult, type Theme, type UiMode, type ViewerConfig, type ViewerScene, type ViewerView, assetUrl, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, setAssetBase, validateStoreys };

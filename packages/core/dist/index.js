@@ -2019,6 +2019,34 @@ var MeasurementManager = class {
     this.scene.remove(this.group);
   }
 };
+
+// src/assets.ts
+var PANNELLUM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build";
+var PSV = "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5";
+var CDN = {
+  pannellumJs: `${PANNELLUM}/pannellum.js`,
+  pannellumCss: `${PANNELLUM}/pannellum.css`,
+  /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+  psvEsm: `${PSV}/+esm`,
+  psvCss: `${PSV}/index.css`,
+  mp4Muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm"
+};
+var ASSET_PATHS = {
+  pannellumJs: "pannellum/pannellum.js",
+  pannellumCss: "pannellum/pannellum.css",
+  psvEsm: "psv/core.mjs",
+  psvCss: "psv/core.css",
+  mp4Muxer: "mp4-muxer.mjs"
+};
+var base = null;
+function setAssetBase(next) {
+  base = next ? next.replace(/\/+$/, "") : null;
+}
+function assetUrl(name) {
+  return base === null ? CDN[name] : `${base}/${ASSET_PATHS[name]}`;
+}
+
+// src/core/export-manager.ts
 var VIEW_DIRECTIONS = {
   top: { pos: new THREE5.Vector3(0, 0, 1), up: new THREE5.Vector3(0, 1, 0) },
   front: { pos: new THREE5.Vector3(0, -1, 0), up: new THREE5.Vector3(0, 0, 1) },
@@ -2030,7 +2058,7 @@ var _muxerPromise = null;
 function loadMp4Muxer() {
   if (!_muxerPromise) {
     const runtimeImport = new Function("u", "return import(u)");
-    _muxerPromise = runtimeImport("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }
@@ -3758,6 +3786,6 @@ function validateStoreys(input) {
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
 
-export { AxisGizmo, CUT_BELOW, CameraAnimator, ClipManager, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, ElectronSourceAdapter, ExportManager, MagnifierRenderer, MarkerManager, MeasurementManager, PointCloudLoader, PresentationManager, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, validateStoreys };
+export { ASSET_PATHS, AxisGizmo, CUT_BELOW, CameraAnimator, ClipManager, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, ElectronSourceAdapter, ExportManager, MagnifierRenderer, MarkerManager, MeasurementManager, PointCloudLoader, PresentationManager, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, assetUrl, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, setAssetBase, validateStoreys };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
