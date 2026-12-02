@@ -13,6 +13,337 @@ import * as TogglePrimitive from '@radix-ui/react-toggle';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { ClassValue } from 'clsx';
 
+/**
+ * Manages 6 face-center handles for interactive Box3 resizing, rendered as
+ * outward-pointing AXIS ARROWS (shaft + cone) mounted on each face — drag an
+ * arrow to push/pull that face. Each arrow carries an invisible grab sphere as
+ * its hitbox, kept deliberately tight so the rotation rings never contend with it.
+ */
+declare class FaceHandleController {
+    private scene;
+    private camera;
+    private domElement;
+    private handles;
+    private box;
+    private onChange;
+    private drag;
+    private hoveredHandle;
+    private raycaster;
+    private group;
+    private disposed;
+    /** Orientation of the box (full 3-axis rotation). */
+    private _quaternion;
+    constructor(scene: THREE.Scene, camera: THREE.Camera, domElement: HTMLElement);
+    private shaftGeometry;
+    private coneGeometry;
+    private grabGeometry;
+    /** One invisible material shared by all grab spheres. */
+    private grabMaterial;
+    private createHandles;
+    attach(box: THREE.Box3, onChange: (box: THREE.Box3) => void): void;
+    /** Set the box's orientation (full 3-axis) so handles follow it. */
+    setQuaternion(q: THREE.Quaternion): void;
+    detach(): void;
+    isAttached(): boolean;
+    /** Show/hide the whole handle group without detaching (keeps box binding). */
+    setGroupVisible(visible: boolean): void;
+    isDragging(): boolean;
+    getHandleMeshes(): THREE.Mesh[];
+    /** Mount each arrow on its face of the current box (size: see fitToScreen). */
+    updatePositions(): void;
+    /**
+     * One size on screen, whatever the box: sized to the box diagonal, the
+     * arrows grew with every resize and turned into blobs on a room-sized box.
+     * Each arrow stands a few pixels off its face, pointing outward.
+     */
+    private fitToScreen;
+    /**
+     * Try to start a drag. Call on pointerdown.
+     * Returns true if a handle was grabbed (caller should disable orbit controls).
+     */
+    onPointerDown(clientX: number, clientY: number): boolean;
+    /** World-space unit vector for a box-local face axis, rotated by the box orientation. */
+    private worldAxisFor;
+    /** Update the box during a drag. Call on pointermove. */
+    onPointerMove(clientX: number, clientY: number): void;
+    /** End the drag. Call on pointerup. */
+    onPointerUp(): void;
+    /** Update hover highlight. Call on pointermove when not dragging. */
+    updateHover(clientX: number, clientY: number): void;
+    dispose(): void;
+    private hitTest;
+    private setRaycasterFromClient;
+    private setHandleColor;
+}
+
+/**
+ * Three quarter-circle rotation handles for the clip box, replacing the stock
+ * TransformControls rotate gizmo. The stock gizmo's invisible picker tori span
+ * (nearly) the full circle, so its hitboxes constantly overlapped the resize
+ * handles — here the hitbox is a fat torus over EXACTLY the visible quarter,
+ * so the rings can never grab a drag outside what the user sees.
+ *
+ * The three quarters meet at the box's +X/+Y/+Z corner region (Blender-style
+ * corner triad): X-ring spans +Y→+Z, Y-ring +Z→+X, Z-ring +X→+Y. They follow
+ * the box's position and orientation, but keep one size on screen: sized to
+ * the box, they grew with every resize and dwarfed a room-sized box.
+ */
+declare class RotationRingController {
+    private scene;
+    private camera;
+    private domElement;
+    private group;
+    private rings;
+    private raycaster;
+    private drag;
+    private hovered;
+    private onRotate;
+    private center;
+    private quaternion;
+    private attached;
+    constructor(scene: THREE.Scene, camera: THREE.Camera, domElement: HTMLElement);
+    private buildRings;
+    /** Show the rings on a box and receive the new orientation while dragging. */
+    attach(box: THREE.Box3, quaternion: THREE.Quaternion, onRotate: (q: THREE.Quaternion) => void): void;
+    detach(): void;
+    isAttached(): boolean;
+    isDragging(): boolean;
+    /** Show/hide without detaching (outline toggle). */
+    setGroupVisible(visible: boolean): void;
+    /** Follow the box: center and orientation (the radius is set per frame). */
+    updatePose(box: THREE.Box3, quaternion: THREE.Quaternion): void;
+    /** Try to start a rotation drag. Returns true if an arc was grabbed. */
+    onPointerDown(clientX: number, clientY: number): boolean;
+    /** Rotate while dragging: signed angle between start and current plane vector. */
+    onPointerMove(clientX: number, clientY: number): void;
+    onPointerUp(): void;
+    /** Hover highlight. Call on pointermove when not dragging. */
+    updateHover(clientX: number, clientY: number): void;
+    private setHover;
+    private hitTest;
+    private setRay;
+    dispose(): void;
+}
+
+type ClipMode = "outside" | "inside";
+interface ClipBoxEntry {
+    id: string;
+    name: string;
+    box: THREE.Box3;
+    mode: ClipMode;
+    visible: boolean;
+    /** Box orientation (full 3-axis rotation). Defaults to identity. */
+    quaternion: THREE.Quaternion;
+}
+/** Manages multiple named clip boxes with TransformControls support */
+declare class ClipManager {
+    private sm;
+    private entries;
+    private helpers;
+    private fills;
+    private draftHelper;
+    private selectedId;
+    /** Move gizmo (translate arrows at the box center) — three.js TransformControls. */
+    private tcMove;
+    private pivot;
+    /** Face-mounted resize arrows (scaling). */
+    private _faceHandles;
+    /** Quarter-circle rotation arcs (custom — exact hitboxes, see RotationRingController). */
+    private _rotRings;
+    /** Active transform mode for the selected box (move / scale / rotate). */
+    private _transformMode;
+    /** Global clipping enable flag. When false, boxes stay visible but no clipping is applied. */
+    private _enabled;
+    /** Whether box outlines / fills / handles render at all (off = clean screenshots). */
+    private _outlinesVisible;
+    onChange?: (boxes: ClipBoxEntry[]) => void;
+    onSelectChange?: (id: string | null) => void;
+    constructor(sm: SceneManager);
+    /** Look up a box entry by id. */
+    private entryOf;
+    /**
+     * Remove a Box3Helper from the scene and dispose BOTH its geometry and its
+     * internally-created LineBasicMaterial. Box3Helper owns its material, so
+     * disposing only the geometry (the easy-to-forget half) leaks it.
+     */
+    private disposeBox3Helper;
+    /** Remove the invisible transform pivot mesh and dispose its geometry + material. */
+    private disposePivot;
+    /** In-flight init promise — guards against concurrent selectBox() double-init. */
+    private _initTcPromise;
+    private initTransformControls;
+    private _doInitTransformControls;
+    /**
+     * Strip the translate gizmo's two-axis PLANE quads (children named XY/YZ/XZ)
+     * so only the single-axis arrows and the center handle remain — the rotation
+     * arcs occupy the mid-region instead. Hiding is NOT enough: the gizmo's
+     * updateMatrixWorld forces `visible = true` on every handle each frame, so
+     * the quads must be REMOVED from both the visible gizmo and the invisible
+     * picker trees. Names are non-unique — collect first, then remove.
+     */
+    private _removePlaneHandles;
+    /** Whether the translate gizmo is mid-drag (viewport uses this for ordering). */
+    isGizmoDragging(): boolean;
+    /**
+     * Force the TransformControls gizmos to render on top of the point cloud.
+     * The gizmos use default materials (depthTest=true, renderOrder=0) so they are
+     * occluded by the dense cloud. Traverse each gizmo tree and disable depth
+     * testing so the arrows/rings draw through.
+     */
+    private _raiseGizmo;
+    /**
+     * Build an axis-aligned box centered on the current view target, sized to sit
+     * comfortably INSIDE the viewport at the current camera distance, then clamped
+     * to the cloud bounds. This replaces the old behavior of spanning the whole
+     * world box, which routinely extended far outside the viewport (and dwarfed
+     * the resize handles). The result is always fully visible and easy to grab.
+     */
+    makeViewportBox(worldBox?: THREE.Box3): THREE.Box3;
+    /**
+     * Add a clip box sized to fit the current viewport (see {@link makeViewportBox}).
+     * Preferred over `addBox(worldBox.clone())` for the "create default box" action.
+     */
+    addDefaultBox(worldBox?: THREE.Box3, name?: string): ClipBoxEntry;
+    addBox(box: THREE.Box3, name?: string): ClipBoxEntry;
+    selectBox(id: string | null): Promise<void>;
+    /**
+     * @deprecated All handle sets (move / scale / rotate) now show simultaneously
+     * — there are no modes to switch. Kept as a no-op for API compatibility.
+     */
+    setTransformMode(_mode: "translate" | "scale" | "rotate"): void;
+    /** @deprecated See {@link setTransformMode}. Always returns "scale". */
+    getTransformMode(): "translate" | "scale" | "rotate";
+    /** Get the face handle controller (for viewport event forwarding) */
+    get faceHandles(): FaceHandleController | null;
+    /** Get the rotation-ring controller (for viewport event forwarding). */
+    get rotationRings(): RotationRingController | null;
+    /** Attach the face-resize handles to the selected box with the sync callback. */
+    private _attachFaceHandles;
+    /**
+     * Attach ALL handle sets to the selected box at once — no mode switching:
+     * - translate arrows at the center (TransformControls),
+     * - 6 face-mounted resize arrows (scaling),
+     * - 3 quarter-circle rotation arcs whose hitboxes match the visible arcs
+     *   exactly, so they cannot contend with the resize arrows.
+     */
+    private _showSelectionHandles;
+    /** Detach every selection handle set: translate gizmo, resize arrows, rotation arcs. */
+    private _detachHandles;
+    /**
+     * Reset a box's orientation back to axis-aligned (identity rotation). Targets
+     * the given box, or the selected one when omitted.
+     */
+    resetRotation(id?: string): void;
+    removeBox(id: string): void;
+    setBoxMode(id: string, mode: ClipMode): void;
+    /**
+     * Set the clip mode for ALL boxes at once. potree-core only supports a single
+     * global clip mode, so boxes must never diverge — use this instead of
+     * per-box setBoxMode when changing the effective mode.
+     */
+    setModeAll(mode: ClipMode): void;
+    /**
+     * Globally enable/disable clipping without removing any boxes. When disabled,
+     * boxes remain visible as wireframes/fills but no actual clipping is applied.
+     */
+    setEnabled(enabled: boolean): void;
+    isEnabled(): boolean;
+    /**
+     * Whether a world-space point survives the current clipping (i.e. is part of
+     * the kept/visible region). Used to cull out-of-bounds panorama markers and to
+     * reject picks on clipped-away points. Returns true when clipping is off or
+     * there are no visible boxes.
+     */
+    isPointVisible(p: THREE.Vector3): boolean;
+    /** Point-in-(rotated)-box test using the entry's center, size and quaternion. */
+    private _pointInBox;
+    /**
+     * Globally show/hide ALL box outlines, fills, handles and gizmos WITHOUT
+     * affecting clipping — clipping stays active so you keep the cropped view but
+     * get a clean image (e.g. for screenshots). Per-box visibility still applies
+     * when outlines are on.
+     */
+    setOutlinesVisible(visible: boolean): void;
+    areOutlinesVisible(): boolean;
+    /** Apply the global outline flag (and per-box visibility) to all scene objects. */
+    private _applyOutlineVisibility;
+    setBoxVisible(id: string, visible: boolean): void;
+    renameBox(id: string, name: string): void;
+    getBoxes(): ClipBoxEntry[];
+    getSelectedId(): string | null;
+    hasBox(): boolean;
+    /** Draft box — live drag preview, no clip applied */
+    setDraft(box: THREE.Box3 | null): void;
+    clear(): void;
+    dispose(): void;
+    private syncFromPivot;
+    /**
+     * Set wireframe color: selected → bright yellow; deselected → black so the
+     * inactive crop boxes recede (and read cleanly on light point clouds).
+     */
+    private _highlightHelper;
+    private updateHelper;
+    /**
+     * Push the boxes to every loaded cloud's material. Every mutation does this;
+     * call it yourself after loading a cloud, which arrives without them.
+     */
+    applyAll(): void;
+}
+
+/**
+ * Storeys: which height of a scan is which floor, and the horizontal cut that
+ * shows one of them. Same rules as the platform's `storeys.ts` (its Zod schema
+ * and `cutRange`), so a `storeys.json` from data-prep validates the same here.
+ *
+ * `elevation` is the finished-floor height in the cloud's OWN coordinates — the
+ * z the camera and clip boxes speak. `index` is the label the rail shows.
+ */
+interface Storey {
+    index: number;
+    elevation: number;
+    name?: string;
+}
+interface StoreysConfig {
+    storeys: Storey[];
+    /** Metres the cut reaches above a storey's floor, 0–10. Default {@link DEFAULT_OFFSET_ABOVE}. */
+    offsetAbove?: number;
+}
+declare const DEFAULT_OFFSET_ABOVE = 1;
+/**
+ * How far below a storey level the cut reaches, so the floor itself — the
+ * points scanned on the slab — stays in view. Not a setting: the floor is the plan.
+ */
+declare const CUT_BELOW = 0.3;
+/** The clip box the storey cut owns, told apart from a person's own by this name. */
+declare const STOREY_CUT_NAME = "storey-cut";
+/** The z-range kept for a storey: a little below the floor, `offsetAbove` over it. */
+declare function cutRange(elevation: number, offsetAbove: number): [number, number];
+/**
+ * Cut the cloud to one storey, or take the cut away (`elevation` null). The
+ * cut is an ordinary clip box named {@link STOREY_CUT_NAME} spanning the whole
+ * plan (the world box padded 1 m in x/y); only that box is replaced, a box the
+ * person drew stays. The camera does not move.
+ *
+ * Sets every box to "outside" (keep what is inside): potree-core has one clip
+ * mode for all boxes, so a person's "inside" box follows. Visible boxes in
+ * "outside" mode keep their union, so a person's own box shows through the cut.
+ */
+declare function cutToStorey(clipManager: ClipManager, worldBox: THREE.Box3, elevation: number | null, offsetAbove?: number): void;
+type StoreysResult = {
+    ok: true;
+    value: Required<Pick<StoreysConfig, "offsetAbove">> & StoreysConfig;
+} | {
+    ok: false;
+    issues: string[];
+};
+/**
+ * Check storeys the way the platform's `storeysSchema` does: 1–60 storeys,
+ * integer index in −20…200 used once, finite elevation rising storey by
+ * storey, optional name 1–80 characters after trimming, offsetAbove 0–10
+ * (default 1). Returns the cleaned value (names trimmed) or the issues.
+ */
+declare function validateStoreys(input: unknown): StoreysResult;
+
 interface S3Source {
     type: "s3";
     /** Base URL for all point cloud files, ending with "/" */
@@ -134,6 +465,12 @@ interface ViewerConfig {
      * fit nor the auto-frame flight moves away from it. Read once, at mount.
      */
     initialView?: ViewerView;
+    /**
+     * The scan's storeys: the layouts show a rail that cuts the cloud to one of
+     * them (`cutToStorey`). Checked with `validateStoreys`; invalid storeys show
+     * no rail and a console warning.
+     */
+    storeys?: StoreysConfig;
 }
 type ActiveTool = "none" | "measure-point" | "measure-distance" | "measure-height" | "measure-area" | "measure-volume" | "measure-angle" | "measure-profile" | "section-box" | "section-plane" | "annotate";
 type NavigationMode = "orbit" | "free" | "pan";
@@ -806,283 +1143,6 @@ declare class ExportManager {
 }
 
 /**
- * Manages 6 face-center handles for interactive Box3 resizing, rendered as
- * outward-pointing AXIS ARROWS (shaft + cone) mounted on each face — drag an
- * arrow to push/pull that face. Each arrow carries an invisible grab sphere as
- * its hitbox, kept deliberately tight so the rotation rings never contend with it.
- */
-declare class FaceHandleController {
-    private scene;
-    private camera;
-    private domElement;
-    private handles;
-    private box;
-    private onChange;
-    private drag;
-    private hoveredHandle;
-    private raycaster;
-    private group;
-    private disposed;
-    /** Orientation of the box (full 3-axis rotation). */
-    private _quaternion;
-    constructor(scene: THREE.Scene, camera: THREE.Camera, domElement: HTMLElement);
-    private shaftGeometry;
-    private coneGeometry;
-    private grabGeometry;
-    /** One invisible material shared by all grab spheres. */
-    private grabMaterial;
-    private createHandles;
-    attach(box: THREE.Box3, onChange: (box: THREE.Box3) => void): void;
-    /** Set the box's orientation (full 3-axis) so handles follow it. */
-    setQuaternion(q: THREE.Quaternion): void;
-    detach(): void;
-    isAttached(): boolean;
-    /** Show/hide the whole handle group without detaching (keeps box binding). */
-    setGroupVisible(visible: boolean): void;
-    isDragging(): boolean;
-    getHandleMeshes(): THREE.Mesh[];
-    /** Mount each arrow on its face of the current box (size: see fitToScreen). */
-    updatePositions(): void;
-    /**
-     * One size on screen, whatever the box: sized to the box diagonal, the
-     * arrows grew with every resize and turned into blobs on a room-sized box.
-     * Each arrow stands a few pixels off its face, pointing outward.
-     */
-    private fitToScreen;
-    /**
-     * Try to start a drag. Call on pointerdown.
-     * Returns true if a handle was grabbed (caller should disable orbit controls).
-     */
-    onPointerDown(clientX: number, clientY: number): boolean;
-    /** World-space unit vector for a box-local face axis, rotated by the box orientation. */
-    private worldAxisFor;
-    /** Update the box during a drag. Call on pointermove. */
-    onPointerMove(clientX: number, clientY: number): void;
-    /** End the drag. Call on pointerup. */
-    onPointerUp(): void;
-    /** Update hover highlight. Call on pointermove when not dragging. */
-    updateHover(clientX: number, clientY: number): void;
-    dispose(): void;
-    private hitTest;
-    private setRaycasterFromClient;
-    private setHandleColor;
-}
-
-/**
- * Three quarter-circle rotation handles for the clip box, replacing the stock
- * TransformControls rotate gizmo. The stock gizmo's invisible picker tori span
- * (nearly) the full circle, so its hitboxes constantly overlapped the resize
- * handles — here the hitbox is a fat torus over EXACTLY the visible quarter,
- * so the rings can never grab a drag outside what the user sees.
- *
- * The three quarters meet at the box's +X/+Y/+Z corner region (Blender-style
- * corner triad): X-ring spans +Y→+Z, Y-ring +Z→+X, Z-ring +X→+Y. They follow
- * the box's position and orientation, but keep one size on screen: sized to
- * the box, they grew with every resize and dwarfed a room-sized box.
- */
-declare class RotationRingController {
-    private scene;
-    private camera;
-    private domElement;
-    private group;
-    private rings;
-    private raycaster;
-    private drag;
-    private hovered;
-    private onRotate;
-    private center;
-    private quaternion;
-    private attached;
-    constructor(scene: THREE.Scene, camera: THREE.Camera, domElement: HTMLElement);
-    private buildRings;
-    /** Show the rings on a box and receive the new orientation while dragging. */
-    attach(box: THREE.Box3, quaternion: THREE.Quaternion, onRotate: (q: THREE.Quaternion) => void): void;
-    detach(): void;
-    isAttached(): boolean;
-    isDragging(): boolean;
-    /** Show/hide without detaching (outline toggle). */
-    setGroupVisible(visible: boolean): void;
-    /** Follow the box: center and orientation (the radius is set per frame). */
-    updatePose(box: THREE.Box3, quaternion: THREE.Quaternion): void;
-    /** Try to start a rotation drag. Returns true if an arc was grabbed. */
-    onPointerDown(clientX: number, clientY: number): boolean;
-    /** Rotate while dragging: signed angle between start and current plane vector. */
-    onPointerMove(clientX: number, clientY: number): void;
-    onPointerUp(): void;
-    /** Hover highlight. Call on pointermove when not dragging. */
-    updateHover(clientX: number, clientY: number): void;
-    private setHover;
-    private hitTest;
-    private setRay;
-    dispose(): void;
-}
-
-type ClipMode = "outside" | "inside";
-interface ClipBoxEntry {
-    id: string;
-    name: string;
-    box: THREE.Box3;
-    mode: ClipMode;
-    visible: boolean;
-    /** Box orientation (full 3-axis rotation). Defaults to identity. */
-    quaternion: THREE.Quaternion;
-}
-/** Manages multiple named clip boxes with TransformControls support */
-declare class ClipManager {
-    private sm;
-    private entries;
-    private helpers;
-    private fills;
-    private draftHelper;
-    private selectedId;
-    /** Move gizmo (translate arrows at the box center) — three.js TransformControls. */
-    private tcMove;
-    private pivot;
-    /** Face-mounted resize arrows (scaling). */
-    private _faceHandles;
-    /** Quarter-circle rotation arcs (custom — exact hitboxes, see RotationRingController). */
-    private _rotRings;
-    /** Active transform mode for the selected box (move / scale / rotate). */
-    private _transformMode;
-    /** Global clipping enable flag. When false, boxes stay visible but no clipping is applied. */
-    private _enabled;
-    /** Whether box outlines / fills / handles render at all (off = clean screenshots). */
-    private _outlinesVisible;
-    onChange?: (boxes: ClipBoxEntry[]) => void;
-    onSelectChange?: (id: string | null) => void;
-    constructor(sm: SceneManager);
-    /** Look up a box entry by id. */
-    private entryOf;
-    /**
-     * Remove a Box3Helper from the scene and dispose BOTH its geometry and its
-     * internally-created LineBasicMaterial. Box3Helper owns its material, so
-     * disposing only the geometry (the easy-to-forget half) leaks it.
-     */
-    private disposeBox3Helper;
-    /** Remove the invisible transform pivot mesh and dispose its geometry + material. */
-    private disposePivot;
-    /** In-flight init promise — guards against concurrent selectBox() double-init. */
-    private _initTcPromise;
-    private initTransformControls;
-    private _doInitTransformControls;
-    /**
-     * Strip the translate gizmo's two-axis PLANE quads (children named XY/YZ/XZ)
-     * so only the single-axis arrows and the center handle remain — the rotation
-     * arcs occupy the mid-region instead. Hiding is NOT enough: the gizmo's
-     * updateMatrixWorld forces `visible = true` on every handle each frame, so
-     * the quads must be REMOVED from both the visible gizmo and the invisible
-     * picker trees. Names are non-unique — collect first, then remove.
-     */
-    private _removePlaneHandles;
-    /** Whether the translate gizmo is mid-drag (viewport uses this for ordering). */
-    isGizmoDragging(): boolean;
-    /**
-     * Force the TransformControls gizmos to render on top of the point cloud.
-     * The gizmos use default materials (depthTest=true, renderOrder=0) so they are
-     * occluded by the dense cloud. Traverse each gizmo tree and disable depth
-     * testing so the arrows/rings draw through.
-     */
-    private _raiseGizmo;
-    /**
-     * Build an axis-aligned box centered on the current view target, sized to sit
-     * comfortably INSIDE the viewport at the current camera distance, then clamped
-     * to the cloud bounds. This replaces the old behavior of spanning the whole
-     * world box, which routinely extended far outside the viewport (and dwarfed
-     * the resize handles). The result is always fully visible and easy to grab.
-     */
-    makeViewportBox(worldBox?: THREE.Box3): THREE.Box3;
-    /**
-     * Add a clip box sized to fit the current viewport (see {@link makeViewportBox}).
-     * Preferred over `addBox(worldBox.clone())` for the "create default box" action.
-     */
-    addDefaultBox(worldBox?: THREE.Box3, name?: string): ClipBoxEntry;
-    addBox(box: THREE.Box3, name?: string): ClipBoxEntry;
-    selectBox(id: string | null): Promise<void>;
-    /**
-     * @deprecated All handle sets (move / scale / rotate) now show simultaneously
-     * — there are no modes to switch. Kept as a no-op for API compatibility.
-     */
-    setTransformMode(_mode: "translate" | "scale" | "rotate"): void;
-    /** @deprecated See {@link setTransformMode}. Always returns "scale". */
-    getTransformMode(): "translate" | "scale" | "rotate";
-    /** Get the face handle controller (for viewport event forwarding) */
-    get faceHandles(): FaceHandleController | null;
-    /** Get the rotation-ring controller (for viewport event forwarding). */
-    get rotationRings(): RotationRingController | null;
-    /** Attach the face-resize handles to the selected box with the sync callback. */
-    private _attachFaceHandles;
-    /**
-     * Attach ALL handle sets to the selected box at once — no mode switching:
-     * - translate arrows at the center (TransformControls),
-     * - 6 face-mounted resize arrows (scaling),
-     * - 3 quarter-circle rotation arcs whose hitboxes match the visible arcs
-     *   exactly, so they cannot contend with the resize arrows.
-     */
-    private _showSelectionHandles;
-    /** Detach every selection handle set: translate gizmo, resize arrows, rotation arcs. */
-    private _detachHandles;
-    /**
-     * Reset a box's orientation back to axis-aligned (identity rotation). Targets
-     * the given box, or the selected one when omitted.
-     */
-    resetRotation(id?: string): void;
-    removeBox(id: string): void;
-    setBoxMode(id: string, mode: ClipMode): void;
-    /**
-     * Set the clip mode for ALL boxes at once. potree-core only supports a single
-     * global clip mode, so boxes must never diverge — use this instead of
-     * per-box setBoxMode when changing the effective mode.
-     */
-    setModeAll(mode: ClipMode): void;
-    /**
-     * Globally enable/disable clipping without removing any boxes. When disabled,
-     * boxes remain visible as wireframes/fills but no actual clipping is applied.
-     */
-    setEnabled(enabled: boolean): void;
-    isEnabled(): boolean;
-    /**
-     * Whether a world-space point survives the current clipping (i.e. is part of
-     * the kept/visible region). Used to cull out-of-bounds panorama markers and to
-     * reject picks on clipped-away points. Returns true when clipping is off or
-     * there are no visible boxes.
-     */
-    isPointVisible(p: THREE.Vector3): boolean;
-    /** Point-in-(rotated)-box test using the entry's center, size and quaternion. */
-    private _pointInBox;
-    /**
-     * Globally show/hide ALL box outlines, fills, handles and gizmos WITHOUT
-     * affecting clipping — clipping stays active so you keep the cropped view but
-     * get a clean image (e.g. for screenshots). Per-box visibility still applies
-     * when outlines are on.
-     */
-    setOutlinesVisible(visible: boolean): void;
-    areOutlinesVisible(): boolean;
-    /** Apply the global outline flag (and per-box visibility) to all scene objects. */
-    private _applyOutlineVisibility;
-    setBoxVisible(id: string, visible: boolean): void;
-    renameBox(id: string, name: string): void;
-    getBoxes(): ClipBoxEntry[];
-    getSelectedId(): string | null;
-    hasBox(): boolean;
-    /** Draft box — live drag preview, no clip applied */
-    setDraft(box: THREE.Box3 | null): void;
-    clear(): void;
-    dispose(): void;
-    private syncFromPivot;
-    /**
-     * Set wireframe color: selected → bright yellow; deselected → black so the
-     * inactive crop boxes recede (and read cleanly on light point clouds).
-     */
-    private _highlightHelper;
-    private updateHelper;
-    /**
-     * Push the boxes to every loaded cloud's material. Every mutation does this;
-     * call it yourself after loading a cloud, which arrives without them.
-     */
-    applyAll(): void;
-}
-
-/**
  * World-orientation gizmo in the bottom-right corner, using three.js's native
  * {@link ViewHelper} for the visual (the colored X/Y/Z axis balls + labels).
  *
@@ -1575,6 +1635,15 @@ interface ViewerLocale {
         outlinesOff: string;
         resetRotation: string;
     };
+    /** The storey rail (`storeys` prop). */
+    storeys: {
+        /** The rail's group label. */
+        group: string;
+        /** A storey button's label; `name` is undefined when the storey has none. */
+        jump: (index: number, name?: string) => string;
+        /** The button that takes the cut away. */
+        whole: string;
+    };
     /** UI mode labels and related toolbar strings */
     uiModes: {
         /** Label for the "professional" mode */
@@ -1807,6 +1876,22 @@ interface PanoCloudViewerProps {
      */
     initialView?: ViewerView;
     /**
+     * The scan's storeys (`elevation` = finished-floor height in the cloud's own
+     * z). The packaged layouts then show a storey rail at the start edge: a
+     * storey cuts the cloud from `CUT_BELOW` (0.3 m) under its floor to
+     * `offsetAbove` (default 1 m) over it, with a clip box named `"storey-cut"`;
+     * the camera does not move. Validated like the platform's `storeys.json`
+     * (`validateStoreys`); invalid storeys show no rail and a console warning.
+     * Pass a stable object (memoise it), as with `source`.
+     *
+     * The cut sets every clip box to "keep inside": potree has one clip mode for
+     * all boxes, so a box the person set to "keep outside" follows.
+     *
+     * @example
+     * <PanoCloudViewer source={source} storeys={{ storeys: [{ index: 0, elevation: 101.2 }, { index: 1, elevation: 104.5, name: "OG" }] }} />
+     */
+    storeys?: StoreysConfig;
+    /**
      * Custom UI via render prop. Receives the viewport element that must be rendered.
      * When omitted, the default WorkspaceLayout is used.
      *
@@ -1846,7 +1931,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;
@@ -1976,6 +2061,18 @@ interface WorkspaceLayoutProps {
     className?: string;
 }
 declare function WorkspaceLayout({ className }: WorkspaceLayoutProps): react_jsx_runtime.JSX.Element;
+
+/**
+ * The storey rail: one round button per storey of `config.storeys`, top storey
+ * on top, and one for the whole building. A storey cuts the cloud horizontally
+ * (`cutToStorey`: a little under its floor, `offsetAbove` over it) with a clip
+ * box of its own; the camera stays, so paging through the storeys compares
+ * them from one view. Renders nothing without valid storeys or before the scan
+ * has loaded. The packaged layouts place it at the start edge, centred.
+ */
+declare function StoreyRail({ className }: {
+    className?: string;
+}): react_jsx_runtime.JSX.Element | null;
 
 interface MinimalLayoutProps {
     viewport: React.ReactNode;
@@ -2210,4 +2307,4 @@ declare const en: ViewerLocale;
 
 declare const de: ViewerLocale;
 
-export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions };
+export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };

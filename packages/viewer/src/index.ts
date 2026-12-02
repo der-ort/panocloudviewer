@@ -19,6 +19,7 @@ export { DataProvider, useData } from "./providers/data-provider";
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 export { WorkspaceLayout } from "./components/workspace-layout";
+export { StoreyRail } from "./components/storey-rail";
 
 // ─── Layouts ─────────────────────────────────────────────────────────────────
 export { MinimalLayout, WorkstationLayout, FloatingPalette, CollapsibleSidebar } from "./layouts";

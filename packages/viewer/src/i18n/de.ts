@@ -289,6 +289,11 @@ export const de = createLocale(en, {
     navigation: "Navigation",
     projection: "Projektion",
   },
+  storeys: {
+    group: "Geschosse",
+    jump: (index: number, name?: string) => (name ? `Geschoss ${index}: ${name}` : `Geschoss ${index}`),
+    whole: "Ganzes Gebäude",
+  },
   uiModes: {
     professional: "Professionell",
     lite: "Lite",

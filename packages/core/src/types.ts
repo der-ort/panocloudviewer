@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import type { StoreysConfig } from "./storeys";
 
 // ── Source adapters ──────────────────────────────────────────
 
@@ -151,6 +152,12 @@ export interface ViewerConfig {
    * fit nor the auto-frame flight moves away from it. Read once, at mount.
    */
   initialView?: ViewerView;
+  /**
+   * The scan's storeys: the layouts show a rail that cuts the cloud to one of
+   * them (`cutToStorey`). Checked with `validateStoreys`; invalid storeys show
+   * no rail and a console warning.
+   */
+  storeys?: StoreysConfig;
 }
 
 export type ActiveTool =

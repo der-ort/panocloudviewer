@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
 // The Viewport's own behaviour, on the WebGL-free core of fake-core.ts.
 import { act } from "react";
+import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CameraAnimator } from "@der-ort/pano-cloud-viewer-core";
 import { PanoCloudViewer } from "../src/components/pano-cloud-viewer";
+import { WorkspaceLayout } from "../src/components/workspace-layout";
+import { MinimalLayout } from "../src/layouts";
+import { en } from "../src/i18n/en";
+import { click } from "./render";
 import { useViewer } from "../src/providers/viewer-provider";
 import { loads } from "./fake-core";
 import { render, SOURCE } from "./render";
@@ -60,5 +65,49 @@ describe("initialView", () => {
     await act(async () => loads[0].resolve());
     await settle();
     expect(flyTo).toHaveBeenCalledOnce();
+  });
+});
+
+describe("storeys", () => {
+  const storeys = { storeys: [{ index: 0, elevation: 0 }, { index: 1, elevation: 3, name: "OG" }], offsetAbove: 2 };
+  const q = (el: HTMLElement, label: string) => el.querySelector(`[aria-label="${label}"]`);
+  const boxes = () => viewer.clipManager!.getBoxes().map((b) => [b.name, b.box.min.z, b.box.max.z]);
+
+  for (const [name, layout] of [
+    ["WorkspaceLayout", () => <WorkspaceLayout />],
+    ["MinimalLayout", (vp: React.ReactNode) => <MinimalLayout viewport={vp} />],
+  ] as const) {
+    it(`${name}: a storey cuts with its own box, the whole building takes it away`, async () => {
+      const el = await mount(
+        <PanoCloudViewer source={SOURCE} locale={en} storeys={storeys}>{(vp) => <>{layout(vp)}<Grab /></>}</PanoCloudViewer>,
+      );
+      expect(q(el, "Storeys"), "no rail before the scan is in").toBeNull();
+      await act(async () => loads[0].resolve());
+      await settle();
+      expect([...q(el, "Storeys")!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")))
+        .toEqual(["Storey 1: OG", "Storey 0", "Whole building"]);
+
+      viewer.clipManager!.addBox(new THREE.Box3(new THREE.Vector3(1, 1, 1), new THREE.Vector3(2, 2, 2)), "mine");
+      await click(q(el, "Storey 1: OG"));
+      expect(boxes()).toEqual([["mine", 1, 2], ["storey-cut", 2.7, 5]]);
+      expect(q(el, "Storey 1: OG")!.getAttribute("aria-pressed")).toBe("true");
+      viewer.cameraAnimator!.cancel(); // the auto-frame flight
+      const cam = viewer.sceneManager!.camera.position.toArray();
+      await click(q(el, "Storey 0"));
+      expect(boxes()).toEqual([["mine", 1, 2], ["storey-cut", -0.3, 2]]);
+      expect(viewer.sceneManager!.camera.position.toArray()).toEqual(cam);
+      await click(q(el, "Whole building"));
+      expect(boxes()).toEqual([["mine", 1, 2]]);
+    });
+  }
+
+  it("invalid storeys show no rail", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const bad = { storeys: [{ index: 0, elevation: 3 }, { index: 1, elevation: 0 }] };
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en} storeys={bad}>{() => <WorkspaceLayout />}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    expect(q(el, "Storeys")).toBeNull();
+    expect(warn).toHaveBeenCalled();
   });
 });

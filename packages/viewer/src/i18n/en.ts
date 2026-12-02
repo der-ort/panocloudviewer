@@ -288,6 +288,11 @@ export const en: ViewerLocale = {
     navigation: "Navigation",
     projection: "Projection",
   },
+  storeys: {
+    group: "Storeys",
+    jump: (index, name) => (name ? `Storey ${index}: ${name}` : `Storey ${index}`),
+    whole: "Whole building",
+  },
   uiModes: {
     professional: "Professional",
     lite: "Lite",

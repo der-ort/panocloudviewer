@@ -50,6 +50,10 @@ export type {
 } from "./types";
 export { DISPLAY_PRESETS } from "./types";
 
+// ─── Storeys ─────────────────────────────────────────────────────────────────
+export { CUT_BELOW, DEFAULT_OFFSET_ABOVE, STOREY_CUT_NAME, cutRange, cutToStorey, validateStoreys } from "./storeys";
+export type { Storey, StoreysConfig, StoreysResult } from "./storeys";
+
 // ─── Formatting helpers ───────────────────────────────────────────────────────
 export {
   formatNumber,

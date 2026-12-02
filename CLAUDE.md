@@ -245,6 +245,8 @@ WorkspaceLayout
 
 The default (professional) `WorkspaceLayout` sidebar **no longer overlaps the top toolbar** — it starts below it — and is collapsed/expanded with a **chevron toggle on its inner edge**. **The tool rail is a horizontal bar at the bottom-center**; the bottom-left shows point count / budget / FPS; the axis gizmo is bottom-right. **Clipping controls live in the sidebar's Scene tab** (`ScenePanel` renders `<ClipToolbar />` under a "Sections" heading — the floating clip toolbar was removed).
 
+**Storey rail** (`components/storey-rail.tsx`, exported as `StoreyRail`): with `storeys` (prop / `ViewerConfig.storeys`), `WorkspaceLayout` and `MinimalLayout` show one round button per storey at the start edge, centred, once `loaded`. A storey calls core `cutToStorey(clipManager, loader.worldBox, elevation, offsetAbove)` (`core/src/storeys.ts`, with `cutRange`, `CUT_BELOW`, `DEFAULT_OFFSET_ABOVE`, `validateStoreys` — the platform's rules): it removes only the box named `STOREY_CUT_NAME` (`"storey-cut"`), adds a box over the world box padded 1 m in x/y and `cutRange` in z, `setModeAll("outside")` and `setEnabled(true)`. The camera does not move. `setModeAll` is deliberate: `ClipManager.applyAll` takes the mode of the first visible box for all (potree has one `clipMode`), so a per-box mode does not exist — a person's "keep outside" box flips to "keep inside" when a storey is cut.
+
 Alternative packaged layouts (use via the render prop):
 - `MinimalLayout` — viewport + minimal floating toolbar (with the same simple quick-settings)
 - `WorkstationLayout` — viewport + collapsible side-panel with floating palettes + status bar

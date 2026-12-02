@@ -57,6 +57,7 @@ The component fills its container — give the container an explicit size.
 | `showPanoEngineSwitch` | `boolean` | `false` | Show the Pannellum / PSV switch in the panorama header. A developer tool: keep it off for customers. |
 | `uiScale` | `number` | `1` | Scales the UI **chrome only** (toolbars, tool-rail, sidebar, floating palettes, dialogs) via a `--pcv-scale` CSS variable + `zoom`. The 3D viewport/canvas stays at full resolution. Use e.g. `1.25` to enlarge controls on large displays. |
 | `initialView` | `ViewerView` (`{ position: [x,y,z]; target: [x,y,z]; up?: [x,y,z] }`) | `undefined` | Where the camera opens, in the cloud's own coordinates (Z up; `up` defaults to `[0,0,1]`). Applied while the scan loads, so neither the load's fit nor the auto-frame flight overrides it. Read once, at mount. |
+| `storeys` | `StoreysConfig` (`{ storeys: { index: number; elevation: number; name?: string }[]; offsetAbove?: number }`) | `undefined` | The scan's storeys (`elevation` = finished-floor z in the cloud's own coordinates). The packaged layouts show a storey rail at the start edge; a storey cuts the cloud from 0.3 m (`CUT_BELOW`) under its floor to `offsetAbove` (default 1 m) over it with a clip box named `"storey-cut"`, the whole-building button removes that box only, and the camera does not move. Validated with `validateStoreys` (the platform's `storeys.json` rules: 1–60 storeys, integer index −20…200 used once, elevations rising, name 1–80 chars, `offsetAbove` 0–10); invalid storeys show no rail and a console warning. **Caveat:** the cut sets every clip box to "keep inside" — potree has one clip mode for all boxes. Memoise the object. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
 
@@ -112,10 +113,12 @@ interface ViewerConfig {
   showPanoEngineSwitch?: boolean;
   /** Camera pose at mount; the auto-frame keeps out of it */
   initialView?: ViewerView;
+  /** Storeys for the storey rail */
+  storeys?: StoreysConfig;
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch` and `initialView` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView` and `storeys` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 

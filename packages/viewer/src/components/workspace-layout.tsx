@@ -13,6 +13,7 @@ import { Sidebar } from "./sidebar/sidebar";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { RenderingSettings } from "./overlays/rendering-settings";
 import { StatusFps } from "./status-fps";
+import { StoreyRail } from "./storey-rail";
 
 const Viewport = lazy(() => import("./viewport").then(m => ({ default: m.Viewport })));
 
@@ -111,6 +112,11 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
         <GlassCard className="pointer-events-auto max-w-full overflow-x-auto">
           <ToolRail />
         </GlassCard>
+      </div>
+
+      {/* ── Storey rail (start edge, centred; only with `storeys`) ──────── */}
+      <div className="absolute left-[calc(0.75rem+env(safe-area-inset-left))] top-1/2 -translate-y-1/2 z-30" style={chromeScale}>
+        <StoreyRail />
       </div>
 
       {/* ── Mobile backdrop (tap to close the full-screen sidebar) ──────── */}

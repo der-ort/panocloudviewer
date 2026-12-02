@@ -309,6 +309,15 @@ export interface ViewerLocale {
     outlinesOff: string;
     resetRotation: string;
   };
+  /** The storey rail (`storeys` prop). */
+  storeys: {
+    /** The rail's group label. */
+    group: string;
+    /** A storey button's label; `name` is undefined when the storey has none. */
+    jump: (index: number, name?: string) => string;
+    /** The button that takes the cut away. */
+    whole: string;
+  };
   /** UI mode labels and related toolbar strings */
   uiModes: {
     /** Label for the "professional" mode */

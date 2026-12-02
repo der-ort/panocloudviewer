@@ -9,7 +9,7 @@ import { WorkspaceLayout } from "./workspace-layout";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
 import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
-import type { PointCloudSource, UiMode, PanoEngine, ViewerView } from "@der-ort/pano-cloud-viewer-core";
+import type { PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
 import type { ViewerComponents } from "../providers/components-provider";
@@ -138,6 +138,22 @@ export interface PanoCloudViewerProps {
    */
   initialView?: ViewerView;
   /**
+   * The scan's storeys (`elevation` = finished-floor height in the cloud's own
+   * z). The packaged layouts then show a storey rail at the start edge: a
+   * storey cuts the cloud from `CUT_BELOW` (0.3 m) under its floor to
+   * `offsetAbove` (default 1 m) over it, with a clip box named `"storey-cut"`;
+   * the camera does not move. Validated like the platform's `storeys.json`
+   * (`validateStoreys`); invalid storeys show no rail and a console warning.
+   * Pass a stable object (memoise it), as with `source`.
+   *
+   * The cut sets every clip box to "keep inside": potree has one clip mode for
+   * all boxes, so a box the person set to "keep outside" follows.
+   *
+   * @example
+   * <PanoCloudViewer source={source} storeys={{ storeys: [{ index: 0, elevation: 101.2 }, { index: 1, elevation: 104.5, name: "OG" }] }} />
+   */
+  storeys?: StoreysConfig;
+  /**
    * Custom UI via render prop. Receives the viewport element that must be rendered.
    * When omitted, the default WorkspaceLayout is used.
    *
@@ -237,18 +253,18 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, children, components }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components }: PanoCloudViewerProps) {
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView }),
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, uiMode, panoEngine, showPanoEngineSwitch],
+    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys],
   );
 
   return (
