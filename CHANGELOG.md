@@ -2,6 +2,22 @@
 
 Releases of `@der-ort/pano-cloud-viewer` and `@der-ort/pano-cloud-viewer-core` (versioned together). Before 0.4.0 the commit log was the only record.
 
+## 0.5.1
+
+Icon-only buttons say what they do to a keyboard, not only to a mouse (#22, the SMAAG platform's decision 152).
+
+### Changed
+
+- Every icon-only button in the layouts (both toolbars, the tool rail, the view-mode corner, the storey rail including "whole building", the sidebar's tabs and icon buttons, the clip toolbar, the close buttons of the overlays, the sidebar handles) shows its name in a tooltip on mouse hover and on keyboard focus (Tab or an arrow key), not on a touch tap and not on a focus a script moved (a dialog's autofocus, focus coming back after a menu closes). The tooltip text is the button's `aria-label`; no `aria-describedby` repeats it, and the native `title` is gone (a keyboard never sees it, and it drew a second bubble).
+- The first Esc on an open tooltip closes only the tooltip; the second does what Esc did before (leaving fullscreen, closing a dialog).
+- Tooltips portal into the `.pcv` root, so they follow the theme and show in fullscreen.
+- Toolbar icon buttons are at least 32 × 32 px (the main toolbar's were about 26 × 22, the tool rail's small ones 28); the icons keep their size. The view-mode corner and the storey rail stay at 44 px.
+- The toolbar's navigation and projection buttons have a name (`aria-label`) and `aria-pressed`; the sidebar rows' delete buttons show when focused by keyboard, not only on hover.
+
+### New
+
+- `IconButton` (`label`: its name and tooltip) and `Tip` (a tooltip around any one trigger) from the package root, for a host's own icon buttons inside the viewer. `TooltipProvider` now marks its subtree so `Tip`s share one delay; `PanoCloudViewer` has one at the root.
+
 ## 0.5.0
 
 The picking magnifier shows where you are and exactly which point a click places.

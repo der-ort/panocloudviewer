@@ -9326,8 +9326,8 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 }
 
 // src/version.ts
-var PCV_VERSION = "0.5.0" ;
-var PCV_BUILD = "e6b0054 \xB7 2026-12-02 21:11Z" ;
+var PCV_VERSION = "0.5.1" ;
+var PCV_BUILD = "90eb97f \xB7 2026-12-02 21:11Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
