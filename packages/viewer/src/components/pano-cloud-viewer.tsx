@@ -65,10 +65,11 @@ export interface PanoCloudViewerProps {
   /** Data source: S3 bucket, local path, or Electron IPC */
   source: PointCloudSource;
   /**
-   * Theme. Defaults to "dark". Controllable: an embedding site can change this
-   * prop at runtime (e.g. from its own dark/light toggle) and the viewer follows.
-   * The user's in-viewer toggle still works between prop changes; the initial
-   * value respects any previously persisted choice.
+   * Theme. Controllable: an embedding site can change this prop at runtime
+   * (e.g. from its own dark/light toggle) and the viewer follows. When given it
+   * also wins on mount over the in-viewer toggle's stored choice
+   * (`localStorage["pcv-theme"]`); the toggle still works between prop changes.
+   * Omitted: the stored choice, else "dark".
    */
   theme?: "light" | "dark";
   /** CSS class applied to the root element */
@@ -226,7 +227,7 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }: PanoCloudViewerProps) {
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
@@ -239,7 +240,7 @@ export function PanoCloudViewer({ source, theme = "dark", className, locale, uiM
 
   return (
     <LocaleProvider locale={locale}>
-      <ThemeProvider defaultTheme={theme}>
+      <ThemeProvider theme={theme}>
         <DataProvider adapter={adapter}>
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>

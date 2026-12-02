@@ -5313,22 +5313,25 @@ function useTheme() {
 }
 function ThemeProvider({
   defaultTheme = "dark",
+  theme: hostTheme,
   storageKey = "pcv-theme",
   children
 }) {
   const [theme, setThemeState] = useState(() => {
+    if (hostTheme) return hostTheme;
     if (typeof window === "undefined") return defaultTheme;
     return localStorage.getItem(storageKey) ?? defaultTheme;
   });
   const [, forceUpdate] = useReducer((n3) => n3 + 1, 0);
+  const followed = hostTheme ?? defaultTheme;
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
       return;
     }
-    setThemeState(defaultTheme);
-  }, [defaultTheme]);
+    setThemeState(followed);
+  }, [followed]);
   const resolvedTheme = theme === "system" ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : theme;
   useEffect(() => {
     if (theme !== "system") return;
@@ -8610,13 +8613,13 @@ function PcvRoot({ className, uiScale = 1, children }) {
     }
   ) }) });
 }
-function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }) {
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
     () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
     [source, uiMode, panoEngine, showPanoEngineSwitch]
   );
-  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
+  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
     children(
       /* @__PURE__ */ jsx(Suspense, { fallback: /* @__PURE__ */ jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsx(Viewport4, {}) })
     ),
@@ -8626,7 +8629,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "496dac6 \xB7 2026-12-02 13:46Z" ;
+var PCV_BUILD = "ad4a7a6 \xB7 2026-12-02 13:49Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

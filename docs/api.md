@@ -49,7 +49,7 @@ The component fills its container — give the container an explicit size.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `source` | `PointCloudSource` | required | Data source (S3, Electron, or local) |
-| `theme` | `"dark" \| "light"` | `"dark"` | Initial color theme |
+| `theme` | `"dark" \| "light"` | stored choice, else `"dark"` | Colour theme. When given it wins on mount over the in-viewer toggle's stored choice (`localStorage["pcv-theme"]`), and the viewer follows when it changes. |
 | `className` | `string` | `undefined` | Extra CSS class on the root `<div>` |
 | `locale` | `ViewerLocale` | `de` | UI language / string overrides. German is the default. Numbers are written with `Intl.NumberFormat` in the locale's `numberLocale` (`"de-DE"`: `1.234,56 m`; `"en-US"`: `1,234.56 m`), and coordinates separate their axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`) because the comma is the German decimal separator. |
 | `uiMode` | `UiMode` (`"professional" \| "lite"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles). |

@@ -1722,10 +1722,11 @@ interface PanoCloudViewerProps {
     /** Data source: S3 bucket, local path, or Electron IPC */
     source: PointCloudSource;
     /**
-     * Theme. Defaults to "dark". Controllable: an embedding site can change this
-     * prop at runtime (e.g. from its own dark/light toggle) and the viewer follows.
-     * The user's in-viewer toggle still works between prop changes; the initial
-     * value respects any previously persisted choice.
+     * Theme. Controllable: an embedding site can change this prop at runtime
+     * (e.g. from its own dark/light toggle) and the viewer follows. When given it
+     * also wins on mount over the in-viewer toggle's stored choice
+     * (`localStorage["pcv-theme"]`); the toggle still works between prop changes.
+     * Omitted: the stored choice, else "dark".
      */
     theme?: "light" | "dark";
     /** CSS class applied to the root element */
@@ -1922,11 +1923,17 @@ interface ThemeContextValue {
 }
 declare function useTheme(): ThemeContextValue;
 interface ThemeProviderProps {
+    /** Used when nothing is stored: the person's last in-viewer choice wins over it. */
     defaultTheme?: Theme;
+    /**
+     * The host's theme: wins over the stored choice on mount, and the viewer
+     * follows when it changes. The in-viewer toggle still works in between.
+     */
+    theme?: Theme;
     storageKey?: string;
     children: ReactNode;
 }
-declare function ThemeProvider({ defaultTheme, storageKey, children, }: ThemeProviderProps): react_jsx_runtime.JSX.Element;
+declare function ThemeProvider({ defaultTheme, theme: hostTheme, storageKey, children, }: ThemeProviderProps): react_jsx_runtime.JSX.Element;
 
 interface DataContextValue {
     cameras: CameraData[];

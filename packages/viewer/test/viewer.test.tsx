@@ -19,3 +19,22 @@ describe("uiScale", () => {
     expect(root(el).style.getPropertyValue("--pcv-scale")).toBe("1.25");
   });
 });
+
+describe("theme", () => {
+  it("the host's theme prop beats a stale in-viewer choice on mount", async () => {
+    localStorage.setItem("pcv-theme", "light");
+    const el = await render(<PanoCloudViewer source={SOURCE} theme="dark">{() => null}</PanoCloudViewer>);
+    expect(root(el).dataset.theme).toBe("dark");
+  });
+
+  it("without a theme prop, the person's last choice stays", async () => {
+    localStorage.setItem("pcv-theme", "light");
+    const el = await render(<PanoCloudViewer source={SOURCE}>{() => null}</PanoCloudViewer>);
+    expect(root(el).dataset.theme).toBe("light");
+  });
+
+  it("with neither, dark", async () => {
+    const el = await render(<PanoCloudViewer source={SOURCE}>{() => null}</PanoCloudViewer>);
+    expect(root(el).dataset.theme).toBe("dark");
+  });
+});
