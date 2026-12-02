@@ -449,7 +449,10 @@ interface ViewerConfig {
     className?: string;
     /** Called when a camera marker is selected */
     onCameraSelect?: (camera: CameraData) => void;
-    /** Called when a measurement is created/updated */
+    /**
+     * Measurements were created, renamed or removed: the whole list. Read at
+     * mount (the Viewport subscribes with `MeasurementManager.addChangeListener`).
+     */
     onMeasurementChange?: (measurements: Measurement[]) => void;
     /** Display settings overrides (marker/measurement sizing) */
     displaySettings?: Partial<DisplaySettings>;
@@ -979,7 +982,15 @@ declare class MeasurementManager {
     private group;
     private measurements;
     private _displaySettings;
+    /**
+     * One listener, assigned. Kept for hosts that set it; the viewer itself and
+     * anything else that should not be overwritten use {@link addChangeListener}.
+     */
     onChange?: (measurements: Measurement[]) => void;
+    private listeners;
+    /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+    addChangeListener(listener: (measurements: Measurement[]) => void): () => void;
+    private emit;
     activeMeasurement: Measurement | null;
     /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
     numberLocale: string;
@@ -2005,6 +2016,13 @@ interface PanoCloudViewerProps {
      * component calls itself.
      */
     assetBase?: string;
+    /**
+     * Measurements were created, renamed or removed: the whole list. Several
+     * parties can listen at once — this, the viewer's panels, and
+     * `measurementManager.addChangeListener` — and a host that still assigns
+     * `measurementManager.onChange` silences none of them.
+     */
+    onMeasurementChange?: (measurements: Measurement[]) => void;
     /** Called when fullscreen turns on or off, Esc included. */
     onFullscreenChange?: (full: boolean) => void;
 }
@@ -2022,7 +2040,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;

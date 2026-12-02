@@ -141,3 +141,19 @@ describe("a load that fails", () => {
     expect(el.querySelector('[role="alert"]')!.textContent).toContain("Der Scan konnte nicht geladen werden");
   });
 });
+
+describe("onMeasurementChange", () => {
+  it("hears changes beside the panels, and a host's own onChange silences neither", async () => {
+    const heard = vi.fn();
+    await mount(<PanoCloudViewer source={SOURCE} onMeasurementChange={heard}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    const mm = viewer.measurementManager!;
+    mm.onChange = () => {}; // a host that assigns it, as before 0.4
+    (mm as unknown as { measurements: Map<string, unknown> }).measurements.set("m1", {
+      data: { id: "m1", type: "distance", label: "a", points: [], color: "#fff", visible: true, selected: false },
+      objects: [],
+    });
+    await act(async () => mm.rename("m1", "Traufe"));
+    expect(heard).toHaveBeenCalledWith([expect.objectContaining({ label: "Traufe" })]);
+    expect(viewer.measurementList.map((m) => m.label)).toEqual(["Traufe"]);
+  });
+});

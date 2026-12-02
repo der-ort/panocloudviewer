@@ -145,7 +145,10 @@ export function Viewport({ className }: ViewportProps) {
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
     measureMgr.numberLocale = numberLocale;
-    measureMgr.onChange = (list) => setMeasurementList(list);
+    // Listeners, not `onChange`: a host that assigns `onChange` itself must
+    // not silence the panels (or the host's own `onMeasurementChange`).
+    measureMgr.addChangeListener((list) => setMeasurementList(list));
+    measureMgr.addChangeListener((list) => config.onMeasurementChange?.(list));
 
     const markerMgr = new MarkerManager(sm.scene);
     const anim = new CameraAnimator(sm.camera, sm.controls);

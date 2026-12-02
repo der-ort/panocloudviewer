@@ -1335,7 +1335,24 @@ var MeasurementManager = class {
   group;
   measurements = /* @__PURE__ */ new Map();
   _displaySettings = DISPLAY_PRESETS.standard;
+  /**
+   * One listener, assigned. Kept for hosts that set it; the viewer itself and
+   * anything else that should not be overwritten use {@link addChangeListener}.
+   */
   onChange;
+  listeners = /* @__PURE__ */ new Set();
+  /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+  addChangeListener(listener) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+  emit() {
+    const list = this.getAll();
+    this.onChange?.(list);
+    for (const listener of this.listeners) listener(list);
+  }
   // Active drawing state
   activeMeasurement = null;
   /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
@@ -1452,7 +1469,7 @@ var MeasurementManager = class {
     m.value = this.compute(m);
     const objects = this.buildObjects(m);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
   // ─── Snap Preview ───────────────────────────────────────────────────────────
@@ -1650,7 +1667,7 @@ var MeasurementManager = class {
     };
     const objects = this.buildVolumeBoxObjects(m, box);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
   buildVolumeBoxObjects(m, box) {
@@ -2010,14 +2027,14 @@ var MeasurementManager = class {
     const entry = this.measurements.get(id);
     if (!entry) return;
     entry.data.label = name;
-    this.onChange?.(this.getAll());
+    this.emit();
   }
   remove(id) {
     const entry = this.measurements.get(id);
     if (!entry) return;
     this._disposeObjects(entry.objects);
     this.measurements.delete(id);
-    this.onChange?.(this.getAll());
+    this.emit();
   }
   clearAll() {
     for (const id of this.measurements.keys()) this.remove(id);
@@ -2031,6 +2048,7 @@ var MeasurementManager = class {
    */
   dispose() {
     this.onChange = void 0;
+    this.listeners.clear();
     this.clearAll();
     this.clearPreview();
     this.clearSnap();

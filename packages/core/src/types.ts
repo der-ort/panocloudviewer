@@ -136,7 +136,10 @@ export interface ViewerConfig {
   className?: string;
   /** Called when a camera marker is selected */
   onCameraSelect?: (camera: CameraData) => void;
-  /** Called when a measurement is created/updated */
+  /**
+   * Measurements were created, renamed or removed: the whole list. Read at
+   * mount (the Viewport subscribes with `MeasurementManager.addChangeListener`).
+   */
   onMeasurementChange?: (measurements: Measurement[]) => void;
   /** Display settings overrides (marker/measurement sizing) */
   displaySettings?: Partial<DisplaySettings>;

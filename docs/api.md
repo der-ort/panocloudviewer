@@ -62,6 +62,7 @@ The component fills its container — give the container an explicit size.
 | `onFullscreenChange` | `(full: boolean) => void` | `undefined` | Called when fullscreen turns on or off, Esc included. |
 | `onLoadError` | `(error: unknown) => void` | `undefined` | The scan failed to load (network, a missing `metadata.json`, a bad file). The viewport shows a localised error with a "Try again" button either way (`[data-pcv-load-error]`, `role="alert"`, strings `viewport.loadErrorTitle/Body/Retry`); this is for the host's own reporting. |
 | `assetBase` | `string` | jsDelivr | Serve the panorama engines and the MP4 muxer from the host, e.g. `"/vendor"`, in this layout (`ASSET_PATHS`): `pannellum/pannellum.js`, `pannellum/pannellum.css`, `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with three inlined — what jsDelivr's `+esm` serves), `psv/core.css`, `mp4-muxer.mjs`. Module-wide; without `<PanoCloudViewer>` call `setAssetBase(base)` from the package. Set it before the first panorama opens. |
+| `onMeasurementChange` | `(measurements: Measurement[]) => void` | `undefined` | Measurements were created, renamed or removed: the whole list. Several parties can listen at once (this, the panels, `measurementManager.addChangeListener`); a host that still assigns `measurementManager.onChange` silences none of them. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
 
@@ -124,7 +125,7 @@ interface ViewerConfig {
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView`, `storeys` and `onLoadError` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView`, `storeys`, `onLoadError` and `onMeasurementChange` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 
@@ -780,6 +781,7 @@ Interactive 3D measurement tool.
 |---|---|---|
 | `activeMeasurement` | `Measurement \| null` | In-progress measurement, if any |
 | `onChange` | `(measurements: Measurement[]) => void` | Called after any mutation |
+| `addChangeListener` | `(listener) => () => void` | Hear every change beside `onChange`; returns the unsubscribe. The Viewport feeds the panels and `onMeasurementChange` this way, so a host that assigns `onChange` silences neither. |
 
 ### `MinimapRenderer`
 

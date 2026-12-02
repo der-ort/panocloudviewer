@@ -11,7 +11,7 @@ import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
 import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
 import { createAdapter, setAssetBase } from "@der-ort/pano-cloud-viewer-core";
-import type { PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
+import type { Measurement, PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
 import type { ViewerComponents } from "../providers/components-provider";
@@ -205,6 +205,13 @@ export interface PanoCloudViewerProps {
    * component calls itself.
    */
   assetBase?: string;
+  /**
+   * Measurements were created, renamed or removed: the whole list. Several
+   * parties can listen at once — this, the viewer's panels, and
+   * `measurementManager.addChangeListener` — and a host that still assigns
+   * `measurementManager.onChange` silences none of them.
+   */
+  onMeasurementChange?: (measurements: Measurement[]) => void;
   /** Called when fullscreen turns on or off, Esc included. */
   onFullscreenChange?: (full: boolean) => void;
 }
@@ -288,20 +295,26 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }: PanoCloudViewerProps) {
   // Before any child can load an engine: they load on a click, after mount.
   if (assetBase !== undefined) setAssetBase(assetBase);
   // The latest callback, behind a stable function: an inline arrow must not
   // rebuild the config on every render.
   const onLoadErrorRef = useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
+  const onMeasurementChangeRef = useRef(onMeasurementChange);
+  onMeasurementChangeRef.current = onMeasurementChange;
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, onLoadError: (e: unknown) => onLoadErrorRef.current?.(e) }),
+    () => ({
+      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys,
+      onLoadError: (e: unknown) => onLoadErrorRef.current?.(e),
+      onMeasurementChange: (list: Measurement[]) => onMeasurementChangeRef.current?.(list),
+    }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps

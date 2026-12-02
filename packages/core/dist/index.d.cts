@@ -437,7 +437,10 @@ interface ViewerConfig {
     className?: string;
     /** Called when a camera marker is selected */
     onCameraSelect?: (camera: CameraData) => void;
-    /** Called when a measurement is created/updated */
+    /**
+     * Measurements were created, renamed or removed: the whole list. Read at
+     * mount (the Viewport subscribes with `MeasurementManager.addChangeListener`).
+     */
     onMeasurementChange?: (measurements: Measurement[]) => void;
     /** Display settings overrides (marker/measurement sizing) */
     displaySettings?: Partial<DisplaySettings>;
@@ -967,7 +970,15 @@ declare class MeasurementManager {
     private group;
     private measurements;
     private _displaySettings;
+    /**
+     * One listener, assigned. Kept for hosts that set it; the viewer itself and
+     * anything else that should not be overwritten use {@link addChangeListener}.
+     */
     onChange?: (measurements: Measurement[]) => void;
+    private listeners;
+    /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+    addChangeListener(listener: (measurements: Measurement[]) => void): () => void;
+    private emit;
     activeMeasurement: Measurement | null;
     /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
     numberLocale: string;

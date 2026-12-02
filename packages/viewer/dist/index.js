@@ -1437,7 +1437,24 @@ var init_dist = __esm({
       group;
       measurements = /* @__PURE__ */ new Map();
       _displaySettings = DISPLAY_PRESETS.standard;
+      /**
+       * One listener, assigned. Kept for hosts that set it; the viewer itself and
+       * anything else that should not be overwritten use {@link addChangeListener}.
+       */
       onChange;
+      listeners = /* @__PURE__ */ new Set();
+      /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+      addChangeListener(listener) {
+        this.listeners.add(listener);
+        return () => {
+          this.listeners.delete(listener);
+        };
+      }
+      emit() {
+        const list = this.getAll();
+        this.onChange?.(list);
+        for (const listener of this.listeners) listener(list);
+      }
       // Active drawing state
       activeMeasurement = null;
       /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
@@ -1554,7 +1571,7 @@ var init_dist = __esm({
         m.value = this.compute(m);
         const objects = this.buildObjects(m);
         this.measurements.set(m.id, { data: m, objects });
-        this.onChange?.(this.getAll());
+        this.emit();
         return m;
       }
       // ─── Snap Preview ───────────────────────────────────────────────────────────
@@ -1752,7 +1769,7 @@ var init_dist = __esm({
         };
         const objects = this.buildVolumeBoxObjects(m, box);
         this.measurements.set(m.id, { data: m, objects });
-        this.onChange?.(this.getAll());
+        this.emit();
         return m;
       }
       buildVolumeBoxObjects(m, box) {
@@ -2112,14 +2129,14 @@ var init_dist = __esm({
         const entry = this.measurements.get(id);
         if (!entry) return;
         entry.data.label = name;
-        this.onChange?.(this.getAll());
+        this.emit();
       }
       remove(id) {
         const entry = this.measurements.get(id);
         if (!entry) return;
         this._disposeObjects(entry.objects);
         this.measurements.delete(id);
-        this.onChange?.(this.getAll());
+        this.emit();
       }
       clearAll() {
         for (const id of this.measurements.keys()) this.remove(id);
@@ -2133,6 +2150,7 @@ var init_dist = __esm({
        */
       dispose() {
         this.onChange = void 0;
+        this.listeners.clear();
         this.clearAll();
         this.clearPreview();
         this.clearSnap();
@@ -4851,7 +4869,8 @@ function Viewport({ className }) {
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
     measureMgr.numberLocale = numberLocale;
-    measureMgr.onChange = (list) => setMeasurementList(list);
+    measureMgr.addChangeListener((list) => setMeasurementList(list));
+    measureMgr.addChangeListener((list) => config.onMeasurementChange?.(list));
     const markerMgr = new MarkerManager(sm.scene);
     const anim = new CameraAnimator(sm.camera, sm.controls);
     const exporter = new ExportManager(sm);
@@ -8900,13 +8919,24 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
     }
   ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }) {
   if (assetBase !== void 0) setAssetBase(assetBase);
   const onLoadErrorRef = useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
+  const onMeasurementChangeRef = useRef(onMeasurementChange);
+  onMeasurementChangeRef.current = onMeasurementChange;
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, onLoadError: (e) => onLoadErrorRef.current?.(e) }),
+    () => ({
+      source,
+      uiMode,
+      panoEngine,
+      showPanoEngineSwitch,
+      initialView,
+      storeys,
+      onLoadError: (e) => onLoadErrorRef.current?.(e),
+      onMeasurementChange: (list) => onMeasurementChangeRef.current?.(list)
+    }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -8922,7 +8952,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "54ed253 \xB7 2026-12-02 14:08Z" ;
+var PCV_BUILD = "693dd8c \xB7 2026-12-02 14:10Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

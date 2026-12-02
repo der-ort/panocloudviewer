@@ -194,7 +194,7 @@ Interactive 3D measurement tool with visual scene objects.
 - **Volume flow**: the footprint's base plane comes from a real **cloud pick** at drag start (`pickVisiblePoint`; falls back to the target plane), the phase-1 preview is a **thin slab** on that plane (5% of the footprint diagonal, min 0.5 m — not a full-height tower), the height phase grows the box **from the base plane** (up or down with the mouse) at a **view-scaled sensitivity** (world-units-per-pixel from camera distance/FOV, like OrbitControls panning), and `setVolumeDraft` shows a **live `L × W × H m · V m³` label** during both phases.
 - **`remove(id)` / `clearAll()`**: Disposes geometry/materials, removes from scene.
 - **`updateSnap(worldPos, color?)` / `clearSnap()`**: Live cursor preview while measuring. The indicator is a **constant on-screen crosshair sprite** (`sizeAttenuation:false`, `depthTest:false`) — not a ball — for precise targeting, plus a dashed rubber-band line from the last placed point.
-- **`onChange?: (measurements: Measurement[]) => void`**: Wired to `setMeasurementList` in Viewport.
+- **`onChange?: (measurements: Measurement[]) => void`**: one assignable listener, left to hosts. **`addChangeListener(fn)`** (returns the unsubscribe) is how the Viewport feeds `setMeasurementList` and `config.onMeasurementChange`, so a host assigning `onChange` silences neither; `dispose()` drops both before clearing.
 
 *(The `MinimapRenderer` was removed — the top-down minimap feature and all its controls are gone. Removing it also freed a scarce WebGL context.)*
 
