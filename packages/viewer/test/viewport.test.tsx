@@ -10,7 +10,7 @@ import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
 import { click } from "./render";
 import { useViewer } from "../src/providers/viewer-provider";
-import { loads } from "./fake-core";
+import { FakeSceneManager, loads } from "./fake-core";
 import { render, SOURCE } from "./render";
 
 vi.mock("@der-ort/pano-cloud-viewer-core", async (importOriginal) => (await import("./fake-core")).fakeCore(importOriginal));
@@ -145,6 +145,18 @@ describe("a load that fails", () => {
     await settle();
     expect(viewer.sceneManager!.camera.position.toArray()).toEqual([10, 20, 30]);
     expect(flyTo).not.toHaveBeenCalled();
+  });
+
+  it("a successful context-loss recovery clears the error and counts as loaded", async () => {
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    await act(async () => loads[0].reject(new Error("offline")));
+    await settle();
+    await act(async () => (viewer.sceneManager as unknown as FakeSceneManager).options.onContextLost!());
+    await click([...el.querySelectorAll("button")].find((b) => b.textContent === en.viewport.contextLostReload)!);
+    await act(async () => loads[1].resolve());
+    await settle();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(viewer.loaded).toBe(true);
   });
 
   it("speaks German by default", async () => {

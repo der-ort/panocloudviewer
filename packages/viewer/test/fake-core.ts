@@ -33,8 +33,12 @@ export class FakeSceneManager {
   renderer = fake("renderer", { domElement: document.createElement("canvas") });
   pointClouds: unknown[] = [];
   potree: unknown = null;
-  constructor() {
+  /** The constructor options: `options.onContextLost()` plays a lost GPU. */
+  constructor(public options: { onContextLost?: () => void }) {
     return fake("SceneManager", this, SM_NOOPS);
+  }
+  async restoreContext() {
+    return true;
   }
   fitParams() {
     return { position: new THREE.Vector3(50, 50, 50), target: new THREE.Vector3() };

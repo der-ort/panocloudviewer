@@ -344,12 +344,15 @@ export function Viewport({ className }: ViewportProps) {
       loader.setPointSize(pointSize);
       setPointBudget(budget);
       setContextLost(false);
+      // The scan is back: whatever failed before (a first load) is over.
+      setLoadError(null);
+      setLoaded(true);
     } catch (err) {
       console.error(err);
     } finally {
       setRecovering(false);
     }
-  }, [pointBudget, colorMode, pointSize, setPointBudget]);
+  }, [pointBudget, colorMode, pointSize, setPointBudget, setLoaded]);
 
   // Rebuild markers when cameras load.
   useEffect(() => {

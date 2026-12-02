@@ -5024,12 +5024,14 @@ function Viewport({ className }) {
       loader.setPointSize(pointSize);
       setPointBudget(budget);
       setContextLost(false);
+      setLoadError(null);
+      setLoaded(true);
     } catch (err) {
       console.error(err);
     } finally {
       setRecovering(false);
     }
-  }, [pointBudget, colorMode, pointSize, setPointBudget]);
+  }, [pointBudget, colorMode, pointSize, setPointBudget, setLoaded]);
   useEffect(() => {
     if (markerRef.current && cameras.length > 0) {
       const wb = loaderRef.current?.worldBox;
@@ -8954,7 +8956,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "caaa8f0 \xB7 2026-12-02 14:23Z" ;
+var PCV_BUILD = "8935050 \xB7 2026-12-02 14:24Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
