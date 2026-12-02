@@ -249,8 +249,11 @@ The default (professional) `WorkspaceLayout` sidebar **no longer overlaps the to
 
 **Fullscreen** (`components/fullscreen.tsx`): `PcvRoot` owns the state (`useFullscreenState`) and publishes it through `useFullscreen()`; `MainToolbar` (end section) and `MinimalToolbar` draw the toggle (`viewport.fullscreen` / `viewport.exitFullscreen` as label and tooltip). It fullscreens the `.pcv` root by default — not the document, because the viewer's dialogs portal into the root (`usePcvRoot`) — or `document.documentElement` with `fullscreenTarget="document"`, and adds `fixed inset-0 z-50` to the root while on (the fallback where the API is missing or refused). A `fullscreenchange` with no element (Esc) turns it off; `onFullscreenChange` hears both.
 
+**`uiMode: "view"`** renders `ViewLayout` (`layouts/view/`) when no `children` are given: the viewport, a top-end cluster of 44 px buttons (panorama markers, Settings panel, fullscreen) and the storey rail; no measure, clip or export. MinimalLayout is not that — it carries distance/height/area tools.
+
 Alternative packaged layouts (use via the render prop):
 - `MinimalLayout` — viewport + minimal floating toolbar (with the same simple quick-settings)
+- `ViewLayout` — viewport + markers / settings / fullscreen, no tools (the `"view"` mode)
 - `WorkstationLayout` — viewport + collapsible side-panel with floating palettes + status bar
 
 **`Viewport`** is lazy-imported using `React.lazy()`:

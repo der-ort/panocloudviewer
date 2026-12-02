@@ -6,6 +6,7 @@ import { ViewerProvider, useViewer } from "../providers/viewer-provider";
 import { DataProvider } from "../providers/data-provider";
 import { LocaleProvider, useLocale } from "../i18n/locale-context";
 import { WorkspaceLayout } from "./workspace-layout";
+import { ViewLayout } from "../layouts/view";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
 import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
@@ -89,6 +90,9 @@ export interface PanoCloudViewerProps {
    * UI complexity mode.
    * - `"professional"` (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
    * - `"lite"`: beginner set — nav modes, basic measurements, panorama/minimap/theme toggles only.
+   * - `"view"`: look, don't measure — the bare viewport with panorama markers,
+   *   the display settings panel and fullscreen at the top end (`ViewLayout`).
+   *   Applies when no `children` are given; with them, the layout is yours.
    */
   uiMode?: UiMode;
   /**
@@ -291,9 +295,9 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>
               <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange}>
-                {children ? (
+                {children || uiMode === "view" ? (
                   <>
-                    {children(
+                    {(children ?? ((vp: React.ReactNode) => <ViewLayout viewport={vp} />))(
                       <Suspense fallback={<ViewportFallback />}>
                         <Viewport />
                       </Suspense>

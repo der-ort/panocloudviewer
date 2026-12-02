@@ -298,6 +298,7 @@ export const en: ViewerLocale = {
   uiModes: {
     professional: "Professional",
     lite: "Lite",
+    view: "View",
     modeLabel: "Mode",
   },
   clipToolbar: {

@@ -327,6 +327,8 @@ export interface ViewerLocale {
     professional: string;
     /** Label for the "lite" mode */
     lite: string;
+    /** Label for the "view" mode */
+    view: string;
     /** Generic label for the mode selector */
     modeLabel: string;
   };

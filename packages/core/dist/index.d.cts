@@ -403,7 +403,13 @@ interface ExportOptions {
     quality?: number;
 }
 type Theme = "dark" | "light" | "system";
-type UiMode = "professional" | "lite";
+/**
+ * - `"professional"`: the full toolset.
+ * - `"lite"`: nav modes, basic measurements, panorama/theme toggles.
+ * - `"view"`: look and adjust, don't measure — the viewport, panorama markers,
+ *   display settings and fullscreen; no measure, clip or export (`ViewLayout`).
+ */
+type UiMode = "professional" | "lite" | "view";
 /**
  * Which 360° panorama viewer engine renders the equirectangular overlay when a
  * camera marker is opened.
@@ -439,6 +445,7 @@ interface ViewerConfig {
      * UI complexity mode.
      * - "professional" (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
      * - "lite": beginner set — nav modes, basic measurements (point/distance/height), panorama/minimap/theme toggles only.
+     * - "view": the viewport with panorama markers, display settings and fullscreen; no measure, clip or export.
      */
     uiMode?: UiMode;
     /**

@@ -299,6 +299,7 @@ export const de = createLocale(en, {
   uiModes: {
     professional: "Professionell",
     lite: "Lite",
+    view: "Ansicht",
     modeLabel: "Modus",
   },
   clipToolbar: {

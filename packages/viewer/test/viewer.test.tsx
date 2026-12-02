@@ -89,3 +89,28 @@ describe("fullscreen", () => {
     expect(button(el, "Vollbild")).not.toBeNull();
   });
 });
+
+describe('uiMode "view"', () => {
+  const button = (el: HTMLElement, label: string) => el.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
+
+  it("is the viewport with markers, display settings and fullscreen at the top end, and no tools", async () => {
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} uiMode="view" />);
+    const labels = [...el.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual([en.toolbar.togglePanoramas, en.toolbar.settings, en.viewport.fullscreen]);
+
+    const markers = button(el, en.toolbar.togglePanoramas)!;
+    expect(markers.getAttribute("aria-pressed")).toBe("true");
+    await click(markers);
+    expect(markers.getAttribute("aria-pressed")).toBe("false");
+
+    expect(el.textContent).not.toContain(en.renderingSettings.display);
+    await click(button(el, en.toolbar.settings));
+    expect(el.textContent).toContain(en.renderingSettings.display);
+  });
+
+  it("children still win", async () => {
+    const el = await render(<PanoCloudViewer source={SOURCE} uiMode="view">{() => <p>mine</p>}</PanoCloudViewer>);
+    expect(el.querySelectorAll("button")).toHaveLength(0);
+    expect(el.textContent).toBe("mine");
+  });
+});

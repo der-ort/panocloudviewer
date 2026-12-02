@@ -415,7 +415,13 @@ interface ExportOptions {
     quality?: number;
 }
 type Theme = "dark" | "light" | "system";
-type UiMode = "professional" | "lite";
+/**
+ * - `"professional"`: the full toolset.
+ * - `"lite"`: nav modes, basic measurements, panorama/theme toggles.
+ * - `"view"`: look and adjust, don't measure — the viewport, panorama markers,
+ *   display settings and fullscreen; no measure, clip or export (`ViewLayout`).
+ */
+type UiMode = "professional" | "lite" | "view";
 /**
  * Which 360° panorama viewer engine renders the equirectangular overlay when a
  * camera marker is opened.
@@ -451,6 +457,7 @@ interface ViewerConfig {
      * UI complexity mode.
      * - "professional" (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
      * - "lite": beginner set — nav modes, basic measurements (point/distance/height), panorama/minimap/theme toggles only.
+     * - "view": the viewport with panorama markers, display settings and fullscreen; no measure, clip or export.
      */
     uiMode?: UiMode;
     /**
@@ -1672,6 +1679,8 @@ interface ViewerLocale {
         professional: string;
         /** Label for the "lite" mode */
         lite: string;
+        /** Label for the "view" mode */
+        view: string;
         /** Generic label for the mode selector */
         modeLabel: string;
     };
@@ -1848,6 +1857,9 @@ interface PanoCloudViewerProps {
      * UI complexity mode.
      * - `"professional"` (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
      * - `"lite"`: beginner set — nav modes, basic measurements, panorama/minimap/theme toggles only.
+     * - `"view"`: look, don't measure — the bare viewport with panorama markers,
+     *   the display settings panel and fullscreen at the top end (`ViewLayout`).
+     *   Applies when no `children` are given; with them, the layout is yours.
      */
     uiMode?: UiMode;
     /**
@@ -2111,6 +2123,16 @@ interface MinimalLayoutProps {
 }
 declare function MinimalLayout({ viewport }: MinimalLayoutProps): react_jsx_runtime.JSX.Element;
 
+/**
+ * `uiMode: "view"` — look and adjust, don't measure: the bare viewport with a
+ * cluster at the top end (panorama markers, the display settings panel,
+ * fullscreen) and the storey rail. No measure, clip or export tools.
+ * `PanoCloudViewer` renders it for `uiMode="view"` when no `children` are given.
+ */
+declare function ViewLayout({ viewport }: {
+    viewport: React.ReactNode;
+}): react_jsx_runtime.JSX.Element;
+
 interface WorkstationLayoutProps {
     viewport: React.ReactNode;
     /** Sidebar position. Default: "left" */
@@ -2339,4 +2361,4 @@ declare const en: ViewerLocale;
 
 declare const de: ViewerLocale;
 
-export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type FullscreenState, type FullscreenTarget, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
+export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type FullscreenState, type FullscreenTarget, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, ViewLayout, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };

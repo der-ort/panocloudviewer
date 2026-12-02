@@ -52,7 +52,7 @@ The component fills its container — give the container an explicit size.
 | `theme` | `"dark" \| "light"` | stored choice, else `"dark"` | Colour theme. When given it wins on mount over the in-viewer toggle's stored choice (`localStorage["pcv-theme"]`), and the viewer follows when it changes. |
 | `className` | `string` | `undefined` | Extra CSS class on the root `<div>` |
 | `locale` | `ViewerLocale` | `de` | UI language / string overrides. German is the default. Numbers are written with `Intl.NumberFormat` in the locale's `numberLocale` (`"de-DE"`: `1.234,56 m`; `"en-US"`: `1,234.56 m`), and coordinates separate their axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`) because the comma is the German decimal separator. |
-| `uiMode` | `UiMode` (`"professional" \| "lite"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles). |
+| `uiMode` | `UiMode` (`"professional" \| "lite" \| "view"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles); `"view"` = `ViewLayout` (viewport, panorama markers, display settings, fullscreen — no measure, clip or export) when no `children` are given. |
 | `panoEngine` | `PanoEngine` (`"photo-sphere-viewer" \| "pannellum"`) | `"photo-sphere-viewer"` | Which 360° engine renders the panorama overlay. Both load lazily from CDN. Switchable at runtime via `useViewer().setPanoEngine`. |
 | `showPanoEngineSwitch` | `boolean` | `false` | Show the Pannellum / PSV switch in the panorama header. A developer tool: keep it off for customers. |
 | `uiScale` | `number` | `1` | Scales the UI **chrome only** (toolbars, tool-rail, sidebar, floating palettes, dialogs) via a `--pcv-scale` CSS variable + `zoom`. The 3D viewport/canvas stays at full resolution. Use e.g. `1.25` to enlarge controls on large displays. |
@@ -143,6 +143,18 @@ import { WorkspaceLayout } from '@der-ort/pano-cloud-viewer';
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `className` | `string` | `undefined` | Extra CSS class on the root flex container |
+
+### `<ViewLayout>`
+
+`uiMode="view"`: look and adjust, don't measure. The bare viewport with a cluster at the top end — panorama marker toggle, the Settings panel (`RenderingSettings`), fullscreen — and the storey rail when `storeys` are given. No measure, clip or export tools. `<PanoCloudViewer uiMode="view">` renders it when no `children` are given; with children, use it yourself:
+
+```tsx
+import { ViewLayout } from '@der-ort/pano-cloud-viewer';
+
+<PanoCloudViewer source={source} uiMode="view">
+  {(viewport) => <ViewLayout viewport={viewport} />}
+</PanoCloudViewer>
+```
 
 ### `<MinimalLayout>`
 

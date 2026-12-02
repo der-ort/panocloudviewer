@@ -24,7 +24,7 @@ export { WorkspaceLayout } from "./components/workspace-layout";
 export { StoreyRail } from "./components/storey-rail";
 
 // ─── Layouts ─────────────────────────────────────────────────────────────────
-export { MinimalLayout, WorkstationLayout, FloatingPalette, CollapsibleSidebar } from "./layouts";
+export { MinimalLayout, ViewLayout, WorkstationLayout, FloatingPalette, CollapsibleSidebar } from "./layouts";
 
 // ─── Viewport ─────────────────────────────────────────────────────────────────
 export { Viewport } from "./components/viewport";
