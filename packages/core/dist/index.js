@@ -2060,7 +2060,12 @@ var ASSET_PATHS = {
   mp4Muxer: "mp4-muxer.mjs"
 };
 var base = null;
+var warnedEmpty = false;
 function setAssetBase(next) {
+  if (next === "" && !warnedEmpty) {
+    warnedEmpty = true;
+    console.warn("[pano-cloud-viewer] assetBase is empty: loading the panorama engines from the CDN");
+  }
   base = next ? next.replace(/\/+$/, "") : null;
 }
 function assetUrl(name) {

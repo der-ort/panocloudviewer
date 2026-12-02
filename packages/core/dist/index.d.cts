@@ -1340,9 +1340,11 @@ type AssetName = keyof typeof CDN;
  */
 declare const ASSET_PATHS: Record<AssetName, string>;
 /**
- * Load the engines from `base` (e.g. `"/vendor"`) in the {@link ASSET_PATHS}
- * layout; `null` goes back to the CDN. Set it before the first panorama opens
- * or video records: a module that has loaded stays loaded.
+ * Load the engines from `base` in the {@link ASSET_PATHS} layout: an absolute
+ * URL (`"https://assets.example.org/pcv"`) or a root-relative path
+ * (`"/vendor"`). `null` goes back to the CDN; `""` too, with a warning (it is
+ * almost always a missing environment variable). Set it before the first
+ * panorama opens or video records: a module that has loaded stays loaded.
  */
 declare function setAssetBase(next: string | null | undefined): void;
 /** Where `name` loads from now. */

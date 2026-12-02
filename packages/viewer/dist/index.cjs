@@ -180,6 +180,10 @@ function newellVector(pts) {
   return n3;
 }
 function setAssetBase(next) {
+  if (next === "" && !warnedEmpty) {
+    warnedEmpty = true;
+    console.warn("[pano-cloud-viewer] assetBase is empty: loading the panorama engines from the CDN");
+  }
   base = next ? next.replace(/\/+$/, "") : null;
 }
 function assetUrl(name) {
@@ -286,7 +290,7 @@ function validateStoreys(input) {
   });
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
-exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
+exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, warnedEmpty, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     exports.SceneManager = class _SceneManager {
@@ -2214,6 +2218,7 @@ var init_dist = __esm({
       mp4Muxer: "mp4-muxer.mjs"
     };
     base = null;
+    warnedEmpty = false;
     VIEW_DIRECTIONS = {
       top: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) },
       front: { pos: new THREE5__namespace.Vector3(0, -1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
@@ -9021,7 +9026,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "be5e9ff \xB7 2026-12-02 14:32Z" ;
+var PCV_BUILD = "bc5f4ca \xB7 2026-12-02 14:33Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

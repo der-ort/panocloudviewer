@@ -148,6 +148,10 @@ function newellVector(pts) {
   return n3;
 }
 function setAssetBase(next) {
+  if (next === "" && !warnedEmpty) {
+    warnedEmpty = true;
+    console.warn("[pano-cloud-viewer] assetBase is empty: loading the panorama engines from the CDN");
+  }
   base = next ? next.replace(/\/+$/, "") : null;
 }
 function assetUrl(name) {
@@ -254,7 +258,7 @@ function validateStoreys(input) {
   });
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
-var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, DEFAULT_NUMBER_LOCALE, formatters, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, PANNELLUM, PSV, CDN, ASSET_PATHS, base, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter, DEFAULT_OFFSET_ABOVE, CUT_BELOW, STOREY_CUT_NAME;
+var SceneManager, PointCloudLoader, EASINGS, CameraAnimator, DISPLAY_PRESETS, MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX, MarkerManager, DEFAULT_NUMBER_LOCALE, formatters, _idCounter, COLORS, FLOOR_NZ, MeasurementManager, PANNELLUM, PSV, CDN, ASSET_PATHS, base, warnedEmpty, VIEW_DIRECTIONS, _muxerPromise, ExportManager, ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId, ClipManager, AxisGizmo, AXIS_DIR, MagnifierRenderer, MAX_SCENES, _nextId2, PresentationManager, S3SourceAdapter, ElectronSourceAdapter, DEFAULT_OFFSET_ABOVE, CUT_BELOW, STOREY_CUT_NAME;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     SceneManager = class _SceneManager {
@@ -2182,6 +2186,7 @@ var init_dist = __esm({
       mp4Muxer: "mp4-muxer.mjs"
     };
     base = null;
+    warnedEmpty = false;
     VIEW_DIRECTIONS = {
       top: { pos: new THREE5.Vector3(0, 0, 1), up: new THREE5.Vector3(0, 1, 0) },
       front: { pos: new THREE5.Vector3(0, -1, 0), up: new THREE5.Vector3(0, 0, 1) },
@@ -8989,7 +8994,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "be5e9ff \xB7 2026-12-02 14:32Z" ;
+var PCV_BUILD = "bc5f4ca \xB7 2026-12-02 14:33Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

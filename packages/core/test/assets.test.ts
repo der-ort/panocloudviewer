@@ -1,6 +1,6 @@
 // Where the runtime-loaded engines come from: jsDelivr by default (as up to
 // 0.3), or the host's own copies under one base path.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { assetUrl, setAssetBase } from "../src/assets";
 
 afterEach(() => setAssetBase(null));
@@ -21,5 +21,15 @@ describe("assetUrl", () => {
     expect(assetUrl("psvEsm")).toBe("/vendor/psv/core.mjs");
     expect(assetUrl("psvCss")).toBe("/vendor/psv/core.css");
     expect(assetUrl("mp4Muxer")).toBe("/vendor/mp4-muxer.mjs");
+  });
+});
+
+describe("setAssetBase(\"\")", () => {
+  it("warns once and keeps the CDN", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    setAssetBase("");
+    setAssetBase("");
+    expect(assetUrl("mp4Muxer")).toBe("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    expect(warn).toHaveBeenCalledOnce();
   });
 });

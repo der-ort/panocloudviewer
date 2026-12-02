@@ -1352,9 +1352,11 @@ type AssetName = keyof typeof CDN;
  */
 declare const ASSET_PATHS: Record<AssetName, string>;
 /**
- * Load the engines from `base` (e.g. `"/vendor"`) in the {@link ASSET_PATHS}
- * layout; `null` goes back to the CDN. Set it before the first panorama opens
- * or video records: a module that has loaded stays loaded.
+ * Load the engines from `base` in the {@link ASSET_PATHS} layout: an absolute
+ * URL (`"https://assets.example.org/pcv"`) or a root-relative path
+ * (`"/vendor"`). `null` goes back to the CDN; `""` too, with a warning (it is
+ * almost always a missing environment variable). Set it before the first
+ * panorama opens or video records: a module that has loaded stays loaded.
  */
 declare function setAssetBase(next: string | null | undefined): void;
 /** Where `name` loads from now. */
@@ -2031,7 +2033,8 @@ interface PanoCloudViewerProps {
     onLoadError?: (error: unknown) => void;
     /**
      * Serve the panorama engines and the MP4 muxer from here instead of
-     * jsDelivr, e.g. `"/vendor"`: `pannellum/pannellum.js`, `pannellum/pannellum.css`,
+     * jsDelivr — an absolute URL or a root-relative path, e.g. `"/vendor"`
+     * (`""` warns and keeps the CDN): `pannellum/pannellum.js`, `pannellum/pannellum.css`,
      * `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with
      * three inlined), `psv/core.css`, `mp4-muxer.mjs` (`ASSET_PATHS`). Omitted:
      * the CDN. Module-wide, like `setAssetBase()`, which a host without this
