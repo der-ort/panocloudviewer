@@ -2,6 +2,29 @@
 
 Releases of `@der-ort/pano-cloud-viewer` and `@der-ort/pano-cloud-viewer-core` (versioned together). Before 0.4.0 the commit log was the only record.
 
+## 0.5.0
+
+The picking magnifier shows where you are and exactly which point a click places.
+
+### Migration
+
+- **`ViewerLocale` has new required keys**: `viewport.loupeHeight`, `viewport.loupeDistance`, `viewport.loupeNoPoint`, `viewport.loupePlane`, `viewport.loupePrecise`, `viewport.loupePreciseHint`. A host with its own locale object adds them, or builds it with `createLocale(en, { … })`.
+- **The loupe is bigger and magnifies less**: 240 px at about ×3 (was 180 px at ×8). It now shows the whole 63 px pick window plus a margin, so the snapped point is always inside it.
+
+### Changed
+
+- The loupe marks the snapped point (the one a click commits) with a ring in the measurement colour and a line from the cursor; an orange X when there is no scan point and a click places a point on the target plane, a red X when a click places nothing. The pick window is drawn as a square.
+- Points in the loupe are scaled by √zoom instead of ×zoom: surfaces and edges read as such instead of a few large blobs.
+- The loupe stays left of an open sidebar.
+- No camera clone per frame.
+
+### New
+
+- **Precision mode**: hold **Alt** while measuring and the pick takes the point under the cursor (5 px window) instead of the nearest one within 63 px. The loupe shows the smaller window and ring.
+- **Arrow keys** move the measuring cursor by one pixel.
+- A readout on the loupe: the height of the point a click places, the distance from the last placed point, and the state (precise / no point / plane).
+- Core: `PICK_WINDOW`, `PRECISE_PICK_WINDOW`, `pickWindowSize`, `MAGNIFIER_SIZE`, `MAGNIFIER_CROP`, `MAGNIFIER_ZOOM`, `magnifierCrop`, `insetRect`, `projectToInset`, `SnapKind`; `SceneManager.pickPoint(nx, ny, windowPx?)`; `MagnifierRenderer.setSnap()` and `rightInset`.
+
 ## 0.4.0
 
 The SMAAG platform's viewer behaviour becomes the package's defaults.
