@@ -58,7 +58,7 @@ export function PanoViewer() {
         <div className="flex items-center gap-2">
           {/* Engine switch — A/B compare Pannellum vs Photo Sphere Viewer. A
               developer tool: shown only when the host asks for it. */}
-          {config.showPanoEngineSwitch && <div className="flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono">
+          {config.showPanoEngineSwitch && <div className="flex items-center rounded-md border border-white/15 overflow-hidden text-xs font-mono">
             {(["pannellum", "photo-sphere-viewer"] as const).map((eng) => (
               <button
                 key={eng}

@@ -271,8 +271,8 @@ export function ScenesPanel() {
                   onSave={(name) => pmRef.current?.renameScene(scene.id, name)}
                   activateOn="dblclick"
                   title={t.doubleClickToRename}
-                  displayClassName="font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors"
-                  inputClassName="font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+                  displayClassName="font-mono text-foreground truncate text-xs cursor-pointer hover:text-[hsl(var(--brand))] transition-colors"
+                  inputClassName="font-mono text-foreground text-xs bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
                 />
                 <p className="text-xs text-muted-foreground font-mono">
                   {new Date(scene.createdAt).toLocaleDateString(lang)}

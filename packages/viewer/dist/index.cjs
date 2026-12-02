@@ -6626,7 +6626,7 @@ function ClipToolbar() {
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Plus, { size: 12 }),
-              /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[11px]", children: t.addBox })
+              /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs", children: t.addBox })
             ]
           }
         ),
@@ -6643,7 +6643,7 @@ function ClipToolbar() {
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "h-px bg-muted mx-1 mb-1.5" }),
-    !hasBoxes && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "px-1 text-[11px] text-muted-foreground", children: t.empty }),
+    !hasBoxes && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "px-1 text-xs text-muted-foreground", children: t.empty }),
     hasBoxes && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
       /* @__PURE__ */ jsxRuntime.jsx("div", { className: "px-1 mb-1.5", children: /* @__PURE__ */ jsxRuntime.jsxs(
         "button",
@@ -7280,8 +7280,8 @@ function ScenesPanel() {
               onSave: (name) => pmRef.current?.renameScene(scene.id, name),
               activateOn: "dblclick",
               title: t.doubleClickToRename,
-              displayClassName: "font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors",
-              inputClassName: "font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+              displayClassName: "font-mono text-foreground truncate text-xs cursor-pointer hover:text-[hsl(var(--brand))] transition-colors",
+              inputClassName: "font-mono text-foreground text-xs bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
             }
           ),
           /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
@@ -7645,7 +7645,7 @@ function PanoViewer() {
         selectedCamera.position && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-white/50 font-mono hidden sm:block", children: formatCoord(selectedCamera.position.x, selectedCamera.position.y, selectedCamera.position.z, 2, lang) })
       ] }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2", children: [
-        config.showPanoEngineSwitch && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsxRuntime.jsx(
+        config.showPanoEngineSwitch && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-xs font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsxRuntime.jsx(
           "button",
           {
             onClick: () => setPanoEngine(eng),
@@ -8167,7 +8167,7 @@ function RenderingSettings({ open, onClose }) {
               className: "w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors",
               children: [
                 resolvedTheme === "dark" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Sun, { size: 13 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Moon, { size: 13 }),
-                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[11px]", children: resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark })
+                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs", children: resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark })
               ]
             }
           ) })
@@ -8954,7 +8954,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "63e5578 \xB7 2026-12-02 14:07Z" ;
+var PCV_BUILD = "54ed253 \xB7 2026-12-02 14:08Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

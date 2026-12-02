@@ -51,7 +51,7 @@ export function ClipToolbar() {
             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
             <Plus size={12} />
-            <span className="text-[11px]">{t.addBox}</span>
+            <span className="text-xs">{t.addBox}</span>
           </button>
           <button
             title={t.clearAll}
@@ -68,7 +68,7 @@ export function ClipToolbar() {
       <div className="h-px bg-muted mx-1 mb-1.5" />
 
       {!hasBoxes && (
-        <p className="px-1 text-[11px] text-muted-foreground">{t.empty}</p>
+        <p className="px-1 text-xs text-muted-foreground">{t.empty}</p>
       )}
 
       {hasBoxes && (<>
