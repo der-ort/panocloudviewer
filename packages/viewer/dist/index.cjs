@@ -1,6 +1,6 @@
 'use strict';
 
-var THREE5 = require('three');
+var THREE6 = require('three');
 var OrbitControls_js = require('three/examples/jsm/controls/OrbitControls.js');
 var ViewHelper_js = require('three/examples/jsm/helpers/ViewHelper.js');
 var React29 = require('react');
@@ -38,7 +38,7 @@ function _interopNamespace(e) {
   return Object.freeze(n);
 }
 
-var THREE5__namespace = /*#__PURE__*/_interopNamespace(THREE5);
+var THREE6__namespace = /*#__PURE__*/_interopNamespace(THREE6);
 var React29__default = /*#__PURE__*/_interopDefault(React29);
 var SliderPrimitive__namespace = /*#__PURE__*/_interopNamespace(SliderPrimitive);
 var DialogPrimitive__namespace = /*#__PURE__*/_interopNamespace(DialogPrimitive);
@@ -57,6 +57,38 @@ var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
+function pickWindowSize(precise) {
+  return precise ? exports.PRECISE_PICK_WINDOW : exports.PICK_WINDOW;
+}
+function magnifierCrop(pickWindow) {
+  return Math.round(pickWindow * 1.25);
+}
+function insetRect(cx, cy, W, H, size = exports.MAGNIFIER_SIZE) {
+  const pad = 24;
+  let left = cx + pad;
+  if (left + size > W) left = cx - pad - size;
+  let top = cy - pad - size;
+  if (top < 0) top = cy + pad;
+  return {
+    left: Math.max(0, Math.min(left, W - size)),
+    top: Math.max(0, Math.min(top, H - size))
+  };
+}
+function projectToInset(world, camera, W, H, cx, cy, crop = exports.MAGNIFIER_CROP, size = exports.MAGNIFIER_SIZE) {
+  _p.copy(world).project(camera);
+  if (_p.z > 1 || _p.z < -1) return null;
+  const sx = (_p.x + 1) / 2 * W;
+  const sy = (1 - _p.y) / 2 * H;
+  return { x: ((sx - cx) / crop + 0.5) * size, y: ((sy - cy) / crop + 0.5) * size };
+}
+function lineGeometry(xy) {
+  const pts = [];
+  for (let i = 0; i < xy.length; i += 2) pts.push(new THREE6__namespace.Vector3(xy[i], xy[i + 1], 0));
+  return new THREE6__namespace.BufferGeometry().setFromPoints(pts);
+}
+function lineMaterial(color, opacity = 1) {
+  return new THREE6__namespace.LineBasicMaterial({ color, transparent: opacity < 1, opacity, depthTest: false });
+}
 function formatNumber(value, digits = 2, lang = exports.DEFAULT_NUMBER_LOCALE) {
   const key = `${lang}|${digits}`;
   let f = formatters.get(key);
@@ -168,7 +200,7 @@ function nextId() {
 }
 function newellVector(pts) {
   const o = pts[0];
-  const n3 = new THREE5__namespace.Vector3();
+  const n3 = new THREE6__namespace.Vector3();
   pts.forEach((p, i) => {
     const q = pts[(i + 1) % pts.length];
     const ay = p.y - o.y, az = p.z - o.z, ax = p.x - o.x;
@@ -203,8 +235,8 @@ function worldPerPixel(camera, position, heightPx) {
     return (ortho.top - ortho.bottom) / ortho.zoom / h;
   }
   const persp = camera;
-  const dist = position.distanceTo(camera.getWorldPosition(new THREE5__namespace.Vector3()));
-  return 2 * Math.tan(THREE5__namespace.MathUtils.degToRad(persp.fov) / 2) * dist / persp.zoom / h;
+  const dist = position.distanceTo(camera.getWorldPosition(new THREE6__namespace.Vector3()));
+  return 2 * Math.tan(THREE6__namespace.MathUtils.degToRad(persp.fov) / 2) * dist / persp.zoom / h;
 }
 function fitEachFrame(group, fit) {
   const update = group.updateMatrixWorld.bind(group);
@@ -257,9 +289,9 @@ function cutToStorey(clipManager, worldBox, elevation, offsetAbove = exports.DEF
   if (elevation === null) return;
   const [zMin, zMax] = cutRange(elevation, offsetAbove);
   clipManager.addBox(
-    new THREE5__namespace.Box3(
-      new THREE5__namespace.Vector3(worldBox.min.x - 1, worldBox.min.y - 1, zMin),
-      new THREE5__namespace.Vector3(worldBox.max.x + 1, worldBox.max.y + 1, zMax)
+    new THREE6__namespace.Box3(
+      new THREE6__namespace.Vector3(worldBox.min.x - 1, worldBox.min.y - 1, zMin),
+      new THREE6__namespace.Vector3(worldBox.max.x + 1, worldBox.max.y + 1, zMax)
     ),
     exports.STOREY_CUT_NAME
   );
@@ -290,9 +322,205 @@ function validateStoreys(input) {
   });
   return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
 }
-exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, warnedEmpty, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
+exports.PICK_WINDOW = void 0; exports.PRECISE_PICK_WINDOW = void 0; exports.MAGNIFIER_SIZE = void 0; exports.MAGNIFIER_CROP = void 0; exports.MAGNIFIER_ZOOM = void 0; var _p; exports.MagnifierRenderer = void 0; exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, warnedEmpty, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR, MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
 var init_dist = __esm({
   "../core/dist/index.js"() {
+    exports.PICK_WINDOW = 63;
+    exports.PRECISE_PICK_WINDOW = 5;
+    exports.MAGNIFIER_SIZE = 240;
+    exports.MAGNIFIER_CROP = magnifierCrop(exports.PICK_WINDOW);
+    exports.MAGNIFIER_ZOOM = exports.MAGNIFIER_SIZE / exports.MAGNIFIER_CROP;
+    _p = new THREE6__namespace.Vector3();
+    exports.MagnifierRenderer = class _MagnifierRenderer {
+      sm;
+      enabled = false;
+      /** Latest cursor position (canvas-relative CSS px), or null when off-canvas. */
+      cursor = null;
+      snap = null;
+      snapKind = "none";
+      precise = false;
+      /** CSS px at the canvas's right edge covered by UI (an open sidebar): the inset flips left of it. */
+      rightInset = 0;
+      // Markers drawn over the inset in a second tiny pass, in inset pixels
+      // (origin at the centre, y up).
+      frameScene = new THREE6__namespace.Scene();
+      frameCamera = new THREE6__namespace.OrthographicCamera(
+        -exports.MAGNIFIER_SIZE / 2,
+        exports.MAGNIFIER_SIZE / 2,
+        exports.MAGNIFIER_SIZE / 2,
+        -exports.MAGNIFIER_SIZE / 2,
+        0,
+        1
+      );
+      frameDisposables = [];
+      window;
+      ring;
+      // Transparent (at opacity 1) so it sorts with the halo by renderOrder: three
+      // draws every transparent object after the opaque ones, and the halo covered the ring.
+      ringMat = new THREE6__namespace.MeshBasicMaterial({ color: 14472518, transparent: true, depthTest: false });
+      miss;
+      lead;
+      // Reused every frame: no camera clone, no vectors.
+      zoomPersp = new THREE6__namespace.PerspectiveCamera();
+      zoomOrtho = new THREE6__namespace.OrthographicCamera();
+      savedVp = new THREE6__namespace.Vector4();
+      savedSc = new THREE6__namespace.Vector4();
+      /** Inset size (CSS px) and zoom factor. */
+      static SIZE = exports.MAGNIFIER_SIZE;
+      static ZOOM = exports.MAGNIFIER_ZOOM;
+      /**
+       * Point size factor in the inset. The crop spreads points ZOOM× apart; ×ZOOM
+       * sizes made them a few big blobs, ×1 sparse specks. √ZOOM keeps neighbours
+       * apart and surfaces closed.
+       */
+      static POINT_SCALE = Math.sqrt(exports.MAGNIFIER_ZOOM);
+      /**
+       * Objects hidden ONLY during the magnifier's scene render (restored right
+       * after). Used for the measurement snap crosshair, whose low-res sprite
+       * looks pixelated when zoomed — the magnifier draws its own crisp ring.
+       */
+      hideProviders = [];
+      constructor(sm) {
+        this.sm = sm;
+        const h = exports.MAGNIFIER_SIZE / 2 - 0.5;
+        this._add(new THREE6__namespace.LineLoop(lineGeometry([-h, -h, h, -h, h, h, -h, h]), lineMaterial(14472518)));
+        this.window = this._add(new THREE6__namespace.LineLoop(lineGeometry([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5]), lineMaterial(16777215, 0.35)));
+        const g = 5, a = 18;
+        this._add(new THREE6__namespace.LineSegments(lineGeometry([-a, 0, -g, 0, g, 0, a, 0, 0, -a, 0, -g, 0, g, 0, a]), lineMaterial(16777215, 0.5)));
+        this.lead = this._add(new THREE6__namespace.Line(lineGeometry([0, 0, 0, 0]), lineMaterial(16777215, 0.7)));
+        const halo = new THREE6__namespace.Mesh(
+          new THREE6__namespace.RingGeometry(5, 10.5, 40),
+          new THREE6__namespace.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.55, depthTest: false })
+        );
+        const ring = new THREE6__namespace.Mesh(new THREE6__namespace.RingGeometry(6.5, 9, 40), this.ringMat);
+        const dot = new THREE6__namespace.Mesh(new THREE6__namespace.CircleGeometry(1.5, 12), this.ringMat);
+        ring.renderOrder = dot.renderOrder = 1;
+        this.ring = new THREE6__namespace.Group().add(halo, ring, dot);
+        this.frameScene.add(this.ring);
+        this.frameDisposables.push(halo.geometry, halo.material, ring.geometry, dot.geometry, this.ringMat);
+        const x = 7;
+        this.miss = this._add(new THREE6__namespace.LineSegments(lineGeometry([-x, -x, x, x, -x, x, x, -x]), lineMaterial(16728128)));
+      }
+      _add(o) {
+        this.frameDisposables.push(o.geometry, o.material);
+        this.frameScene.add(o);
+        return o;
+      }
+      /** Register an object (via a getter, since it may be created lazily) to hide
+       *  during the magnifier's render pass only. */
+      hideDuringRender(provider) {
+        this.hideProviders.push(provider);
+      }
+      setEnabled(enabled) {
+        this.enabled = enabled;
+        if (!enabled) this.cursor = null;
+      }
+      isEnabled() {
+        return this.enabled;
+      }
+      /**
+       * Feed the latest cursor position (canvas-relative CSS px).
+       * Call on mousemove while a measurement tool is active.
+       */
+      update(cx, cy) {
+        this.cursor = { cx, cy };
+      }
+      /**
+       * The point a click will place — the same one the click commits — and what
+       * it is; `color` is the measurement colour. `precise` draws the precision
+       * pick window and a smaller ring.
+       */
+      setSnap(point, kind, precise = false, color) {
+        this.snap = point;
+        this.snapKind = point ? kind : "none";
+        this.precise = precise;
+        if (color) this.ringMat.color.set(color);
+      }
+      /** Hide the inset (cursor left the canvas / tool deactivated). */
+      clearCursor() {
+        this.cursor = null;
+      }
+      /** Place the markers for this frame, in inset pixels (origin at the centre, y up). */
+      _placeMarkers(W, H, cx, cy, camera) {
+        const S = exports.MAGNIFIER_SIZE;
+        const w = pickWindowSize(this.precise) * exports.MAGNIFIER_ZOOM;
+        this.window.scale.set(w, w, 1);
+        const p = this.snap ? projectToInset(this.snap, camera, W, H, cx, cy) : null;
+        const x = p ? p.x - S / 2 : 0;
+        const y = p ? S / 2 - p.y : 0;
+        const hit = this.snapKind === "point" && p !== null;
+        this.ring.visible = hit;
+        this.ring.position.set(x, y, 0);
+        this.ring.scale.setScalar(this.precise ? 0.7 : 1);
+        this.miss.visible = !hit;
+        this.miss.position.set(x, y, 0);
+        this.miss.material.color.setHex(this.snapKind === "plane" ? 16752688 : 16728128);
+        this.lead.visible = hit && Math.hypot(x, y) > 10;
+        const pos = this.lead.geometry.attributes.position;
+        pos.setXY(1, x, y);
+        pos.needsUpdate = true;
+      }
+      /** Render the inset. Register as a SceneManager post-render callback. */
+      render() {
+        if (!this.enabled || !this.cursor) return;
+        const renderer = this.sm.renderer;
+        const el = renderer.domElement;
+        const W = el.clientWidth;
+        const H = el.clientHeight;
+        if (W === 0 || H === 0) return;
+        const size = exports.MAGNIFIER_SIZE;
+        const { cx, cy } = this.cursor;
+        const { left, top } = insetRect(cx, cy, W - this.rightInset, H, size);
+        const bottom = H - top - size;
+        const active = this.sm.getActiveCamera();
+        const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active) : this.zoomPersp.copy(active);
+        const sub = exports.MAGNIFIER_CROP;
+        zoomCamera.setViewOffset(W, H, cx - sub / 2, cy - sub / 2, sub, sub);
+        zoomCamera.updateProjectionMatrix();
+        const { savedVp, savedSc } = this;
+        renderer.getViewport(savedVp);
+        renderer.getScissor(savedSc);
+        const savedScTest = renderer.getScissorTest();
+        const savedAutoClear = renderer.autoClear;
+        renderer.autoClear = false;
+        renderer.setScissorTest(true);
+        renderer.setScissor(left, bottom, size, size);
+        renderer.setViewport(left, bottom, size, size);
+        const restore = [];
+        for (const provider of this.hideProviders) {
+          const obj = provider();
+          if (obj && obj.visible) {
+            obj.visible = false;
+            restore.push(obj);
+          }
+        }
+        const k = _MagnifierRenderer.POINT_SCALE;
+        const mats = this.sm.pointClouds.map((pc) => pc.material).filter((m) => m !== void 0);
+        const sizes = mats.map((m) => [m.size, m.minSize, m.maxSize]);
+        for (const m of mats) {
+          m.size *= k;
+          m.minSize *= k;
+          m.maxSize *= k;
+        }
+        renderer.clearDepth();
+        renderer.render(this.sm.scene, zoomCamera);
+        mats.forEach((m, i) => {
+          [m.size, m.minSize, m.maxSize] = sizes[i];
+        });
+        for (const obj of restore) obj.visible = true;
+        this._placeMarkers(W, H, cx, cy, active);
+        renderer.clearDepth();
+        renderer.render(this.frameScene, this.frameCamera);
+        renderer.setViewport(savedVp);
+        renderer.setScissor(savedSc);
+        renderer.setScissorTest(savedScTest);
+        renderer.autoClear = savedAutoClear;
+      }
+      dispose() {
+        for (const d of this.frameDisposables) d.dispose();
+        this.frameDisposables = [];
+      }
+    };
     exports.SceneManager = class _SceneManager {
       scene;
       camera;
@@ -305,9 +533,9 @@ var init_dist = __esm({
        *  (scales with zoom so it feels consistent at room and site scale). */
       flySpeed = 0.9;
       heldKeys = /* @__PURE__ */ new Set();
-      _flyFwd = new THREE5__namespace.Vector3();
-      _flyRight = new THREE5__namespace.Vector3();
-      _flyMove = new THREE5__namespace.Vector3();
+      _flyFwd = new THREE6__namespace.Vector3();
+      _flyRight = new THREE6__namespace.Vector3();
+      _flyMove = new THREE6__namespace.Vector3();
       animationId = null;
       lastTime = 0;
       frameCount = 0;
@@ -330,20 +558,20 @@ var init_dist = __esm({
         this.onPointsUpdate = onPointsUpdate;
         this.onContextLost = onContextLost;
         this.onContextRestored = onContextRestored;
-        this.scene = new THREE5__namespace.Scene();
-        this.scene.background = new THREE5__namespace.Color(657930);
+        this.scene = new THREE6__namespace.Scene();
+        this.scene.background = new THREE6__namespace.Color(657930);
         const w = Math.max(canvas.clientWidth, 1);
         const h = Math.max(canvas.clientHeight, 1);
-        this.camera = new THREE5__namespace.PerspectiveCamera(60, w / h, 0.01, 1e5);
+        this.camera = new THREE6__namespace.PerspectiveCamera(60, w / h, 0.01, 1e5);
         this.camera.up.set(0, 0, 1);
         this.camera.position.set(0, -50, 30);
-        this.renderer = new THREE5__namespace.WebGLRenderer({
+        this.renderer = new THREE6__namespace.WebGLRenderer({
           antialias: true,
           logarithmicDepthBuffer: true
         });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         this.renderer.setSize(w, h);
-        this.renderer.outputColorSpace = THREE5__namespace.LinearSRGBColorSpace;
+        this.renderer.outputColorSpace = THREE6__namespace.LinearSRGBColorSpace;
         this.renderer.autoClear = false;
         canvas.appendChild(this.renderer.domElement);
         this.renderer.domElement.style.touchAction = "none";
@@ -365,12 +593,12 @@ var init_dist = __esm({
         this.controls.rotateSpeed = 0.8;
         this.controls.zoomToCursor = false;
         this.controls.mouseButtons = {
-          LEFT: THREE5__namespace.MOUSE.ROTATE,
-          MIDDLE: THREE5__namespace.MOUSE.DOLLY,
-          RIGHT: THREE5__namespace.MOUSE.PAN
+          LEFT: THREE6__namespace.MOUSE.ROTATE,
+          MIDDLE: THREE6__namespace.MOUSE.DOLLY,
+          RIGHT: THREE6__namespace.MOUSE.PAN
         };
-        this.scene.add(new THREE5__namespace.AmbientLight(16777215, 0.5));
-        const dir = new THREE5__namespace.DirectionalLight(16777215, 1);
+        this.scene.add(new THREE6__namespace.AmbientLight(16777215, 0.5));
+        const dir = new THREE6__namespace.DirectionalLight(16777215, 1);
         dir.position.set(1, 2, 3);
         this.scene.add(dir);
         this.resizeObserver = new ResizeObserver(() => this.onResize(canvas));
@@ -528,7 +756,7 @@ var init_dist = __esm({
         if (mode === this._projection) return;
         this._projection = mode;
         if (mode === "orthographic" && !this._orthoCamera) {
-          this._orthoCamera = new THREE5__namespace.OrthographicCamera(-1, 1, 1, -1, 0.01, 1e5);
+          this._orthoCamera = new THREE6__namespace.OrthographicCamera(-1, 1, 1, -1, 0.01, 1e5);
         }
       }
       /**
@@ -541,7 +769,7 @@ var init_dist = __esm({
         cam.position.copy(this.camera.position);
         cam.quaternion.copy(this.camera.quaternion);
         const dist = this.camera.position.distanceTo(this.controls.target);
-        const h = 2 * dist * Math.tan(THREE5__namespace.MathUtils.degToRad(this.camera.fov / 2));
+        const h = 2 * dist * Math.tan(THREE6__namespace.MathUtils.degToRad(this.camera.fov / 2));
         const w = h * this.camera.aspect;
         cam.left = -w / 2;
         cam.right = w / 2;
@@ -571,25 +799,25 @@ var init_dist = __esm({
           c.minPolarAngle = 0.01;
           c.maxPolarAngle = Math.PI / 2.05;
           c.mouseButtons = {
-            LEFT: THREE5__namespace.MOUSE.PAN,
-            MIDDLE: THREE5__namespace.MOUSE.DOLLY,
-            RIGHT: THREE5__namespace.MOUSE.ROTATE
+            LEFT: THREE6__namespace.MOUSE.PAN,
+            MIDDLE: THREE6__namespace.MOUSE.DOLLY,
+            RIGHT: THREE6__namespace.MOUSE.ROTATE
           };
         } else if (mode === "free") {
           c.minPolarAngle = 0.01;
           c.maxPolarAngle = Math.PI - 0.01;
           c.mouseButtons = {
-            LEFT: THREE5__namespace.MOUSE.ROTATE,
-            MIDDLE: THREE5__namespace.MOUSE.ROTATE,
-            RIGHT: THREE5__namespace.MOUSE.PAN
+            LEFT: THREE6__namespace.MOUSE.ROTATE,
+            MIDDLE: THREE6__namespace.MOUSE.ROTATE,
+            RIGHT: THREE6__namespace.MOUSE.PAN
           };
         } else {
           c.minPolarAngle = 0.01;
           c.maxPolarAngle = Math.PI - 0.01;
           c.mouseButtons = {
-            LEFT: THREE5__namespace.MOUSE.ROTATE,
-            MIDDLE: THREE5__namespace.MOUSE.DOLLY,
-            RIGHT: THREE5__namespace.MOUSE.PAN
+            LEFT: THREE6__namespace.MOUSE.ROTATE,
+            MIDDLE: THREE6__namespace.MOUSE.DOLLY,
+            RIGHT: THREE6__namespace.MOUSE.PAN
           };
         }
         c.update();
@@ -620,9 +848,9 @@ var init_dist = __esm({
        * distance at which it fills the view, along `dir` (default the oblique 3/4
        * view from the front, slightly above, so the Z-up horizon stays level).
        */
-      fitParams(box, dir = new THREE5__namespace.Vector3(0, -0.82, 0.57)) {
-        const target = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+      fitParams(box, dir = new THREE6__namespace.Vector3(0, -0.82, 0.57)) {
+        const target = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         box.getCenter(target);
         box.getSize(size);
         const maxDim = Math.max(size.x, size.y, size.z);
@@ -669,33 +897,35 @@ var init_dist = __esm({
       }
       /** Raycast against objects in scene */
       raycast(normalizedX, normalizedY, objects) {
-        const raycaster = new THREE5__namespace.Raycaster();
-        const pointer = new THREE5__namespace.Vector2(normalizedX, normalizedY);
+        const raycaster = new THREE6__namespace.Raycaster();
+        const pointer = new THREE6__namespace.Vector2(normalizedX, normalizedY);
         raycaster.setFromCamera(pointer, this.getActiveCamera());
         return raycaster.intersectObjects(objects, true);
       }
       /**
        * Pick a point on the point cloud using potree-core's GPU picker.
        * Returns the world-space position of the closest point under the cursor,
-       * or null if nothing was hit.
+       * or null if nothing was hit. `windowPx` is the pick window's edge in CSS
+       * px: the point nearest the cursor inside it wins (`PRECISE_PICK_WINDOW`
+       * for the point under the cursor).
        */
-      pickPoint(normalizedX, normalizedY) {
+      pickPoint(normalizedX, normalizedY, windowPx = exports.PICK_WINDOW) {
         if (this.pointClouds.length === 0) return null;
         const camera = this.getActiveCamera();
-        const raycaster = new THREE5__namespace.Raycaster();
-        raycaster.setFromCamera(new THREE5__namespace.Vector2(normalizedX, normalizedY), camera);
+        const raycaster = new THREE6__namespace.Raycaster();
+        raycaster.setFromCamera(new THREE6__namespace.Vector2(normalizedX, normalizedY), camera);
         const pr = this.renderer.getPixelRatio();
         const w = Math.ceil(this.renderer.domElement.clientWidth * pr);
         const h = Math.ceil(this.renderer.domElement.clientHeight * pr);
         const x = (normalizedX + 1) / 2 * w;
         const y = (normalizedY + 1) / 2 * h;
-        const half = Math.max(0, Math.floor(Math.min(x, w - 1 - x, y, h - 1 - y, (63 * pr - 1) / 2)));
+        const half = Math.max(0, Math.floor(Math.min(x, w - 1 - x, y, h - 1 - y, (windowPx * pr - 1) / 2)));
         for (const pc of this.pointClouds) {
           const octree = pc;
           if (typeof octree.pick !== "function") continue;
           const result = octree.pick(this.renderer, camera, raycaster.ray, {
             pickWindowSize: (2 * half + 1.5) / pr,
-            pixelPosition: new THREE5__namespace.Vector3(x, y, 0),
+            pixelPosition: new THREE6__namespace.Vector3(x, y, 0),
             // The pick pass drew points as small as they are shown (2 px), so the
             // cursor pixel often fell between a wall's points onto whatever lay
             // behind it: half the picks on a facade landed 0.1–14 m inside the
@@ -722,7 +952,7 @@ var init_dist = __esm({
       /** CRS string from metadata.json (empty = not georeferenced). */
       _projection = "";
       /** World-space bounding box of the loaded point cloud (available after load) */
-      worldBox = new THREE5__namespace.Box3();
+      worldBox = new THREE6__namespace.Box3();
       constructor(sceneManager, adapter) {
         this.sceneManager = sceneManager;
         this.adapter = adapter;
@@ -801,7 +1031,7 @@ var init_dist = __esm({
         const box = pointCloud.pcoGeometry?.boundingBox ?? pointCloud.boundingBox;
         const tightBox = pointCloud.pcoGeometry?.tightBoundingBox ?? box;
         const offset = pointCloud.pcoGeometry?.offset;
-        const worldBox = new THREE5__namespace.Box3();
+        const worldBox = new THREE6__namespace.Box3();
         if (tightBox && offset) {
           worldBox.copy(tightBox);
           worldBox.min.add(offset);
@@ -833,7 +1063,7 @@ var init_dist = __esm({
        * so framing it aims at empty space. Empty until set or computed; `frameBox`
        * falls back to `worldBox`.
        */
-      coreBox = new THREE5__namespace.Box3();
+      coreBox = new THREE6__namespace.Box3();
       get frameBox() {
         return this.coreBox.isEmpty() ? this.worldBox : this.coreBox;
       }
@@ -870,7 +1100,7 @@ var init_dist = __esm({
         if (total < 1e3) return null;
         const step = Math.max(1, Math.floor(total / sample));
         const xs = [], ys = [], zs = [];
-        const v = new THREE5__namespace.Vector3();
+        const v = new THREE6__namespace.Vector3();
         for (const { points, count } of parts) {
           points.updateMatrixWorld();
           const pos = points.geometry.getAttribute("position");
@@ -883,9 +1113,9 @@ var init_dist = __esm({
         }
         const q = (a, f) => a[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))];
         for (const a of [xs, ys, zs]) a.sort((m, n3) => m - n3);
-        const box = new THREE5__namespace.Box3(
-          new THREE5__namespace.Vector3(q(xs, tail), q(ys, tail), q(zs, tail)),
-          new THREE5__namespace.Vector3(q(xs, 1 - tail), q(ys, 1 - tail), q(zs, 1 - tail))
+        const box = new THREE6__namespace.Box3(
+          new THREE6__namespace.Vector3(q(xs, tail), q(ys, tail), q(zs, tail)),
+          new THREE6__namespace.Vector3(q(xs, 1 - tail), q(ys, 1 - tail), q(zs, 1 - tail))
         );
         return this.worldBox.isEmpty() ? box : box.intersect(this.worldBox);
       }
@@ -1074,9 +1304,9 @@ var init_dist = __esm({
       }
       /** Fly to a camera marker position (offset behind the camera by `offset` units) */
       flyToCamera(camPos, yawDeg = 0, offset = 5, duration = 800) {
-        const pos = Array.isArray(camPos) ? new THREE5__namespace.Vector3(camPos[0], camPos[1], camPos[2]) : camPos;
+        const pos = Array.isArray(camPos) ? new THREE6__namespace.Vector3(camPos[0], camPos[1], camPos[2]) : camPos;
         const yaw = yawDeg * Math.PI / 180;
-        const viewerPos = new THREE5__namespace.Vector3(
+        const viewerPos = new THREE6__namespace.Vector3(
           pos.x - Math.sin(yaw) * offset,
           pos.y - Math.cos(yaw) * offset,
           pos.z + 2
@@ -1159,16 +1389,16 @@ var init_dist = __esm({
       /** "always" mode: the shown markers nearest the camera, which get labels. */
       _nearest = /* @__PURE__ */ new Set();
       /** Camera position the nearest set was computed for (Infinity = recompute). */
-      _nearestFrom = new THREE5__namespace.Vector3(Infinity, 0, 0);
+      _nearestFrom = new THREE6__namespace.Vector3(Infinity, 0, 0);
       /** Canvas size and pin size in CSS pixels at the last render, for pick(). */
-      _view = new THREE5__namespace.Vector2(1, 1);
+      _view = new THREE6__namespace.Vector2(1, 1);
       _pinPx = 16;
-      _tmp = new THREE5__namespace.Vector3();
-      _tmpColor = new THREE5__namespace.Color();
-      _tmpMatrix = new THREE5__namespace.Matrix4();
+      _tmp = new THREE6__namespace.Vector3();
+      _tmpColor = new THREE6__namespace.Color();
+      _tmpMatrix = new THREE6__namespace.Matrix4();
       constructor(scene) {
         this.scene = scene;
-        this.group = new THREE5__namespace.Group();
+        this.group = new THREE6__namespace.Group();
         this.group.name = "pano-markers";
         this.scene.add(this.group);
       }
@@ -1186,7 +1416,7 @@ var init_dist = __esm({
         this.labelMode = this._displaySettings.markerLabelMode ?? "hover";
         this.clear();
         if (worldBox && !worldBox.isEmpty()) {
-          const size = new THREE5__namespace.Vector3();
+          const size = new THREE6__namespace.Vector3();
           worldBox.getSize(size);
           const maxDim = Math.max(size.x, size.y, size.z);
           this._labelOffset = Math.max(0.2, Math.min(4, maxDim * 0.01));
@@ -1196,9 +1426,9 @@ var init_dist = __esm({
         cameras.forEach((cam, i) => {
           if (cam.position) positions.set([cam.position.x, cam.position.y, cam.position.z], i * 3);
         });
-        const geometry = new THREE5__namespace.BufferGeometry();
-        geometry.setAttribute("position", new THREE5__namespace.BufferAttribute(positions, 3));
-        geometry.setAttribute("color", new THREE5__namespace.BufferAttribute(new Float32Array(cameras.length * 4), 4));
+        const geometry = new THREE6__namespace.BufferGeometry();
+        geometry.setAttribute("position", new THREE6__namespace.BufferAttribute(positions, 3));
+        geometry.setAttribute("color", new THREE6__namespace.BufferAttribute(new Float32Array(cameras.length * 4), 4));
         this._geometry = geometry;
         for (let i = 0; i < cameras.length; i++) this._recolor(i, MARKER_COLOR_DEFAULT);
         this._pins = this._makePins(geometry, "front");
@@ -1248,8 +1478,8 @@ var init_dist = __esm({
         ctx.arc(c, c, S * 0.27, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
-        const tex = new THREE5__namespace.CanvasTexture(canvas);
-        tex.minFilter = THREE5__namespace.LinearFilter;
+        const tex = new THREE6__namespace.CanvasTexture(canvas);
+        tex.minFilter = THREE6__namespace.LinearFilter;
         this._pinTexture = tex;
         return tex;
       }
@@ -1262,7 +1492,7 @@ var init_dist = __esm({
        */
       _makePins(geometry, pass) {
         const behind = pass === "behind";
-        const material = new THREE5__namespace.PointsMaterial({
+        const material = new THREE6__namespace.PointsMaterial({
           map: this._getPinTexture(),
           vertexColors: true,
           // RGBA: colour = state, alpha = shown
@@ -1271,12 +1501,12 @@ var init_dist = __esm({
           depthTest: true,
           // GreaterDepth draws ONLY the occluded part; the default LessEqualDepth
           // draws only the unoccluded part.
-          depthFunc: behind ? THREE5__namespace.GreaterDepth : THREE5__namespace.LessEqualDepth,
+          depthFunc: behind ? THREE6__namespace.GreaterDepth : THREE6__namespace.LessEqualDepth,
           depthWrite: false,
           transparent: true,
           opacity: this._displaySettings.markerSphereOpacity * (behind ? GHOST_OPACITY_FACTOR : 1)
         });
-        const points = new THREE5__namespace.Points(geometry, material);
+        const points = new THREE6__namespace.Points(geometry, material);
         points.frustumCulled = false;
         points.onBeforeRender = (renderer, _scene, camera) => this._beforeRender(renderer, camera, material);
         return points;
@@ -1354,9 +1584,9 @@ var init_dist = __esm({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(text.substring(0, 22), W / 2, H / 2 + 1);
-        const tex = new THREE5__namespace.CanvasTexture(canvas);
-        tex.minFilter = THREE5__namespace.LinearFilter;
-        const mat = new THREE5__namespace.SpriteMaterial({
+        const tex = new THREE6__namespace.CanvasTexture(canvas);
+        tex.minFilter = THREE6__namespace.LinearFilter;
+        const mat = new THREE6__namespace.SpriteMaterial({
           map: tex,
           sizeAttenuation: false,
           // constant on-screen size — never huge
@@ -1364,7 +1594,7 @@ var init_dist = __esm({
           depthWrite: false,
           transparent: true
         });
-        const sprite = new THREE5__namespace.Sprite(mat);
+        const sprite = new THREE6__namespace.Sprite(mat);
         const ls = this._displaySettings.markerLabelScale;
         const h = 0.05 * ls;
         sprite.scale.set(h * (W / H), h, 1);
@@ -1508,12 +1738,12 @@ var init_dist = __esm({
       _snapHatch = [];
       _crossTexture;
       /** Reused Color for the per-frame snap update. */
-      _snapColor = new THREE5__namespace.Color("#DCD546");
+      _snapColor = new THREE6__namespace.Color("#DCD546");
       // Shared vertex-dot texture (white disc + dark ring, tinted per measurement).
       _dotTexture;
       constructor(scene) {
         this.scene = scene;
-        this.group = new THREE5__namespace.Group();
+        this.group = new THREE6__namespace.Group();
         this.group.name = "measurements";
         this.scene.add(this.group);
       }
@@ -1545,9 +1775,9 @@ var init_dist = __esm({
         for (const [id, entry] of this.measurements) {
           this._disposeObjects(entry.objects);
           const m = entry.data;
-          const newObjects = m.box ? this.buildVolumeBoxObjects(m, new THREE5__namespace.Box3(
-            new THREE5__namespace.Vector3(m.box.min[0], m.box.min[1], m.box.min[2]),
-            new THREE5__namespace.Vector3(m.box.max[0], m.box.max[1], m.box.max[2])
+          const newObjects = m.box ? this.buildVolumeBoxObjects(m, new THREE6__namespace.Box3(
+            new THREE6__namespace.Vector3(m.box.min[0], m.box.min[1], m.box.min[2]),
+            new THREE6__namespace.Vector3(m.box.max[0], m.box.max[1], m.box.max[2])
           )) : this.buildObjects(m);
           this.measurements.set(id, { data: m, objects: newObjects });
         }
@@ -1555,10 +1785,10 @@ var init_dist = __esm({
       /** Dispose geometry/materials and remove objects from the group */
       _disposeObjects(objects) {
         objects.forEach((o) => {
-          if (o instanceof THREE5__namespace.Mesh || o instanceof THREE5__namespace.Line || o instanceof THREE5__namespace.LineSegments) {
+          if (o instanceof THREE6__namespace.Mesh || o instanceof THREE6__namespace.Line || o instanceof THREE6__namespace.LineSegments) {
             o.geometry.dispose();
             o.material.dispose();
-          } else if (o instanceof THREE5__namespace.Sprite) {
+          } else if (o instanceof THREE6__namespace.Sprite) {
             const mat = o.material;
             if (mat.map && mat.map !== this._dotTexture) mat.map.dispose();
             mat.dispose();
@@ -1624,7 +1854,7 @@ var init_dist = __esm({
       updateSnap(worldPos, color) {
         const c = this._snapColor.set(color ?? this.activeMeasurement?.color ?? "#DCD546");
         if (!this._snapCross) {
-          const mat = new THREE5__namespace.SpriteMaterial({
+          const mat = new THREE6__namespace.SpriteMaterial({
             map: this._getCrossTexture(),
             color: c,
             sizeAttenuation: false,
@@ -1634,7 +1864,7 @@ var init_dist = __esm({
             depthWrite: false,
             transparent: true
           });
-          this._snapCross = new THREE5__namespace.Sprite(mat);
+          this._snapCross = new THREE6__namespace.Sprite(mat);
           this._snapCross.scale.set(0.05, 0.05, 1);
           this._snapCross.renderOrder = 5;
           this.group.add(this._snapCross);
@@ -1652,7 +1882,7 @@ var init_dist = __esm({
             this._snapLine.geometry.computeBoundingSphere();
             this._snapLine.computeLineDistances();
           } else {
-            this._snapLine = this.makeLine([lastPt, worldPos], new THREE5__namespace.LineDashedMaterial({
+            this._snapLine = this.makeLine([lastPt, worldPos], new THREE6__namespace.LineDashedMaterial({
               color: c,
               depthTest: false,
               transparent: true,
@@ -1668,7 +1898,7 @@ var init_dist = __esm({
         const m = this.activeMeasurement;
         if (m?.type === "area" && m.points.length >= 2) {
           this._disposeObjects(this._snapHatch);
-          this._snapHatch = this.makeHatch([...m.points, worldPos], new THREE5__namespace.Color(m.color));
+          this._snapHatch = this.makeHatch([...m.points, worldPos], new THREE6__namespace.Color(m.color));
           for (const o of this._snapHatch) this.group.add(o);
         }
       }
@@ -1699,8 +1929,8 @@ var init_dist = __esm({
         ctx.beginPath();
         ctx.arc(c, c, 2.5, 0, Math.PI * 2);
         ctx.stroke();
-        const tex = new THREE5__namespace.CanvasTexture(canvas);
-        tex.minFilter = THREE5__namespace.LinearFilter;
+        const tex = new THREE6__namespace.CanvasTexture(canvas);
+        tex.minFilter = THREE6__namespace.LinearFilter;
         this._crossTexture = tex;
         return tex;
       }
@@ -1734,11 +1964,11 @@ var init_dist = __esm({
       setVolumeDraft(box) {
         if (this._volumeDraft) {
           this._volumeDraft.traverse((o) => {
-            if (o instanceof THREE5__namespace.Sprite) {
+            if (o instanceof THREE6__namespace.Sprite) {
               const mat = o.material;
               mat.map?.dispose();
               mat.dispose();
-            } else if (o instanceof THREE5__namespace.Mesh || o instanceof THREE5__namespace.LineSegments) {
+            } else if (o instanceof THREE6__namespace.Mesh || o instanceof THREE6__namespace.LineSegments) {
               o.geometry.dispose();
               o.material.dispose();
             }
@@ -1747,28 +1977,28 @@ var init_dist = __esm({
           this._volumeDraft = null;
         }
         if (!box || box.isEmpty()) return;
-        const draftGroup = new THREE5__namespace.Group();
-        const center = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+        const draftGroup = new THREE6__namespace.Group();
+        const center = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         box.getCenter(center);
         box.getSize(size);
-        const c = new THREE5__namespace.Color(COLORS.volume);
-        const fillGeo = new THREE5__namespace.BoxGeometry(1, 1, 1);
-        const fillMat = new THREE5__namespace.MeshBasicMaterial({
+        const c = new THREE6__namespace.Color(COLORS.volume);
+        const fillGeo = new THREE6__namespace.BoxGeometry(1, 1, 1);
+        const fillMat = new THREE6__namespace.MeshBasicMaterial({
           color: c,
           opacity: 0.1,
           transparent: true,
           depthWrite: false,
           depthTest: false
         });
-        const fill = new THREE5__namespace.Mesh(fillGeo, fillMat);
+        const fill = new THREE6__namespace.Mesh(fillGeo, fillMat);
         fill.position.copy(center);
         fill.scale.copy(size);
         fill.renderOrder = 1;
         draftGroup.add(fill);
-        const edgesGeo = new THREE5__namespace.EdgesGeometry(new THREE5__namespace.BoxGeometry(1, 1, 1));
-        const edgesMat = new THREE5__namespace.LineBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.6 });
-        const edges = new THREE5__namespace.LineSegments(edgesGeo, edgesMat);
+        const edgesGeo = new THREE6__namespace.EdgesGeometry(new THREE6__namespace.BoxGeometry(1, 1, 1));
+        const edgesMat = new THREE6__namespace.LineBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.6 });
+        const edges = new THREE6__namespace.LineSegments(edgesGeo, edgesMat);
         edges.position.copy(center);
         edges.scale.copy(size);
         edges.renderOrder = 2;
@@ -1776,7 +2006,7 @@ var init_dist = __esm({
         const n3 = (v) => formatNumber(v, 2, this.numberLocale);
         const dims = `${n3(size.x)} \xD7 ${n3(size.y)} \xD7 ${n3(size.z)} m \xB7 ${formatVolume(size.x * size.y * size.z, this.numberLocale)}`;
         const label = this.makeTextSprite(dims, COLORS.volume);
-        label.position.copy(center).add(new THREE5__namespace.Vector3(0, 0, size.z / 2));
+        label.position.copy(center).add(new THREE6__namespace.Vector3(0, 0, size.z / 2));
         label.center.set(0.5, -0.35);
         draftGroup.add(label);
         this.group.add(draftGroup);
@@ -1786,7 +2016,7 @@ var init_dist = __esm({
       addVolumeMeasurement(box) {
         this.setVolumeDraft(null);
         this.clearSnap();
-        const size = new THREE5__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         box.getSize(size);
         const volume = size.x * size.y * size.z;
         if (volume <= 0) return null;
@@ -1813,28 +2043,28 @@ var init_dist = __esm({
       }
       buildVolumeBoxObjects(m, box) {
         const objects = [];
-        const color = new THREE5__namespace.Color(m.color);
-        const center = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+        const color = new THREE6__namespace.Color(m.color);
+        const center = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         box.getCenter(center);
         box.getSize(size);
-        const fillGeo = new THREE5__namespace.BoxGeometry(1, 1, 1);
-        const fillMat = new THREE5__namespace.MeshBasicMaterial({
+        const fillGeo = new THREE6__namespace.BoxGeometry(1, 1, 1);
+        const fillMat = new THREE6__namespace.MeshBasicMaterial({
           color,
           opacity: 0.12,
           transparent: true,
           depthWrite: false,
           depthTest: false
         });
-        const fill = new THREE5__namespace.Mesh(fillGeo, fillMat);
+        const fill = new THREE6__namespace.Mesh(fillGeo, fillMat);
         fill.position.copy(center);
         fill.scale.copy(size);
         fill.renderOrder = 1;
         this.group.add(fill);
         objects.push(fill);
-        const edgesGeo = new THREE5__namespace.EdgesGeometry(new THREE5__namespace.BoxGeometry(1, 1, 1));
-        const edgesMat = new THREE5__namespace.LineBasicMaterial({ color, depthTest: false });
-        const edges = new THREE5__namespace.LineSegments(edgesGeo, edgesMat);
+        const edgesGeo = new THREE6__namespace.EdgesGeometry(new THREE6__namespace.BoxGeometry(1, 1, 1));
+        const edgesMat = new THREE6__namespace.LineBasicMaterial({ color, depthTest: false });
+        const edges = new THREE6__namespace.LineSegments(edgesGeo, edgesMat);
         edges.position.copy(center);
         edges.scale.copy(size);
         edges.renderOrder = 2;
@@ -1842,7 +2072,7 @@ var init_dist = __esm({
         objects.push(edges);
         const text = formatVolume(m.value, this.numberLocale);
         const sprite = this.makeTextSprite(text, m.color);
-        sprite.position.copy(center).add(new THREE5__namespace.Vector3(0, 0, size.z / 2));
+        sprite.position.copy(center).add(new THREE6__namespace.Vector3(0, 0, size.z / 2));
         sprite.center.set(0.5, -0.35);
         this.group.add(sprite);
         objects.push(sprite);
@@ -1895,9 +2125,9 @@ var init_dist = __esm({
         return (Math.abs(n3.z) / len > FLOOR_NZ ? Math.abs(n3.z) : len) / 2;
       }
       convexVolume(pts) {
-        const box = new THREE5__namespace.Box3();
+        const box = new THREE6__namespace.Box3();
         pts.forEach((p) => box.expandByPoint(p));
-        const size = new THREE5__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         box.getSize(size);
         return size.x * size.y * size.z;
       }
@@ -1907,7 +2137,7 @@ var init_dist = __esm({
        * `measurementSphereRadius` acts as a size multiplier (0.15 = standard).
        */
       makeVertexDot(position, color) {
-        const mat = new THREE5__namespace.SpriteMaterial({
+        const mat = new THREE6__namespace.SpriteMaterial({
           map: this._getDotTexture(),
           color,
           sizeAttenuation: false,
@@ -1915,7 +2145,7 @@ var init_dist = __esm({
           depthWrite: false,
           transparent: true
         });
-        const dot = new THREE5__namespace.Sprite(mat);
+        const dot = new THREE6__namespace.Sprite(mat);
         const s = 0.016 * (this._displaySettings.measurementSphereRadius / 0.15);
         dot.scale.set(s, s, 1);
         dot.position.copy(position);
@@ -1939,14 +2169,14 @@ var init_dist = __esm({
         ctx.arc(c, c, 9, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
-        const tex = new THREE5__namespace.CanvasTexture(canvas);
-        tex.minFilter = THREE5__namespace.LinearFilter;
+        const tex = new THREE6__namespace.CanvasTexture(canvas);
+        tex.minFilter = THREE6__namespace.LinearFilter;
         this._dotTexture = tex;
         return tex;
       }
       buildObjects(m) {
         const objects = [];
-        const color = new THREE5__namespace.Color(m.color);
+        const color = new THREE6__namespace.Color(m.color);
         const pts = m.points;
         pts.forEach((p) => {
           const dot = this.makeVertexDot(p, color);
@@ -1960,8 +2190,8 @@ var init_dist = __esm({
           }
         }
         if (pts.length >= 2) {
-          const path = m.type === "height" ? [pts[0], new THREE5__namespace.Vector3(pts[0].x, pts[0].y, pts[1].z), pts[1]] : m.type === "area" && pts.length >= 3 ? [...pts, pts[0]] : pts;
-          const line = this.makeLine(path, new THREE5__namespace.LineBasicMaterial({ color, depthTest: false, transparent: true }));
+          const path = m.type === "height" ? [pts[0], new THREE6__namespace.Vector3(pts[0].x, pts[0].y, pts[1].z), pts[1]] : m.type === "area" && pts.length >= 3 ? [...pts, pts[0]] : pts;
+          const line = this.makeLine(path, new THREE6__namespace.LineBasicMaterial({ color, depthTest: false, transparent: true }));
           line.renderOrder = 1;
           this.group.add(line);
           objects.push(line);
@@ -2010,10 +2240,10 @@ var init_dist = __esm({
       labelAnchor(m) {
         const pts = m.points;
         if (m.type === "height" && pts.length >= 2) {
-          return new THREE5__namespace.Vector3(pts[0].x, pts[0].y, (pts[0].z + pts[1].z) / 2);
+          return new THREE6__namespace.Vector3(pts[0].x, pts[0].y, (pts[0].z + pts[1].z) / 2);
         }
         if (m.type === "angle" && pts.length >= 2) return pts[1].clone();
-        const mid = new THREE5__namespace.Vector3();
+        const mid = new THREE6__namespace.Vector3();
         for (const p of pts) mid.add(p);
         return mid.divideScalar(Math.max(pts.length, 1));
       }
@@ -2045,9 +2275,9 @@ var init_dist = __esm({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(text, W / 2, H / 2 + 2);
-        const tex = new THREE5__namespace.CanvasTexture(canvas);
-        tex.minFilter = THREE5__namespace.LinearFilter;
-        const sprite = new THREE5__namespace.Sprite(new THREE5__namespace.SpriteMaterial({
+        const tex = new THREE6__namespace.CanvasTexture(canvas);
+        tex.minFilter = THREE6__namespace.LinearFilter;
+        const sprite = new THREE6__namespace.Sprite(new THREE6__namespace.SpriteMaterial({
           map: tex,
           transparent: true,
           sizeAttenuation: false,
@@ -2064,8 +2294,8 @@ var init_dist = __esm({
       rebuildPreview() {
         this.clearPreview();
         if (!this.activeMeasurement || this.activeMeasurement.points.length < 1) return;
-        this.previewLine = this.makeLine(this.activeMeasurement.points, new THREE5__namespace.LineBasicMaterial({
-          color: new THREE5__namespace.Color(this.activeMeasurement.color),
+        this.previewLine = this.makeLine(this.activeMeasurement.points, new THREE6__namespace.LineBasicMaterial({
+          color: new THREE6__namespace.Color(this.activeMeasurement.color),
           depthTest: false,
           transparent: true,
           opacity: 0.7
@@ -2085,7 +2315,7 @@ var init_dist = __esm({
        */
       makeLine(pts, material) {
         const origin = pts[0];
-        const line = new THREE5__namespace.Line(new THREE5__namespace.BufferGeometry().setFromPoints(pts.map((p) => p.clone().sub(origin))), material);
+        const line = new THREE6__namespace.Line(new THREE6__namespace.BufferGeometry().setFromPoints(pts.map((p) => p.clone().sub(origin))), material);
         line.position.copy(origin);
         return line;
       }
@@ -2110,22 +2340,22 @@ var init_dist = __esm({
         n3.normalize();
         const floor = Math.abs(n3.z) > FLOOR_NZ;
         if (floor && n3.z < 0) n3.negate();
-        const u = (floor ? new THREE5__namespace.Vector3(1, 0, 0).addScaledVector(n3, -n3.x) : new THREE5__namespace.Vector3(0, 0, 1).cross(n3)).normalize();
+        const u = (floor ? new THREE6__namespace.Vector3(1, 0, 0).addScaledVector(n3, -n3.x) : new THREE6__namespace.Vector3(0, 0, 1).cross(n3)).normalize();
         const v = n3.clone().cross(u);
-        const flat = rel.map((p) => new THREE5__namespace.Vector2(p.dot(u), p.dot(v)));
-        const fillGeo = new THREE5__namespace.BufferGeometry().setFromPoints(rel);
-        fillGeo.setIndex(THREE5__namespace.ShapeUtils.triangulateShape(flat, []).flat());
-        const fill = new THREE5__namespace.Mesh(fillGeo, new THREE5__namespace.MeshBasicMaterial({
+        const flat = rel.map((p) => new THREE6__namespace.Vector2(p.dot(u), p.dot(v)));
+        const fillGeo = new THREE6__namespace.BufferGeometry().setFromPoints(rel);
+        fillGeo.setIndex(THREE6__namespace.ShapeUtils.triangulateShape(flat, []).flat());
+        const fill = new THREE6__namespace.Mesh(fillGeo, new THREE6__namespace.MeshBasicMaterial({
           color,
           transparent: true,
           opacity: 0.12,
-          side: THREE5__namespace.DoubleSide,
+          side: THREE6__namespace.DoubleSide,
           depthTest: false,
           depthWrite: false
         }));
         fill.renderOrder = 0.5;
         const st = flat.map((q) => [(q.x + q.y) * Math.SQRT1_2, (q.y - q.x) * Math.SQRT1_2]);
-        const box = new THREE5__namespace.Box2().setFromPoints(flat);
+        const box = new THREE6__namespace.Box2().setFromPoints(flat);
         const step = 2 ** Math.round(Math.log2(box.min.distanceTo(box.max) / 20));
         const ts = st.map((p) => p[1]);
         const tMax = Math.max(...ts);
@@ -2144,7 +2374,7 @@ var init_dist = __esm({
           hits.sort((a, b) => a.s - b.s);
           for (let i = 0; i + 1 < hits.length; i += 2) seg.push(hits[i].p, hits[i + 1].p);
         }
-        const hatch = new THREE5__namespace.LineSegments(new THREE5__namespace.BufferGeometry().setFromPoints(seg), new THREE5__namespace.LineBasicMaterial({
+        const hatch = new THREE6__namespace.LineSegments(new THREE6__namespace.BufferGeometry().setFromPoints(seg), new THREE6__namespace.LineBasicMaterial({
           color,
           transparent: true,
           opacity: 0.85,
@@ -2220,11 +2450,11 @@ var init_dist = __esm({
     base = null;
     warnedEmpty = false;
     VIEW_DIRECTIONS = {
-      top: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) },
-      front: { pos: new THREE5__namespace.Vector3(0, -1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
-      side: { pos: new THREE5__namespace.Vector3(1, 0, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
-      back: { pos: new THREE5__namespace.Vector3(0, 1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
-      custom: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) }
+      top: { pos: new THREE6__namespace.Vector3(0, 0, 1), up: new THREE6__namespace.Vector3(0, 1, 0) },
+      front: { pos: new THREE6__namespace.Vector3(0, -1, 0), up: new THREE6__namespace.Vector3(0, 0, 1) },
+      side: { pos: new THREE6__namespace.Vector3(1, 0, 0), up: new THREE6__namespace.Vector3(0, 0, 1) },
+      back: { pos: new THREE6__namespace.Vector3(0, 1, 0), up: new THREE6__namespace.Vector3(0, 0, 1) },
+      custom: { pos: new THREE6__namespace.Vector3(0, 0, 1), up: new THREE6__namespace.Vector3(0, 1, 0) }
     };
     _muxerPromise = null;
     exports.ExportManager = class _ExportManager {
@@ -2277,19 +2507,19 @@ var init_dist = __esm({
           framerate: fps,
           avc: { format: "avc" }
         });
-        const prevSize = new THREE5__namespace.Vector2();
+        const prevSize = new THREE6__namespace.Vector2();
         renderer.getSize(prevSize);
         const prevPR = renderer.getPixelRatio();
         const prevBg = scene.background;
         renderer.setPixelRatio(1);
         renderer.setSize(width, height, false);
-        if (background === "white") scene.background = new THREE5__namespace.Color(16777215);
-        else if (background === "black") scene.background = new THREE5__namespace.Color(0);
+        if (background === "white") scene.background = new THREE6__namespace.Color(16777215);
+        else if (background === "black") scene.background = new THREE6__namespace.Color(0);
         else if (background === "transparent") scene.background = null;
-        const rt = new THREE5__namespace.WebGLRenderTarget(width, height, {
-          format: THREE5__namespace.RGBAFormat,
-          minFilter: THREE5__namespace.LinearFilter,
-          magFilter: THREE5__namespace.LinearFilter
+        const rt = new THREE6__namespace.WebGLRenderTarget(width, height, {
+          format: THREE6__namespace.RGBAFormat,
+          minFilter: THREE6__namespace.LinearFilter,
+          magFilter: THREE6__namespace.LinearFilter
         });
         const c2d = document.createElement("canvas");
         c2d.width = width;
@@ -2348,7 +2578,7 @@ var init_dist = __esm({
       }
       /** World-space bounds of the loaded point clouds (potree octrees aren't Meshes). */
       cloudBounds() {
-        const box = new THREE5__namespace.Box3();
+        const box = new THREE6__namespace.Box3();
         for (const pc of this.sceneManager.pointClouds) {
           const g = pc.pcoGeometry;
           const tb = g?.tightBoundingBox ?? g?.boundingBox ?? pc.boundingBox;
@@ -2392,29 +2622,29 @@ var init_dist = __esm({
           camera = cam;
         } else {
           const box = this.cloudBounds();
-          const size = new THREE5__namespace.Vector3();
-          const center = new THREE5__namespace.Vector3();
+          const size = new THREE6__namespace.Vector3();
+          const center = new THREE6__namespace.Vector3();
           box.getSize(size);
           box.getCenter(center);
           const maxExt = Math.max(size.x, size.y, size.z, 1);
           const dir = VIEW_DIRECTIONS[view] ?? VIEW_DIRECTIONS.top;
           const halfH = maxExt * 0.6;
           const halfW = halfH * aspect;
-          const ortho = new THREE5__namespace.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.01, maxExt * 10 + 1e4);
+          const ortho = new THREE6__namespace.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.01, maxExt * 10 + 1e4);
           ortho.position.copy(center).addScaledVector(dir.pos, maxExt * 2);
           ortho.up.copy(dir.up);
           ortho.lookAt(center);
           ortho.updateMatrixWorld();
           camera = ortho;
         }
-        const rt = new THREE5__namespace.WebGLRenderTarget(outW, outH, {
-          minFilter: THREE5__namespace.LinearFilter,
-          magFilter: THREE5__namespace.LinearFilter,
-          format: THREE5__namespace.RGBAFormat
+        const rt = new THREE6__namespace.WebGLRenderTarget(outW, outH, {
+          minFilter: THREE6__namespace.LinearFilter,
+          magFilter: THREE6__namespace.LinearFilter,
+          format: THREE6__namespace.RGBAFormat
         });
         const prevBg = scene.background;
-        if (background === "white") scene.background = new THREE5__namespace.Color(16777215);
-        else if (background === "black") scene.background = new THREE5__namespace.Color(0);
+        if (background === "white") scene.background = new THREE6__namespace.Color(16777215);
+        else if (background === "black") scene.background = new THREE6__namespace.Color(0);
         else scene.background = null;
         if (potree && this.sceneManager.pointClouds.length > 0) {
           potree.updatePointClouds(this.sceneManager.pointClouds, camera, renderer);
@@ -2460,16 +2690,16 @@ var init_dist = __esm({
       onChange = null;
       drag = null;
       hoveredHandle = null;
-      raycaster = new THREE5__namespace.Raycaster();
+      raycaster = new THREE6__namespace.Raycaster();
       group;
       disposed = false;
       /** Orientation of the box (full 3-axis rotation). */
-      _quaternion = new THREE5__namespace.Quaternion();
+      _quaternion = new THREE6__namespace.Quaternion();
       constructor(scene, camera, domElement) {
         this.scene = scene;
         this.camera = camera;
         this.domElement = domElement;
-        this.group = new THREE5__namespace.Group();
+        this.group = new THREE6__namespace.Group();
         this.group.name = "face-handles";
         this.scene.add(this.group);
         this.createHandles();
@@ -2478,11 +2708,11 @@ var init_dist = __esm({
       // Shared arrow geometries for all 6 handles — each disposed once in dispose().
       // Local space: arrow points along +Y, base at the origin (mounted on the face),
       // one unit long — scaled to ARROW_PX on screen.
-      shaftGeometry = new THREE5__namespace.CylinderGeometry(0.035, 0.035, 0.6, 8).translate(0, 0.3, 0);
-      coneGeometry = new THREE5__namespace.ConeGeometry(0.15, 0.4, 16).translate(0, 0.8, 0);
-      grabGeometry = new THREE5__namespace.SphereGeometry(0.5, 8, 6).translate(0, 0.55, 0);
+      shaftGeometry = new THREE6__namespace.CylinderGeometry(0.035, 0.035, 0.6, 8).translate(0, 0.3, 0);
+      coneGeometry = new THREE6__namespace.ConeGeometry(0.15, 0.4, 16).translate(0, 0.8, 0);
+      grabGeometry = new THREE6__namespace.SphereGeometry(0.5, 8, 6).translate(0, 0.55, 0);
       /** One invisible material shared by all grab spheres. */
-      grabMaterial = new THREE5__namespace.MeshBasicMaterial({
+      grabMaterial = new THREE6__namespace.MeshBasicMaterial({
         transparent: true,
         opacity: 0,
         depthTest: false,
@@ -2491,29 +2721,29 @@ var init_dist = __esm({
       createHandles() {
         const axes = ["x", "y", "z"];
         const signs = [1, -1];
-        const UP = new THREE5__namespace.Vector3(0, 1, 0);
+        const UP = new THREE6__namespace.Vector3(0, 1, 0);
         for (const axis of axes) {
           for (const sign of signs) {
-            const material = new THREE5__namespace.MeshBasicMaterial({
+            const material = new THREE6__namespace.MeshBasicMaterial({
               color: AXIS_COLOR[axis],
               transparent: true,
               opacity: 0.95,
               depthTest: false
             });
-            const shaft = new THREE5__namespace.Mesh(this.shaftGeometry, material);
-            const cone = new THREE5__namespace.Mesh(this.coneGeometry, material);
-            const grab = new THREE5__namespace.Mesh(this.grabGeometry, this.grabMaterial);
+            const shaft = new THREE6__namespace.Mesh(this.shaftGeometry, material);
+            const cone = new THREE6__namespace.Mesh(this.coneGeometry, material);
+            const grab = new THREE6__namespace.Mesh(this.grabGeometry, this.grabMaterial);
             shaft.renderOrder = cone.renderOrder = 10;
-            const arrow = new THREE5__namespace.Group();
+            const arrow = new THREE6__namespace.Group();
             arrow.add(shaft, cone, grab);
             arrow.visible = false;
             arrow.userData = { faceHandle: true, axis, sign };
-            const dir = new THREE5__namespace.Vector3(
+            const dir = new THREE6__namespace.Vector3(
               axis === "x" ? sign : 0,
               axis === "y" ? sign : 0,
               axis === "z" ? sign : 0
             );
-            const localQuat = new THREE5__namespace.Quaternion().setFromUnitVectors(UP, dir);
+            const localQuat = new THREE6__namespace.Quaternion().setFromUnitVectors(UP, dir);
             this.group.add(arrow);
             this.handles.push({
               group: arrow,
@@ -2522,8 +2752,8 @@ var init_dist = __esm({
               localQuat,
               axis,
               sign,
-              base: new THREE5__namespace.Vector3(),
-              dir: new THREE5__namespace.Vector3()
+              base: new THREE6__namespace.Vector3(),
+              dir: new THREE6__namespace.Vector3()
             });
           }
         }
@@ -2562,10 +2792,10 @@ var init_dist = __esm({
       /** Mount each arrow on its face of the current box (size: see fitToScreen). */
       updatePositions() {
         if (!this.box) return;
-        const center = new THREE5__namespace.Vector3();
+        const center = new THREE6__namespace.Vector3();
         this.box.getCenter(center);
         for (const h of this.handles) {
-          const offset = new THREE5__namespace.Vector3();
+          const offset = new THREE6__namespace.Vector3();
           offset[h.axis] = (h.sign === 1 ? this.box.max : this.box.min)[h.axis] - center[h.axis];
           h.base.copy(offset.applyQuaternion(this._quaternion)).add(center);
           h.dir.set(0, 0, 0);
@@ -2597,17 +2827,17 @@ var init_dist = __esm({
         if (!this.box) return false;
         const handle = this.hitTest(clientX, clientY);
         if (!handle) return false;
-        const cameraDir = new THREE5__namespace.Vector3();
+        const cameraDir = new THREE6__namespace.Vector3();
         this.camera.getWorldDirection(cameraDir);
-        const plane = new THREE5__namespace.Plane().setFromNormalAndCoplanarPoint(
+        const plane = new THREE6__namespace.Plane().setFromNormalAndCoplanarPoint(
           cameraDir.negate(),
           handle.group.position.clone()
         );
         this.setRaycasterFromClient(clientX, clientY);
-        const startIntersect = new THREE5__namespace.Vector3();
+        const startIntersect = new THREE6__namespace.Vector3();
         if (!this.raycaster.ray.intersectPlane(plane, startIntersect)) return false;
-        const startCenter = new THREE5__namespace.Vector3();
-        const startSize = new THREE5__namespace.Vector3();
+        const startCenter = new THREE6__namespace.Vector3();
+        const startSize = new THREE6__namespace.Vector3();
         this.box.getCenter(startCenter);
         this.box.getSize(startSize);
         this.drag = {
@@ -2623,7 +2853,7 @@ var init_dist = __esm({
       }
       /** World-space unit vector for a box-local face axis, rotated by the box orientation. */
       worldAxisFor(axis) {
-        const local = new THREE5__namespace.Vector3(
+        const local = new THREE6__namespace.Vector3(
           axis === "x" ? 1 : 0,
           axis === "y" ? 1 : 0,
           axis === "z" ? 1 : 0
@@ -2634,7 +2864,7 @@ var init_dist = __esm({
       onPointerMove(clientX, clientY) {
         if (!this.drag || !this.box) return;
         this.setRaycasterFromClient(clientX, clientY);
-        const currentIntersect = new THREE5__namespace.Vector3();
+        const currentIntersect = new THREE6__namespace.Vector3();
         if (!this.raycaster.ray.intersectPlane(this.drag.plane, currentIntersect)) return;
         const axis = this.drag.handle.axis;
         const s = this.drag.handle.sign;
@@ -2699,7 +2929,7 @@ var init_dist = __esm({
         const rect = this.domElement.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width * 2 - 1;
         const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
-        this.raycaster.setFromCamera(new THREE5__namespace.Vector2(nx, ny), this.camera);
+        this.raycaster.setFromCamera(new THREE6__namespace.Vector2(nx, ny), this.camera);
       }
       setHandleColor(handle, color) {
         handle.material.color.setHex(color);
@@ -2719,18 +2949,18 @@ var init_dist = __esm({
       domElement;
       group;
       rings = [];
-      raycaster = new THREE5__namespace.Raycaster();
+      raycaster = new THREE6__namespace.Raycaster();
       drag = null;
       hovered = null;
       onRotate = null;
-      center = new THREE5__namespace.Vector3();
-      quaternion = new THREE5__namespace.Quaternion();
+      center = new THREE6__namespace.Vector3();
+      quaternion = new THREE6__namespace.Quaternion();
       attached = false;
       constructor(scene, camera, domElement) {
         this.scene = scene;
         this.camera = camera;
         this.domElement = domElement;
-        this.group = new THREE5__namespace.Group();
+        this.group = new THREE6__namespace.Group();
         this.group.name = "clip-rotation-rings";
         this.group.visible = false;
         this.scene.add(this.group);
@@ -2741,14 +2971,14 @@ var init_dist = __esm({
         });
       }
       buildRings() {
-        const arcGeo = new THREE5__namespace.TorusGeometry(1, 0.012, 8, 48, Math.PI / 2);
-        const pickGeo = new THREE5__namespace.TorusGeometry(1, 0.1, 8, 24, Math.PI / 2);
-        const cycle = new THREE5__namespace.Quaternion().setFromAxisAngle(
-          new THREE5__namespace.Vector3(1, 1, 1).normalize(),
+        const arcGeo = new THREE6__namespace.TorusGeometry(1, 0.012, 8, 48, Math.PI / 2);
+        const pickGeo = new THREE6__namespace.TorusGeometry(1, 0.1, 8, 24, Math.PI / 2);
+        const cycle = new THREE6__namespace.Quaternion().setFromAxisAngle(
+          new THREE6__namespace.Vector3(1, 1, 1).normalize(),
           2 * Math.PI / 3
         );
         const orientations = [
-          { axis: "z", q: new THREE5__namespace.Quaternion() },
+          { axis: "z", q: new THREE6__namespace.Quaternion() },
           // XY plane: +X→+Y
           { axis: "x", q: cycle.clone() },
           // YZ plane: +Y→+Z
@@ -2756,17 +2986,17 @@ var init_dist = __esm({
           // ZX plane: +Z→+X
         ];
         for (const { axis, q } of orientations) {
-          const material = new THREE5__namespace.MeshBasicMaterial({
+          const material = new THREE6__namespace.MeshBasicMaterial({
             color: RING_COLOR[axis],
             depthTest: false,
             depthWrite: false,
             transparent: true,
             opacity: 0.95
           });
-          const arc = new THREE5__namespace.Mesh(arcGeo, material);
+          const arc = new THREE6__namespace.Mesh(arcGeo, material);
           arc.quaternion.copy(q);
           arc.renderOrder = 6;
-          const picker = new THREE5__namespace.Mesh(pickGeo, new THREE5__namespace.MeshBasicMaterial({
+          const picker = new THREE6__namespace.Mesh(pickGeo, new THREE6__namespace.MeshBasicMaterial({
             visible: true,
             transparent: true,
             opacity: 0,
@@ -2815,15 +3045,15 @@ var init_dist = __esm({
         if (!this.attached || !this.group.visible) return false;
         const ring = this.hitTest(clientX, clientY);
         if (!ring) return false;
-        const local = new THREE5__namespace.Vector3(
+        const local = new THREE6__namespace.Vector3(
           ring.axis === "x" ? 1 : 0,
           ring.axis === "y" ? 1 : 0,
           ring.axis === "z" ? 1 : 0
         );
         const worldAxis = local.applyQuaternion(this.quaternion).normalize();
-        const plane = new THREE5__namespace.Plane().setFromNormalAndCoplanarPoint(worldAxis, this.center);
+        const plane = new THREE6__namespace.Plane().setFromNormalAndCoplanarPoint(worldAxis, this.center);
         this.setRay(clientX, clientY);
-        const hit = new THREE5__namespace.Vector3();
+        const hit = new THREE6__namespace.Vector3();
         if (!this.raycaster.ray.intersectPlane(plane, hit)) return false;
         this.drag = {
           axis: ring.axis,
@@ -2840,14 +3070,14 @@ var init_dist = __esm({
       onPointerMove(clientX, clientY) {
         if (!this.drag) return;
         this.setRay(clientX, clientY);
-        const hit = new THREE5__namespace.Vector3();
+        const hit = new THREE6__namespace.Vector3();
         if (!this.raycaster.ray.intersectPlane(this.drag.plane, hit)) return;
         const cur = hit.sub(this.drag.center).normalize();
         const angle = Math.atan2(
-          new THREE5__namespace.Vector3().crossVectors(this.drag.startVec, cur).dot(this.drag.worldAxis),
+          new THREE6__namespace.Vector3().crossVectors(this.drag.startVec, cur).dot(this.drag.worldAxis),
           this.drag.startVec.dot(cur)
         );
-        const q = new THREE5__namespace.Quaternion().setFromAxisAngle(this.drag.worldAxis, angle).multiply(this.drag.startQuat);
+        const q = new THREE6__namespace.Quaternion().setFromAxisAngle(this.drag.worldAxis, angle).multiply(this.drag.startQuat);
         this.onRotate?.(q);
       }
       onPointerUp() {
@@ -2879,7 +3109,7 @@ var init_dist = __esm({
         const rect = this.domElement.getBoundingClientRect();
         const nx = (clientX - rect.left) / rect.width * 2 - 1;
         const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
-        this.raycaster.setFromCamera(new THREE5__namespace.Vector2(nx, ny), this.camera);
+        this.raycaster.setFromCamera(new THREE6__namespace.Vector2(nx, ny), this.camera);
       }
       dispose() {
         this.rings[0]?.arc.geometry.dispose();
@@ -3016,13 +3246,13 @@ var init_dist = __esm({
         const cam = this.sm.camera;
         const target = this.sm.controls.target.clone();
         const dist = cam.position.distanceTo(target) || 1;
-        const vfov = THREE5__namespace.MathUtils.degToRad(cam.fov || 50);
+        const vfov = THREE6__namespace.MathUtils.degToRad(cam.fov || 50);
         const halfH = Math.tan(vfov / 2) * dist;
         const halfW = halfH * (cam.aspect || 1);
         let half = Math.min(halfH, halfW) * 0.45;
         let halfZ = half * 0.6;
         if (worldBox && !worldBox.isEmpty()) {
-          const ws = new THREE5__namespace.Vector3();
+          const ws = new THREE6__namespace.Vector3();
           worldBox.getSize(ws);
           half = Math.min(half, ws.x * 0.5, ws.y * 0.5);
           halfZ = Math.min(halfZ, ws.z * 0.5);
@@ -3030,9 +3260,9 @@ var init_dist = __esm({
         }
         half = Math.max(half, 0.25);
         halfZ = Math.max(halfZ, 0.15);
-        return new THREE5__namespace.Box3(
-          new THREE5__namespace.Vector3(target.x - half, target.y - half, target.z - halfZ),
-          new THREE5__namespace.Vector3(target.x + half, target.y + half, target.z + halfZ)
+        return new THREE6__namespace.Box3(
+          new THREE6__namespace.Vector3(target.x - half, target.y - half, target.z - halfZ),
+          new THREE6__namespace.Vector3(target.x + half, target.y + half, target.z + halfZ)
         );
       }
       /**
@@ -3050,7 +3280,7 @@ var init_dist = __esm({
           box: box.clone(),
           mode: "outside",
           visible: true,
-          quaternion: new THREE5__namespace.Quaternion()
+          quaternion: new THREE6__namespace.Quaternion()
         };
         this.entries.push(entry);
         this.updateHelper(entry);
@@ -3068,13 +3298,13 @@ var init_dist = __esm({
         const entry = this.entryOf(id);
         if (!entry) return;
         await this.initTransformControls();
-        const center = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+        const center = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         entry.box.getCenter(center);
         entry.box.getSize(size);
-        const geo = new THREE5__namespace.BoxGeometry(1, 1, 1);
-        const mat = new THREE5__namespace.MeshBasicMaterial({ visible: false });
-        this.pivot = new THREE5__namespace.Mesh(geo, mat);
+        const geo = new THREE6__namespace.BoxGeometry(1, 1, 1);
+        const mat = new THREE6__namespace.MeshBasicMaterial({ visible: false });
+        this.pivot = new THREE6__namespace.Mesh(geo, mat);
         this.pivot.position.copy(center);
         this.pivot.scale.copy(size);
         this.pivot.quaternion.copy(entry.quaternion);
@@ -3124,8 +3354,8 @@ var init_dist = __esm({
           this.updateHelper(entry);
           this.applyAll();
           if (this.pivot) {
-            const c = new THREE5__namespace.Vector3();
-            const s = new THREE5__namespace.Vector3();
+            const c = new THREE6__namespace.Vector3();
+            const s = new THREE6__namespace.Vector3();
             entry.box.getCenter(c);
             entry.box.getSize(s);
             this.pivot.position.copy(c);
@@ -3256,8 +3486,8 @@ var init_dist = __esm({
       }
       /** Point-in-(rotated)-box test using the entry's center, size and quaternion. */
       _pointInBox(p, entry) {
-        const center = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+        const center = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         entry.box.getCenter(center);
         entry.box.getSize(size);
         const local = p.clone().sub(center).applyQuaternion(entry.quaternion.clone().invert());
@@ -3325,7 +3555,7 @@ var init_dist = __esm({
         this.disposeBox3Helper(this.draftHelper);
         this.draftHelper = null;
         if (box && !box.isEmpty()) {
-          this.draftHelper = new THREE5__namespace.Box3Helper(box, new THREE5__namespace.Color(14472518));
+          this.draftHelper = new THREE6__namespace.Box3Helper(box, new THREE6__namespace.Color(14472518));
           this.draftHelper.material.transparent = true;
           this.draftHelper.material.opacity = 0.6;
           this.draftHelper.renderOrder = 3;
@@ -3374,7 +3604,7 @@ var init_dist = __esm({
         const entry = this.entryOf(this.selectedId);
         if (!entry) return;
         const center = this.pivot.position.clone();
-        const halfSize = new THREE5__namespace.Vector3(
+        const halfSize = new THREE6__namespace.Vector3(
           Math.abs(this.pivot.scale.x) * 0.5,
           Math.abs(this.pivot.scale.y) * 0.5,
           Math.abs(this.pivot.scale.z) * 0.5
@@ -3403,7 +3633,7 @@ var init_dist = __esm({
       }
       updateHelper(entry) {
         if (!this.helpers.has(entry.id)) {
-          const helper2 = new THREE5__namespace.Box3Helper(entry.box, new THREE5__namespace.Color(0));
+          const helper2 = new THREE6__namespace.Box3Helper(entry.box, new THREE6__namespace.Color(0));
           helper2.material.linewidth = 1;
           helper2.renderOrder = 3;
           helper2.visible = entry.visible && this._outlinesVisible;
@@ -3412,8 +3642,8 @@ var init_dist = __esm({
         }
         const helper = this.helpers.get(entry.id);
         if (helper) helper.quaternion.copy(entry.quaternion);
-        const center = new THREE5__namespace.Vector3();
-        const size = new THREE5__namespace.Vector3();
+        const center = new THREE6__namespace.Vector3();
+        const size = new THREE6__namespace.Vector3();
         entry.box.getCenter(center);
         entry.box.getSize(size);
         const existingFill = this.fills.get(entry.id);
@@ -3422,15 +3652,15 @@ var init_dist = __esm({
           existingFill.scale.copy(size);
           existingFill.quaternion.copy(entry.quaternion);
         } else {
-          const fillGeo = new THREE5__namespace.BoxGeometry(1, 1, 1);
-          const fillMat = new THREE5__namespace.MeshBasicMaterial({
+          const fillGeo = new THREE6__namespace.BoxGeometry(1, 1, 1);
+          const fillMat = new THREE6__namespace.MeshBasicMaterial({
             color: 14472518,
             opacity: 0.08,
             transparent: true,
             depthWrite: false,
-            side: THREE5__namespace.FrontSide
+            side: THREE6__namespace.FrontSide
           });
-          const fillMesh = new THREE5__namespace.Mesh(fillGeo, fillMat);
+          const fillMesh = new THREE6__namespace.Mesh(fillGeo, fillMat);
           fillMesh.position.copy(center);
           fillMesh.scale.copy(size);
           fillMesh.quaternion.copy(entry.quaternion);
@@ -3464,11 +3694,11 @@ var init_dist = __esm({
             continue;
           }
           const clipBoxes = visible.map((entry) => {
-            const size = new THREE5__namespace.Vector3();
-            const center = new THREE5__namespace.Vector3();
+            const size = new THREE6__namespace.Vector3();
+            const center = new THREE6__namespace.Vector3();
             entry.box.getSize(size);
             entry.box.getCenter(center);
-            const matrix = new THREE5__namespace.Matrix4().compose(center, entry.quaternion, size);
+            const matrix = new THREE6__namespace.Matrix4().compose(center, entry.quaternion, size);
             const inverse = matrix.clone().invert();
             return {
               box: entry.box.clone(),
@@ -3486,10 +3716,10 @@ var init_dist = __esm({
       sm;
       helper;
       /** Replica of ViewHelper's internal ortho camera (frustum + position) for render + hit-testing. */
-      orthoCamera = new THREE5__namespace.OrthographicCamera(-2, 2, 2, -2, 0, 4);
-      raycaster = new THREE5__namespace.Raycaster();
-      _mouse = new THREE5__namespace.Vector2();
-      _savedVp = new THREE5__namespace.Vector4();
+      orthoCamera = new THREE6__namespace.OrthographicCamera(-2, 2, 2, -2, 0, 4);
+      raycaster = new THREE6__namespace.Raycaster();
+      _mouse = new THREE6__namespace.Vector2();
+      _savedVp = new THREE6__namespace.Vector4();
       dim = 128;
       // gizmo size in px (ViewHelper's own dim)
       /** Shift the gizmo this many px left of the bottom-right corner (0 = corner). */
@@ -3558,154 +3788,12 @@ var init_dist = __esm({
       }
     };
     AXIS_DIR = {
-      posX: new THREE5__namespace.Vector3(1, 0, 0),
-      negX: new THREE5__namespace.Vector3(-1, 0, 0),
-      posY: new THREE5__namespace.Vector3(0, 1, 0),
-      negY: new THREE5__namespace.Vector3(0, -1, 0),
-      posZ: new THREE5__namespace.Vector3(0, -0.035, 1).normalize(),
-      negZ: new THREE5__namespace.Vector3(0, -0.035, -1).normalize()
-    };
-    exports.MagnifierRenderer = class _MagnifierRenderer {
-      sm;
-      enabled = false;
-      /** Latest cursor position (canvas-relative CSS px), or null when off-canvas. */
-      cursor = null;
-      // Frame + crosshair drawn over the inset in a second tiny pass.
-      frameScene = new THREE5__namespace.Scene();
-      frameCamera = new THREE5__namespace.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      frameDisposables = [];
-      /** Inset size (CSS px) and zoom factor. */
-      static SIZE = 180;
-      static ZOOM = 8;
-      /**
-       * Objects hidden ONLY during the magnifier's scene render (restored right
-       * after). Used for the measurement snap crosshair, whose low-res sprite
-       * looks pixelated when zoomed — the magnifier draws its own crisp crosshair.
-       */
-      hideProviders = [];
-      constructor(sm) {
-        this.sm = sm;
-        this._buildFrame();
-      }
-      /** Register an object (via a getter, since it may be created lazily) to hide
-       *  during the magnifier's render pass only. */
-      hideDuringRender(provider) {
-        this.hideProviders.push(provider);
-      }
-      _buildFrame() {
-        const border = new THREE5__namespace.LineLoop(
-          new THREE5__namespace.BufferGeometry().setFromPoints([
-            new THREE5__namespace.Vector3(-0.995, -0.995, 0),
-            new THREE5__namespace.Vector3(0.995, -0.995, 0),
-            new THREE5__namespace.Vector3(0.995, 0.995, 0),
-            new THREE5__namespace.Vector3(-0.995, 0.995, 0)
-          ]),
-          new THREE5__namespace.LineBasicMaterial({ color: 14472518 })
-        );
-        const g = 0.08, a = 0.3;
-        const cross = new THREE5__namespace.LineSegments(
-          new THREE5__namespace.BufferGeometry().setFromPoints([
-            new THREE5__namespace.Vector3(-a, 0, 0),
-            new THREE5__namespace.Vector3(-g, 0, 0),
-            new THREE5__namespace.Vector3(g, 0, 0),
-            new THREE5__namespace.Vector3(a, 0, 0),
-            new THREE5__namespace.Vector3(0, -a, 0),
-            new THREE5__namespace.Vector3(0, -g, 0),
-            new THREE5__namespace.Vector3(0, g, 0),
-            new THREE5__namespace.Vector3(0, a, 0)
-          ]),
-          new THREE5__namespace.LineBasicMaterial({ color: 16777215, transparent: true, opacity: 0.8 })
-        );
-        this.frameScene.add(border, cross);
-        this.frameDisposables.push(
-          border.geometry,
-          border.material,
-          cross.geometry,
-          cross.material
-        );
-      }
-      setEnabled(enabled) {
-        this.enabled = enabled;
-        if (!enabled) this.cursor = null;
-      }
-      isEnabled() {
-        return this.enabled;
-      }
-      /**
-       * Feed the latest cursor position (canvas-relative CSS px).
-       * Call on mousemove while a measurement tool is active.
-       */
-      update(cx, cy) {
-        this.cursor = { cx, cy };
-      }
-      /** Hide the inset (cursor left the canvas / tool deactivated). */
-      clearCursor() {
-        this.cursor = null;
-      }
-      /** Render the inset. Register as a SceneManager post-render callback. */
-      render() {
-        if (!this.enabled || !this.cursor) return;
-        const renderer = this.sm.renderer;
-        const el = renderer.domElement;
-        const W = el.clientWidth;
-        const H = el.clientHeight;
-        if (W === 0 || H === 0) return;
-        const size = _MagnifierRenderer.SIZE;
-        const { cx, cy } = this.cursor;
-        const pad = 24;
-        let left = cx + pad;
-        if (left + size > W) left = cx - pad - size;
-        let bottom = H - cy + pad;
-        if (bottom + size > H) bottom = H - cy - pad - size;
-        left = Math.max(0, Math.min(left, W - size));
-        bottom = Math.max(0, Math.min(bottom, H - size));
-        const sub = size / _MagnifierRenderer.ZOOM;
-        const zoomCamera = this.sm.getActiveCamera().clone();
-        zoomCamera.setViewOffset(W, H, cx - sub / 2, cy - sub / 2, sub, sub);
-        zoomCamera.updateProjectionMatrix();
-        const savedVp = new THREE5__namespace.Vector4();
-        const savedSc = new THREE5__namespace.Vector4();
-        renderer.getViewport(savedVp);
-        renderer.getScissor(savedSc);
-        const savedScTest = renderer.getScissorTest();
-        const savedAutoClear = renderer.autoClear;
-        renderer.autoClear = false;
-        renderer.setScissorTest(true);
-        renderer.setScissor(left, bottom, size, size);
-        renderer.setViewport(left, bottom, size, size);
-        const restore = [];
-        for (const provider of this.hideProviders) {
-          const obj = provider();
-          if (obj && obj.visible) {
-            obj.visible = false;
-            restore.push(obj);
-          }
-        }
-        const zoom = _MagnifierRenderer.ZOOM;
-        const mats = this.sm.pointClouds.map((pc) => pc.material).filter((m) => m !== void 0);
-        const sizes = mats.map((m) => [m.size, m.minSize, m.maxSize]);
-        for (const m of mats) {
-          m.size *= zoom;
-          m.minSize *= zoom;
-          m.maxSize *= zoom;
-        }
-        renderer.clearDepth();
-        renderer.render(this.sm.scene, zoomCamera);
-        mats.forEach((m, i) => {
-          [m.size, m.minSize, m.maxSize] = sizes[i];
-        });
-        for (const obj of restore) obj.visible = true;
-        renderer.clearDepth();
-        renderer.render(this.frameScene, this.frameCamera);
-        renderer.setViewport(savedVp);
-        renderer.setScissor(savedSc);
-        renderer.setScissorTest(savedScTest);
-        renderer.autoClear = savedAutoClear;
-      }
-      dispose() {
-        for (const d of this.frameDisposables) d.dispose();
-        this.frameDisposables = [];
-      }
+      posX: new THREE6__namespace.Vector3(1, 0, 0),
+      negX: new THREE6__namespace.Vector3(-1, 0, 0),
+      posY: new THREE6__namespace.Vector3(0, 1, 0),
+      negY: new THREE6__namespace.Vector3(0, -1, 0),
+      posZ: new THREE6__namespace.Vector3(0, -0.035, 1).normalize(),
+      negZ: new THREE6__namespace.Vector3(0, -0.035, -1).normalize()
     };
     MAX_SCENES = 50;
     _nextId2 = 1;
@@ -4235,7 +4323,13 @@ var init_en = __esm({
         loadErrorBody: "The connection may have dropped or the files may be unavailable. Try again; if it keeps failing, reload the page.",
         loadErrorRetry: "Try again",
         fullscreen: "Fullscreen",
-        exitFullscreen: "Exit fullscreen"
+        exitFullscreen: "Exit fullscreen",
+        loupeHeight: "Height",
+        loupeDistance: "Distance",
+        loupeNoPoint: "No point",
+        loupePlane: "No scan point: plane",
+        loupePrecise: "Precise",
+        loupePreciseHint: "Alt: precise"
       },
       renderingSettings: {
         title: "Rendering Settings",
@@ -4565,7 +4659,13 @@ var init_de = __esm({
         loadErrorBody: "Vielleicht ist die Verbindung abgebrochen oder die Dateien sind nicht erreichbar. Erneut versuchen; wenn es weiter scheitert, die Seite neu laden.",
         loadErrorRetry: "Erneut versuchen",
         fullscreen: "Vollbild",
-        exitFullscreen: "Vollbild beenden"
+        exitFullscreen: "Vollbild beenden",
+        loupeHeight: "H\xF6he",
+        loupeDistance: "Abstand",
+        loupeNoPoint: "Kein Punkt",
+        loupePlane: "Kein Scanpunkt: Ebene",
+        loupePrecise: "Pr\xE4zise",
+        loupePreciseHint: "Alt: pr\xE4zise"
       },
       renderingSettings: {
         title: "Rendereinstellungen",
@@ -4808,6 +4908,45 @@ var init_use_snap_throttle = __esm({
     "use client";
   }
 });
+function readoutText(r, t, lang) {
+  return {
+    height: r.z === null ? null : formatLength(r.z, lang),
+    distance: r.distance === null ? null : formatLength(r.distance, lang),
+    status: r.kind === "none" ? t.loupeNoPoint : r.kind === "plane" ? t.loupePlane : r.precise ? t.loupePrecise : t.loupePreciseHint
+  };
+}
+function MagnifierReadout({ readout, t, lang }) {
+  if (!readout) return null;
+  const { height, distance, status } = readoutText(readout, t, lang);
+  const warn = readout.kind !== "point";
+  return /* @__PURE__ */ jsxRuntime.jsx(
+    "div",
+    {
+      "data-pcv-loupe-readout": true,
+      className: "absolute flex flex-col justify-end pointer-events-none",
+      style: { left: readout.left, top: readout.top, width: exports.MAGNIFIER_SIZE, height: exports.MAGNIFIER_SIZE },
+      children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "m-[1px] flex flex-wrap items-baseline gap-x-3 bg-black/70 px-2 py-1 font-mono text-xs leading-tight text-white", children: [
+        height !== null && /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
+          t.loupeHeight,
+          " ",
+          height
+        ] }),
+        distance !== null && /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
+          t.loupeDistance,
+          " ",
+          distance
+        ] }),
+        /* @__PURE__ */ jsxRuntime.jsx("span", { className: warn ? readout.kind === "plane" ? "text-orange-300" : "text-red-300" : "text-white/70", children: status })
+      ] })
+    }
+  );
+}
+var init_magnifier_readout = __esm({
+  "src/components/magnifier-readout.tsx"() {
+    "use client";
+    init_dist();
+  }
+});
 
 // src/components/viewport.tsx
 var viewport_exports = {};
@@ -4882,15 +5021,15 @@ function Viewport({ className }) {
     if (!sm || !containerRef.current) return 0.05;
     const cam = sm.camera;
     const dist = cam.position.distanceTo(sm.controls.target) || 10;
-    const vfov = THREE5__namespace.MathUtils.degToRad(cam.fov || 60);
+    const vfov = THREE6__namespace.MathUtils.degToRad(cam.fov || 60);
     return 2 * dist * Math.tan(vfov / 2) / Math.max(containerRef.current.clientHeight, 1);
   }, []);
   const footprintSlab = React29.useCallback((a, b, baseZ) => {
     const diag = Math.hypot(b.x - a.x, b.y - a.y);
     const sliver = Math.max(0.5, diag * 0.05);
-    return new THREE5__namespace.Box3(
-      new THREE5__namespace.Vector3(Math.min(a.x, b.x), Math.min(a.y, b.y), baseZ),
-      new THREE5__namespace.Vector3(Math.max(a.x, b.x), Math.max(a.y, b.y), baseZ + sliver)
+    return new THREE6__namespace.Box3(
+      new THREE6__namespace.Vector3(Math.min(a.x, b.x), Math.min(a.y, b.y), baseZ),
+      new THREE6__namespace.Vector3(Math.max(a.x, b.x), Math.max(a.y, b.y), baseZ + sliver)
     );
   }, []);
   React29.useEffect(() => {
@@ -4942,7 +5081,7 @@ function Viewport({ className }) {
       const target = sm.controls.target.clone();
       const dist = sm.camera.position.distanceTo(target) || 10;
       const position = target.clone().addScaledVector(dir, dist);
-      const up = new THREE5__namespace.Vector3(0, 0, 1);
+      const up = new THREE6__namespace.Vector3(0, 0, 1);
       if (anim) anim.flyTo({ position, target, up, duration: 500 });
       else {
         sm.camera.position.copy(position);
@@ -4967,7 +5106,10 @@ function Viewport({ className }) {
     const magnifier = new exports.MagnifierRenderer(sm);
     magnifier.hideDuringRender(() => measureMgr.snapIndicator);
     magRef.current = magnifier;
-    const magFrame = () => magnifier.render();
+    const magFrame = () => {
+      magnifier.rightInset = axisGizmo.rightOffset;
+      magnifier.render();
+    };
     sm.addPostRenderCallback(magFrame);
     sm.start();
     let frameTimer;
@@ -5004,7 +5146,7 @@ function Viewport({ className }) {
           const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
           if (moved) return;
           const { position, target } = sm.fitParams(loader.coreBox);
-          anim.flyTo({ position, target, up: new THREE5__namespace.Vector3(0, 0, 1), duration: 500 });
+          anim.flyTo({ position, target, up: new THREE6__namespace.Vector3(0, 0, 1), duration: 500 });
         };
         frame();
       }).catch((err) => {
@@ -5111,7 +5253,9 @@ function Viewport({ className }) {
     }
   }, [activeTool]);
   React29.useEffect(() => {
-    magRef.current?.setEnabled(showMagnifier && activeTool.startsWith("measure-"));
+    const on = showMagnifier && activeTool.startsWith("measure-");
+    magRef.current?.setEnabled(on);
+    if (!on) setLoupe(null);
   }, [showMagnifier, activeTool]);
   React29.useEffect(() => {
     smRef.current?.setNavigationMode(navigationMode);
@@ -5126,27 +5270,47 @@ function Viewport({ className }) {
   const projectToPlaneZ = React29.useCallback((nx, ny, planeZ) => {
     const sm = smRef.current;
     if (!sm) return null;
-    const raycaster = new THREE5__namespace.Raycaster();
-    raycaster.setFromCamera(new THREE5__namespace.Vector2(nx, ny), sm.getActiveCamera());
-    const plane = new THREE5__namespace.Plane(new THREE5__namespace.Vector3(0, 0, 1), -planeZ);
-    const hit = new THREE5__namespace.Vector3();
+    const raycaster = new THREE6__namespace.Raycaster();
+    raycaster.setFromCamera(new THREE6__namespace.Vector2(nx, ny), sm.getActiveCamera());
+    const plane = new THREE6__namespace.Plane(new THREE6__namespace.Vector3(0, 0, 1), -planeZ);
+    const hit = new THREE6__namespace.Vector3();
     return raycaster.ray.intersectPlane(plane, hit) ? hit : null;
   }, []);
-  const pickVisiblePoint = React29.useCallback((nx, ny) => {
+  const preciseRef = React29.useRef(false);
+  const pickSnap = React29.useCallback((nx, ny) => {
     const sm = smRef.current;
-    if (!sm) return null;
-    const picked = sm.pickPoint(nx, ny);
+    if (!sm) return { point: null, kind: "none" };
+    const picked = sm.pickPoint(nx, ny, pickWindowSize(preciseRef.current));
     if (picked && (!clipRef.current || clipRef.current.isPointVisible(picked))) {
-      return picked;
+      return { point: picked, kind: "point" };
     }
-    return projectToPlaneZ(nx, ny, sm.controls.target.z);
+    const plane = projectToPlaneZ(nx, ny, sm.controls.target.z);
+    return { point: plane, kind: plane ? "plane" : "none" };
   }, [projectToPlaneZ]);
+  const pickVisiblePoint = React29.useCallback((nx, ny) => pickSnap(nx, ny).point, [pickSnap]);
   const lastSnapRef = React29.useRef(null);
+  const cursorRef = React29.useRef(null);
+  const [loupe, setLoupe] = React29.useState(null);
   const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
-    const hit = pickVisiblePoint(nx, ny);
+    const { point: hit, kind } = pickSnap(nx, ny);
     lastSnapRef.current = hit;
-    if (hit) measureRef.current?.updateSnap(hit);
-    else measureRef.current?.clearSnap();
+    const mm = measureRef.current;
+    if (hit) mm?.updateSnap(hit);
+    else mm?.clearSnap();
+    const mag = magRef.current;
+    const c = cursorRef.current;
+    if (!mag?.isEnabled() || !c) return;
+    const m = mm?.activeMeasurement;
+    const last = m?.points[m.points.length - 1];
+    const precise = preciseRef.current;
+    mag.setSnap(hit, kind, precise, m?.color ?? SNAP_COLOR);
+    setLoupe({
+      ...insetRect(c.cx, c.cy, c.w - mag.rightInset, c.h),
+      kind,
+      z: hit ? hit.z : null,
+      distance: hit && last ? hit.distanceTo(last) : null,
+      precise
+    });
   });
   React29.useEffect(() => {
     const controls = smRef.current?.controls;
@@ -5154,6 +5318,36 @@ function Viewport({ className }) {
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
+  React29.useEffect(() => {
+    if (!activeTool.startsWith("measure-")) return;
+    const onKey = (e) => {
+      const el = e.target;
+      if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? "")) return;
+      if (e.key === "Alt") {
+        e.preventDefault();
+        const down = e.type === "keydown";
+        if (preciseRef.current !== down) {
+          preciseRef.current = down;
+          resnap();
+        }
+        return;
+      }
+      const d = NUDGE[e.key];
+      const c = cursorRef.current;
+      if (!d || !c || e.type !== "keydown") return;
+      e.preventDefault();
+      c.cx = Math.min(c.w - 1, Math.max(0, c.cx + d[0]));
+      c.cy = Math.min(c.h - 1, Math.max(0, c.cy + d[1]));
+      magRef.current?.update(c.cx, c.cy);
+      scheduleSnap(c.cx / c.w * 2 - 1, -(c.cy / c.h) * 2 + 1);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+    };
+  }, [activeTool, resnap, scheduleSnap]);
   const buildClipDraftAt = React29.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
@@ -5161,14 +5355,14 @@ function Viewport({ className }) {
     const center = projectToPlaneZ(nx, ny, zMid);
     if (!center) return null;
     const wb = loaderRef.current?.worldBox;
-    const bounds = new THREE5__namespace.Vector3(20, 20, 20);
+    const bounds = new THREE6__namespace.Vector3(20, 20, 20);
     if (wb && !wb.isEmpty()) wb.getSize(bounds);
-    const half = new THREE5__namespace.Vector3(
+    const half = new THREE6__namespace.Vector3(
       Math.max(0.1, Math.min(bounds.x, bounds.x / 4)) / 2,
       Math.max(0.1, Math.min(bounds.y, bounds.y / 4)) / 2,
       Math.max(0.2, Math.min(bounds.z, bounds.z / 12, 8)) / 2
     );
-    return new THREE5__namespace.Box3(
+    return new THREE6__namespace.Box3(
       center.clone().sub(half),
       center.clone().add(half)
     );
@@ -5288,6 +5482,8 @@ function Viewport({ className }) {
       const cy = e.clientY - rect.top;
       const nx = cx / rect.width * 2 - 1;
       const ny = -(cy / rect.height) * 2 + 1;
+      cursorRef.current = { cx, cy, w: rect.width, h: rect.height };
+      preciseRef.current = e.altKey;
       scheduleSnap(nx, ny);
       magRef.current?.update(cx, cy);
     }
@@ -5380,8 +5576,10 @@ function Viewport({ className }) {
   const handleMouseLeave = React29.useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
+    cursorRef.current = null;
     measureRef.current?.clearSnap();
     magRef.current?.clearCursor();
+    setLoupe(null);
     markerRef.current?.setHovered(-1);
   }, [cancelSnap]);
   const handleContextMenu = React29.useCallback((e) => {
@@ -5426,6 +5624,7 @@ function Viewport({ className }) {
         }
       }
     ),
+    /* @__PURE__ */ jsxRuntime.jsx(MagnifierReadout, { readout: loupe, t, lang: numberLocale }),
     activeTool !== "none" && /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "absolute top-3 left-1/2 -translate-x-1/2 bg-black/70 text-[hsl(var(--brand))] text-xs font-mono px-3 py-1 rounded-full pointer-events-none", children: [
       activeTool === "measure-point" && t.hintPoint,
       activeTool === "measure-distance" && t.hintDistance,
@@ -5464,7 +5663,7 @@ function Viewport({ className }) {
     )
   ] });
 }
-var DRAG_THRESHOLD;
+var DRAG_THRESHOLD, NUDGE, SNAP_COLOR;
 var init_viewport = __esm({
   "src/components/viewport.tsx"() {
     "use client";
@@ -5484,7 +5683,15 @@ var init_viewport = __esm({
     init_dist();
     init_dist();
     init_use_snap_throttle();
+    init_magnifier_readout();
     DRAG_THRESHOLD = 5;
+    NUDGE = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1]
+    };
+    SNAP_COLOR = "#DCD546";
   }
 });
 
@@ -5578,7 +5785,7 @@ function useNavigationActions() {
     const box = loader.frameBox;
     if (box.isEmpty()) return;
     const { position, target } = sceneManager.fitParams(box, dir);
-    const up = new THREE5__namespace.Vector3(0, 0, 1);
+    const up = new THREE6__namespace.Vector3(0, 0, 1);
     if (cameraAnimator) {
       cameraAnimator.flyTo({ position, target, up, duration: 600 });
     } else {
@@ -5591,7 +5798,7 @@ function useNavigationActions() {
   const fitToView = React29.useCallback(() => flyToFrame(), [flyToFrame]);
   const flyToView = React29.useCallback((preset) => {
     const d = PRESET_DIRS[preset];
-    flyToFrame(new THREE5__namespace.Vector3(d[0], d[1], d[2]));
+    flyToFrame(new THREE6__namespace.Vector3(d[0], d[1], d[2]));
   }, [flyToFrame]);
   return {
     navigationMode,
@@ -6313,9 +6520,9 @@ function ClassificationPanel() {
       if (cloud?.material) {
         const mat = cloud.material;
         if (mat.classification) {
-          const THREE6 = window.THREE;
+          const THREE5 = window.THREE;
           const hexColor = CLASS_DEFS.find((c) => c.code === code)?.color ?? "#ffffff";
-          mat.classification[code] = { visible: next[code], color: THREE6 ? new THREE6.Color(hexColor) : hexColor };
+          mat.classification[code] = { visible: next[code], color: THREE5 ? new THREE5.Color(hexColor) : hexColor };
         }
       }
       return next;
@@ -7042,9 +7249,9 @@ init_locale_context();
 init_dist();
 function flyToScene({ sceneManager, cameraAnimator }, camera, duration, easing) {
   if (!sceneManager) return Promise.resolve();
-  const position = new THREE5__namespace.Vector3(...camera.position);
-  const target = new THREE5__namespace.Vector3(...camera.target);
-  const up = camera.up ? new THREE5__namespace.Vector3(...camera.up) : new THREE5__namespace.Vector3(0, 0, 1);
+  const position = new THREE6__namespace.Vector3(...camera.position);
+  const target = new THREE6__namespace.Vector3(...camera.target);
+  const up = camera.up ? new THREE6__namespace.Vector3(...camera.up) : new THREE6__namespace.Vector3(0, 0, 1);
   if (cameraAnimator) return cameraAnimator.flyTo({ position, target, up, duration, easing });
   sceneManager.camera.position.copy(position);
   sceneManager.controls.target.copy(target);
@@ -7059,7 +7266,7 @@ async function applyScene(viewer, scene) {
   if (clipManager) {
     clipManager.clear();
     for (const cb of scene.clipBoxes) {
-      const entry = clipManager.addBox(new THREE5__namespace.Box3(new THREE5__namespace.Vector3(...cb.min), new THREE5__namespace.Vector3(...cb.max)), cb.name);
+      const entry = clipManager.addBox(new THREE6__namespace.Box3(new THREE6__namespace.Vector3(...cb.min), new THREE6__namespace.Vector3(...cb.max)), cb.name);
       if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
       if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
     }
@@ -7204,9 +7411,9 @@ function ScenesPanel() {
     const stay = staySec;
     const ease = EASE[easing];
     const poseOf = (s) => ({
-      pos: new THREE5__namespace.Vector3(...s.camera.position),
-      tgt: new THREE5__namespace.Vector3(...s.camera.target),
-      up: s.camera.up ? new THREE5__namespace.Vector3(...s.camera.up) : new THREE5__namespace.Vector3(0, 0, 1)
+      pos: new THREE6__namespace.Vector3(...s.camera.position),
+      tgt: new THREE6__namespace.Vector3(...s.camera.target),
+      up: s.camera.up ? new THREE6__namespace.Vector3(...s.camera.up) : new THREE6__namespace.Vector3(0, 0, 1)
     });
     const apply = (pos, tgt, up) => {
       if (!sceneManager) return;
@@ -9026,7 +9233,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "bc5f4ca \xB7 2026-12-02 14:33Z" ;
+var PCV_BUILD = "50a65fd \xB7 2026-12-02 15:07Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -10248,7 +10455,11 @@ exports.formatCoord = formatCoord;
 exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
+exports.insetRect = insetRect;
+exports.magnifierCrop = magnifierCrop;
 exports.parseNumber = parseNumber;
+exports.pickWindowSize = pickWindowSize;
+exports.projectToInset = projectToInset;
 exports.setAssetBase = setAssetBase;
 exports.toggleVariants = toggleVariants;
 exports.useClipActions = useClipActions;

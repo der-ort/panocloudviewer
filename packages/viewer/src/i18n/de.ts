@@ -188,6 +188,12 @@ export const de = createLocale(en, {
     loadErrorRetry: "Erneut versuchen",
     fullscreen: "Vollbild",
     exitFullscreen: "Vollbild beenden",
+    loupeHeight: "Höhe",
+    loupeDistance: "Abstand",
+    loupeNoPoint: "Kein Punkt",
+    loupePlane: "Kein Scanpunkt: Ebene",
+    loupePrecise: "Präzise",
+    loupePreciseHint: "Alt: präzise",
   },
   renderingSettings: {
     title: "Rendereinstellungen",

@@ -104,8 +104,9 @@ class FakeMarkerManager {
 }
 
 class FakeMagnifier {
+  rightInset = 0;
   constructor() {
-    return fake("MagnifierRenderer", this, ["render", "dispose", "hideDuringRender", "clearCursor", "setCursor", "setEnabled"]);
+    return fake("MagnifierRenderer", this, ["render", "dispose", "hideDuringRender", "clearCursor", "update", "setSnap", "isEnabled", "setEnabled"]);
   }
 }
 

@@ -186,6 +186,18 @@ export interface ViewerLocale {
     /** The fullscreen toggle's label and tooltip, off and on. */
     fullscreen: string;
     exitFullscreen: string;
+    /** Picking loupe readout: the label before the snapped point's height. */
+    loupeHeight: string;
+    /** …before its distance from the last placed point. */
+    loupeDistance: string;
+    /** A click places nothing here. */
+    loupeNoPoint: string;
+    /** No scan point under the cursor: a click places a point on the ground plane. */
+    loupePlane: string;
+    /** Precision mode (Alt held) is on. */
+    loupePrecise: string;
+    /** How to turn precision mode on. */
+    loupePreciseHint: string;
   };
   renderingSettings: {
     title: string;

@@ -653,9 +653,11 @@ declare class SceneManager {
     /**
      * Pick a point on the point cloud using potree-core's GPU picker.
      * Returns the world-space position of the closest point under the cursor,
-     * or null if nothing was hit.
+     * or null if nothing was hit. `windowPx` is the pick window's edge in CSS
+     * px: the point nearest the cursor inside it wins (`PRECISE_PICK_WINDOW`
+     * for the point under the cursor).
      */
-    pickPoint(normalizedX: number, normalizedY: number): THREE.Vector3 | null;
+    pickPoint(normalizedX: number, normalizedY: number, windowPx?: number): THREE.Vector3 | null;
 }
 
 /** Abstraction over file loading - allows S3, Electron, and local HTTP sources */
@@ -1211,19 +1213,55 @@ declare class AxisGizmo {
 }
 
 /**
- * NavVis-style picking magnifier: while a measurement tool is active, a small
- * zoomed inset follows the cursor so the user can see exactly which detail
- * they are snapping to.
+ * Edge of the GPU pick window, CSS px: the snap takes the rendered point
+ * nearest the cursor inside it. Generous, so edges and poles are easy to hit.
+ */
+declare const PICK_WINDOW = 63;
+/** The pick window in precision mode: the point under the cursor wins, not the nearest in 63 px. */
+declare const PRECISE_PICK_WINDOW = 5;
+declare function pickWindowSize(precise: boolean): number;
+/** Edge of the loupe inset, CSS px. */
+declare const MAGNIFIER_SIZE = 240;
+/**
+ * Edge of the screen crop the loupe magnifies, CSS px: the whole pick window
+ * plus an eighth of it on each side, so any point the snap can reach is in
+ * the loupe, with some surroundings to recognise where it is.
+ */
+declare function magnifierCrop(pickWindow: number): number;
+declare const MAGNIFIER_CROP: number;
+declare const MAGNIFIER_ZOOM: number;
+/**
+ * Where the inset goes (CSS px, top-left origin, canvas-relative): up-right of
+ * the cursor, flipped near the right/top edges, clamped onto the canvas.
+ */
+declare function insetRect(cx: number, cy: number, W: number, H: number, size?: number): {
+    left: number;
+    top: number;
+};
+/**
+ * A world point's position in the inset (px, top-left origin) when the inset
+ * magnifies the `crop` px square centred on the cursor (cx, cy). Null when the
+ * point is behind the camera. Works for perspective and orthographic cameras.
+ */
+declare function projectToInset(world: THREE.Vector3, camera: THREE.Camera, W: number, H: number, cx: number, cy: number, crop?: number, size?: number): {
+    x: number;
+    y: number;
+} | null;
+/** What a click would place: a scan point, a point on the fallback plane, or nothing. */
+type SnapKind = "point" | "plane" | "none";
+/**
+ * NavVis-style picking magnifier: while a measurement tool is active, a zoomed
+ * inset near the cursor shows the whole pick window with some surroundings,
+ * and marks the point a click will place (ring), the cursor (faint cross) and
+ * the pick window (square).
  *
- * Implementation: a second render pass of the MAIN scene through a CLONE of
- * the main camera with a `setViewOffset` crop around the cursor, scissored
- * into a square near the cursor — a true crop-magnification of exactly what
- * is on screen. Unlike the earlier narrow-FOV re-aim, this keeps the main
- * camera's pose and projection semantics, so it magnifies identically for
- * perspective and orthographic cameras and for potree point materials (whose
- * size/LOD uniforms are computed for the main camera). No framebuffer
- * readbacks, no `preserveDrawingBuffer` (a readback-based 2D loupe was tried
- * before and was slow and empty — see CLAUDE.md).
+ * Implementation: a second render pass of the MAIN scene through a copy of
+ * the active camera with a `setViewOffset` crop around the cursor, scissored
+ * into the inset — a true crop-magnification of what is on screen, identical
+ * for perspective and orthographic cameras. The markers are a second tiny
+ * pass in inset pixels. No framebuffer readbacks, no `preserveDrawingBuffer`
+ * (a readback-based 2D loupe was tried before and was slow and empty — see
+ * CLAUDE.md).
  *
  * Potree LOD note: we deliberately do NOT call `potree.updatePointClouds` with
  * the zoom camera — that would re-target octree streaming every frame and
@@ -1235,23 +1273,43 @@ declare class MagnifierRenderer {
     private enabled;
     /** Latest cursor position (canvas-relative CSS px), or null when off-canvas. */
     private cursor;
+    private snap;
+    private snapKind;
+    private precise;
+    /** CSS px at the canvas's right edge covered by UI (an open sidebar): the inset flips left of it. */
+    rightInset: number;
     private frameScene;
     private frameCamera;
     private frameDisposables;
+    private window;
+    private ring;
+    private ringMat;
+    private miss;
+    private lead;
+    private zoomPersp;
+    private zoomOrtho;
+    private savedVp;
+    private savedSc;
     /** Inset size (CSS px) and zoom factor. */
-    static readonly SIZE = 180;
-    static readonly ZOOM = 8;
+    static readonly SIZE = 240;
+    static readonly ZOOM: number;
+    /**
+     * Point size factor in the inset. The crop spreads points ZOOM× apart; ×ZOOM
+     * sizes made them a few big blobs, ×1 sparse specks. √ZOOM keeps neighbours
+     * apart and surfaces closed.
+     */
+    static readonly POINT_SCALE: number;
     /**
      * Objects hidden ONLY during the magnifier's scene render (restored right
      * after). Used for the measurement snap crosshair, whose low-res sprite
-     * looks pixelated when zoomed — the magnifier draws its own crisp crosshair.
+     * looks pixelated when zoomed — the magnifier draws its own crisp ring.
      */
     private hideProviders;
     constructor(sm: SceneManager);
+    private _add;
     /** Register an object (via a getter, since it may be created lazily) to hide
      *  during the magnifier's render pass only. */
     hideDuringRender(provider: () => THREE.Object3D | null | undefined): void;
-    private _buildFrame;
     setEnabled(enabled: boolean): void;
     isEnabled(): boolean;
     /**
@@ -1259,8 +1317,16 @@ declare class MagnifierRenderer {
      * Call on mousemove while a measurement tool is active.
      */
     update(cx: number, cy: number): void;
+    /**
+     * The point a click will place — the same one the click commits — and what
+     * it is; `color` is the measurement colour. `precise` draws the precision
+     * pick window and a smaller ring.
+     */
+    setSnap(point: THREE.Vector3 | null, kind: SnapKind, precise?: boolean, color?: string): void;
     /** Hide the inset (cursor left the canvas / tool deactivated). */
     clearCursor(): void;
+    /** Place the markers for this frame, in inset pixels (origin at the centre, y up). */
+    private _placeMarkers;
     /** Render the inset. Register as a SceneManager post-render callback. */
     render(): void;
     dispose(): void;
@@ -1379,4 +1445,4 @@ declare function formatCoord(x: number, y: number, z: number, decimals?: number,
 /** Export measurements as a CSV string */
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
-export { ASSET_PATHS, type ActiveTool, type AssetName, AxisGizmo, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, type Storey, type StoreysConfig, type StoreysResult, type Theme, type UiMode, type ViewerConfig, type ViewerScene, type ViewerView, assetUrl, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, setAssetBase, validateStoreys };
+export { ASSET_PATHS, type ActiveTool, type AssetName, AxisGizmo, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, type ClipBoxEntry, ClipManager, type ClipMode, type ColorMode, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, type DisplayPreset, type DisplaySettings, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, type ExportView, type FileSourceAdapter, type GeoInfo, type LocalSource, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM, MagnifierRenderer, MarkerManager, type Measurement, MeasurementManager, type MeasurementType, type NavigationMode, PICK_WINDOW, PRECISE_PICK_WINDOW, type PanoEngine, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, PresentationManager, type RecordOptions, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, type SnapKind, type Storey, type StoreysConfig, type StoreysResult, type Theme, type UiMode, type ViewerConfig, type ViewerScene, type ViewerView, assetUrl, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, insetRect, magnifierCrop, parseNumber, pickWindowSize, projectToInset, setAssetBase, validateStoreys };
