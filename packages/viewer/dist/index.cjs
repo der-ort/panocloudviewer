@@ -6097,9 +6097,9 @@ function ClassificationPanel() {
       if (cloud?.material) {
         const mat = cloud.material;
         if (mat.classification) {
-          const THREE4 = window.THREE;
+          const THREE6 = window.THREE;
           const hexColor = CLASS_DEFS.find((c) => c.code === code)?.color ?? "#ffffff";
-          mat.classification[code] = { visible: next[code], color: THREE4 ? new THREE4.Color(hexColor) : hexColor };
+          mat.classification[code] = { visible: next[code], color: THREE6 ? new THREE6.Color(hexColor) : hexColor };
         }
       }
       return next;
@@ -6824,22 +6824,56 @@ init_utils();
 init_viewer_provider();
 init_locale_context();
 init_dist();
+function flyToScene({ sceneManager, cameraAnimator }, camera, duration, easing) {
+  if (!sceneManager) return Promise.resolve();
+  const position = new THREE5__namespace.Vector3(...camera.position);
+  const target = new THREE5__namespace.Vector3(...camera.target);
+  const up = camera.up ? new THREE5__namespace.Vector3(...camera.up) : new THREE5__namespace.Vector3(0, 0, 1);
+  if (cameraAnimator) return cameraAnimator.flyTo({ position, target, up, duration, easing });
+  sceneManager.camera.position.copy(position);
+  sceneManager.controls.target.copy(target);
+  sceneManager.camera.up.copy(up);
+  sceneManager.controls.update();
+  return Promise.resolve();
+}
+async function applyScene(viewer, scene) {
+  const { sceneManager, clipManager, loader } = viewer;
+  if (!sceneManager) return;
+  await flyToScene(viewer, scene.camera, 600, "smooth");
+  if (clipManager) {
+    clipManager.clear();
+    for (const cb of scene.clipBoxes) {
+      const entry = clipManager.addBox(new THREE5__namespace.Box3(new THREE5__namespace.Vector3(...cb.min), new THREE5__namespace.Vector3(...cb.max)), cb.name);
+      if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
+      if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
+    }
+  }
+  if (scene.colorMode && loader) {
+    const mode = scene.colorMode;
+    await loader.setColorMode(mode);
+    viewer.setColorMode(mode);
+  }
+  if (scene.pointSize) {
+    loader?.setPointSize(scene.pointSize);
+    viewer.setPointSize(scene.pointSize);
+  }
+  if (scene.pointBudget) {
+    loader?.setPointBudget(scene.pointBudget);
+    viewer.setPointBudget(scene.pointBudget);
+  }
+}
 function ScenesPanel() {
+  const viewer = useViewer();
   const {
     sceneManager,
     cameraAnimator,
-    clipManager,
-    loader,
     exporter,
     clipBoxEntries,
     colorMode,
     pointSize,
     pointBudget,
-    setColorMode,
-    setPointSize,
-    setPointBudget,
     config
-  } = useViewer();
+  } = viewer;
   const t = useLocale().scenesPanel;
   const lang = useLocale().numberLocale;
   const [scenes, setScenes] = React26.useState([]);
@@ -6885,49 +6919,7 @@ function ScenesPanel() {
     pmRef.current.addScene(scene);
     setNewName("");
   };
-  const flyToScene = (scene, durationMs, ease) => {
-    if (!sceneManager) return Promise.resolve();
-    const pos = new THREE5__namespace.Vector3(...scene.camera.position);
-    const target = new THREE5__namespace.Vector3(...scene.camera.target);
-    const up = scene.camera.up ? new THREE5__namespace.Vector3(...scene.camera.up) : new THREE5__namespace.Vector3(0, 0, 1);
-    if (cameraAnimator) {
-      return cameraAnimator.flyTo({ position: pos, target, up, duration: durationMs, easing: ease });
-    }
-    sceneManager.camera.position.copy(pos);
-    sceneManager.controls.target.copy(target);
-    sceneManager.camera.up.copy(up);
-    sceneManager.controls.update();
-    return Promise.resolve();
-  };
-  const handleRestore = async (scene) => {
-    if (!sceneManager) return;
-    await flyToScene(scene, 600, "smooth");
-    if (clipManager) {
-      clipManager.clear();
-      for (const cb of scene.clipBoxes) {
-        const box = new THREE5__namespace.Box3(
-          new THREE5__namespace.Vector3(...cb.min),
-          new THREE5__namespace.Vector3(...cb.max)
-        );
-        const entry = clipManager.addBox(box, cb.name);
-        if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
-        if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
-      }
-    }
-    if (scene.colorMode && loader) {
-      const cm = scene.colorMode;
-      await loader.setColorMode(cm);
-      setColorMode(cm);
-    }
-    if (scene.pointSize) {
-      loader?.setPointSize(scene.pointSize);
-      setPointSize(scene.pointSize);
-    }
-    if (scene.pointBudget) {
-      loader?.setPointBudget(scene.pointBudget);
-      setPointBudget(scene.pointBudget);
-    }
-  };
+  const handleRestore = (scene) => applyScene(viewer, scene);
   const handleExport = () => {
     if (!pmRef.current) return;
     const json = pmRef.current.exportJSON();
@@ -6959,7 +6951,7 @@ function ScenesPanel() {
   const runOnce = async () => {
     for (const s of scenes) {
       if (stopRef.current) return;
-      await flyToScene(s, flySec * 1e3, easing);
+      await flyToScene(viewer, s.camera, flySec * 1e3, easing);
       if (stopRef.current) return;
       if (staySec > 0) await sleep(staySec * 1e3);
     }
@@ -8672,7 +8664,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "b4ec806 \xB7 2026-12-02 13:52Z" ;
+var PCV_BUILD = "ec9d6cb \xB7 2026-12-02 13:54Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9857,6 +9849,7 @@ exports.ViewerProvider = ViewerProvider;
 exports.Viewport = Viewport;
 exports.WorkspaceLayout = WorkspaceLayout;
 exports.WorkstationLayout = WorkstationLayout;
+exports.applyScene = applyScene;
 exports.captureScene = captureScene;
 exports.cn = cn;
 exports.createAdapter = createAdapter;

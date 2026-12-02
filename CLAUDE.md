@@ -209,6 +209,7 @@ Persists named viewer scenes (camera position + **up** + target + clip boxes + d
 - **`clear()`**: Wipes all scenes.
 - **`onChange?: (scenes: ViewerScene[]) => void`**: Callback after every mutation.
 - **`captureScene(...)` (standalone function)**: Helper to assemble a `ViewerScene` object from current state without saving it.
+- **`applyScene(viewer, scene)`** (viewer package, `lib/apply-scene.ts`): the inverse — fly the camera (with `up`), replace the clip boxes, set colour mode / point size / budget on the loader AND the context setters. The ScenesPanel's restore is this function; a host's own scene list calls it with `useViewer()`.
 - **Note**: `PresentationManager` is *not* wired into `ViewerProvider` by default — the `ScenesPanel` component creates it ad-hoc.
 
 ---

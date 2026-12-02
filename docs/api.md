@@ -808,6 +808,15 @@ captureScene(
 ```
 Assembles a `ViewerScene` payload from current viewer state. Pass the result to `presentationManager.addScene()`.
 
+**`applyScene()` — the inverse:**
+```typescript
+import { applyScene, useViewer } from '@der-ort/pano-cloud-viewer';
+
+const viewer = useViewer();
+await applyScene(viewer, scene); // scene: { camera, clipBoxes, colorMode, pointSize, pointBudget }
+```
+Flies the camera to the scene (its `up` included), replaces every clip box with the scene's, and sets colour mode, point size and budget on the loader and in the viewer state. The Scenes panel's restore button runs the same function. Call it once `useViewer().loaded` is true.
+
 ### `AxisWidget`
 
 Renders a small always-visible XYZ orientation widget in the **bottom-left** corner of the viewport via a scissor-test post-render pass (flat `MeshBasicMaterial`, mirrors the main camera's rotation).

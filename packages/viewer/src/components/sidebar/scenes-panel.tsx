@@ -8,14 +8,15 @@ import { useLocale } from "../../i18n/locale-context";
 import { PresentationManager, captureScene } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerScene, Easing } from "@der-ort/pano-cloud-viewer-core";
 import { InlineEdit } from "./inline-edit";
+import { applyScene, flyToScene } from "../../lib/apply-scene";
 import * as THREE from "three";
 
 export function ScenesPanel() {
+  const viewer = useViewer();
   const {
-    sceneManager, cameraAnimator, clipManager, loader, exporter,
-    clipBoxEntries, colorMode, pointSize, pointBudget,
-    setColorMode, setPointSize, setPointBudget, config,
-  } = useViewer();
+    sceneManager, cameraAnimator, exporter,
+    clipBoxEntries, colorMode, pointSize, pointBudget, config,
+  } = viewer;
   const t = useLocale().scenesPanel;
   const lang = useLocale().numberLocale;
 
@@ -74,58 +75,7 @@ export function ScenesPanel() {
   };
 
   /** Fly the camera (position/target/up) to a scene — used by restore + playback. */
-  const flyToScene = (scene: ViewerScene, durationMs: number, ease: Easing): Promise<void> => {
-    if (!sceneManager) return Promise.resolve();
-    const pos = new THREE.Vector3(...scene.camera.position);
-    const target = new THREE.Vector3(...scene.camera.target);
-    const up = scene.camera.up ? new THREE.Vector3(...scene.camera.up) : new THREE.Vector3(0, 0, 1);
-    if (cameraAnimator) {
-      return cameraAnimator.flyTo({ position: pos, target, up, duration: durationMs, easing: ease });
-    }
-    sceneManager.camera.position.copy(pos);
-    sceneManager.controls.target.copy(target);
-    sceneManager.camera.up.copy(up);
-    sceneManager.controls.update();
-    return Promise.resolve();
-  };
-
-  const handleRestore = async (scene: ViewerScene) => {
-    if (!sceneManager) return;
-
-    // Restore camera (incl. up, so presets that changed up don't tilt the view)
-    await flyToScene(scene, 600, "smooth");
-
-    // Restore clip boxes
-    if (clipManager) {
-      clipManager.clear();
-      for (const cb of scene.clipBoxes) {
-        const box = new THREE.Box3(
-          new THREE.Vector3(...cb.min),
-          new THREE.Vector3(...cb.max),
-        );
-        const entry = clipManager.addBox(box, cb.name);
-        if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
-        if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
-      }
-    }
-
-    // Restore color mode
-    if (scene.colorMode && loader) {
-      const cm = scene.colorMode as import("@der-ort/pano-cloud-viewer-core").ColorMode;
-      await loader.setColorMode(cm);
-      setColorMode(cm);
-    }
-
-    // Restore point size & budget
-    if (scene.pointSize) {
-      loader?.setPointSize(scene.pointSize);
-      setPointSize(scene.pointSize);
-    }
-    if (scene.pointBudget) {
-      loader?.setPointBudget(scene.pointBudget);
-      setPointBudget(scene.pointBudget);
-    }
-  };
+  const handleRestore = (scene: ViewerScene) => applyScene(viewer, scene);
 
   const handleExport = () => {
     if (!pmRef.current) return;
@@ -160,7 +110,7 @@ export function ScenesPanel() {
   const runOnce = async () => {
     for (const s of scenes) {
       if (stopRef.current) return;
-      await flyToScene(s, flySec * 1000, easing);
+      await flyToScene(viewer, s.camera, flySec * 1000, easing);
       if (stopRef.current) return;
       if (staySec > 0) await sleep(staySec * 1000);
     }

@@ -66,6 +66,8 @@ export type { DraggableState, UseDraggableOptions } from "./hooks/use-draggable"
 // ─── Utils ────────────────────────────────────────────────────────────────────
 // Formatting helpers come from the core wildcard above; cn() is UI-only.
 export { cn } from "./lib/utils";
+export { applyScene } from "./lib/apply-scene";
+export type { SceneTarget, SceneState } from "./lib/apply-scene";
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 export { LocaleProvider, useLocale } from "./i18n/locale-context";
