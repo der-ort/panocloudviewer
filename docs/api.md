@@ -164,6 +164,51 @@ import { ViewLayout } from '@der-ort/pano-cloud-viewer';
 </PanoCloudViewer>
 ```
 
+### `<StoreyRail>`
+
+The storey rail the packaged layouts draw at their start edge; use it in your own layout the same way. Reads `config.storeys` and the `storeyActions` of `<PanoCloudViewer>`; renders nothing before the scan has loaded, or without valid storeys and actions.
+
+```tsx
+import { StoreyRail } from '@der-ort/pano-cloud-viewer';
+
+<PanoCloudViewer source={source} storeys={storeys} storeyActions={<MyEditButton />}>
+  {(viewport) => (
+    <div className="relative w-full h-full">
+      {viewport}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2"><StoreyRail /></div>
+    </div>
+  )}
+</PanoCloudViewer>
+```
+
+| Prop | Type | Description |
+|---|---|---|
+| `className` | `string` | Extra class on the rail. |
+
+One 44 px button per storey (top storey on top), one for the whole building, then the host's actions. A storey calls `cutToStorey`; it shows pressed only while its `"storey-cut"` box exists.
+
+### `useFullscreen()`
+
+```tsx
+import { useFullscreen } from '@der-ort/pano-cloud-viewer';
+
+function MyFullscreenButton() {
+  const fs = useFullscreen(); // null outside <PanoCloudViewer>
+  if (!fs) return null;
+  return <button aria-pressed={fs.full} onClick={fs.toggle}>Fullscreen</button>;
+}
+```
+
+`FullscreenState`:
+
+| Field | Type | Description |
+|---|---|---|
+| `full` | `boolean` | Fullscreen (or filling the window, where the browser has none) is on. |
+| `toggle` | `() => void` | Turns it on (fullscreening `fullscreenTarget`) or off. |
+| `show` | `boolean` | The `showFullscreen` prop: whether the packaged layouts draw their own toggle. |
+
+`FullscreenTarget` is `"viewer" | "document"`.
+
 ### `<MinimalLayout>`
 
 Full-screen viewport with a minimal floating toolbar (fit-to-view, navigation mode selector, theme toggle). Suitable for embedded widgets.
@@ -842,6 +887,21 @@ const viewer = useViewer();
 await applyScene(viewer, scene); // scene: { camera, clipBoxes, colorMode, pointSize, pointBudget }
 ```
 Flies the camera to the scene (its `up` included), replaces every clip box with the scene's, and sets colour mode, point size and budget on the loader and in the viewer state. The Scenes panel's restore button runs the same function. Call it once `useViewer().loaded` is true.
+
+### Storeys (core)
+
+```typescript
+import { cutToStorey, cutRange, validateStoreys, CUT_BELOW, DEFAULT_OFFSET_ABOVE, STOREY_CUT_NAME } from '@der-ort/pano-cloud-viewer';
+
+cutToStorey(clipManager, loader.worldBox, elevation, offsetAbove); // elevation null removes the cut
+cutRange(elevation, offsetAbove);   // [elevation - CUT_BELOW, elevation + max(0, offsetAbove)]
+validateStoreys(value);             // { ok: true, value } | { ok: false, issues: string[] }
+```
+
+- `cutToStorey(clipManager, worldBox, elevation | null, offsetAbove = 1)`: removes only the box named `STOREY_CUT_NAME` (`"storey-cut"`), then — unless `elevation` is null — adds a box over `worldBox` padded 1 m in x/y and `cutRange` in z, sets every box to `"outside"` (potree has one clip mode for all boxes) and enables clipping. The camera does not move.
+- `CUT_BELOW` = 0.3 m, `DEFAULT_OFFSET_ABOVE` = 1 m.
+- `validateStoreys`: the platform's `storeys.json` rules — 1–60 storeys, integer `index` −20…200 used once, finite `elevation` rising storey by storey, optional `name` 1–80 characters after trimming, `offsetAbove` 0–10 (missing → 1; `null` is an error).
+- Types: `Storey`, `StoreysConfig`, `StoreysResult`.
 
 ### `AxisWidget`
 

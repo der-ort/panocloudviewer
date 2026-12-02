@@ -142,7 +142,15 @@ The 360° overlay is engine-pluggable via the `panoEngine` prop:
 - **Photo Sphere Viewer** (default) — feature-rich, with on-screen zoom / move / fullscreen controls. Loaded from CDN with its own isolated Three.js instance, so it never clashes with the viewer's pinned Three.js version.
 - **Pannellum** — lightweight, mature; loaded from CDN. Optional fallback.
 
-Both engines load lazily from a CDN, so nothing ships in the initial bundle. The engine can also be switched at runtime through `useViewer().setPanoEngine` (pass `showPanoEngineSwitch` to show an A/B toggle in the overlay header; it is off by default, a developer tool).
+Both engines load lazily from a CDN (jsDelivr), so nothing ships in the initial bundle.
+
+**Self-hosted engines (strict CSP, no third-party requests, offline):** pass `assetBase` and serve the files yourself; then `cdn.jsdelivr.net` can leave your Content-Security-Policy.
+
+```tsx
+<PanoCloudViewer source={source} assetBase="/vendor" />
+```
+
+The base is an absolute URL or a root-relative path, holding `pannellum/pannellum.js`, `pannellum/pannellum.css`, `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with three inlined, as jsDelivr's `+esm` serves it), `psv/core.css` and `mp4-muxer.mjs` (the scenes video). Without `<PanoCloudViewer>`, call `setAssetBase("/vendor")` once. The engines are still loaded with a `new Function("u", "return import(u)")` indirection (so bundlers leave the URL alone), which a CSP allows only with `'unsafe-eval'` in `script-src`. The engine can also be switched at runtime through `useViewer().setPanoEngine` (pass `showPanoEngineSwitch` to show an A/B toggle in the overlay header; it is off by default, a developer tool).
 
 ---
 

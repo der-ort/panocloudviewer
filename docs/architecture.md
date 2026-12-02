@@ -287,7 +287,8 @@ useEffect(() => {
   clip    = new ClipManager(sm)
 
   // Wire manager callbacks → provider state setters
-  measure.onChange = setMeasurementList
+  measure.addChangeListener(setMeasurementList)   // listeners: a host's onChange silences none
+  measure.addChangeListener(config.onMeasurementChange)
   clip.onChange    = setClipBoxEntries
   clip.onSelectChange = setSelectedClipBoxId
 
