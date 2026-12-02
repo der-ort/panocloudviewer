@@ -77,6 +77,7 @@ describe("validateStoreys", () => {
     ["a storey lower than the one before", { storeys: [{ index: 0, elevation: 3 }, { index: 1, elevation: 0 }] }],
     ["offsetAbove over 10", { ...ok, offsetAbove: 11 }],
     ["a negative offsetAbove", { ...ok, offsetAbove: -1 }],
+    ["offsetAbove: null", { ...ok, offsetAbove: null }],
     ["not an object", "storeys"],
   ])("rejects %s", (_, value) => {
     const r = validateStoreys(value);

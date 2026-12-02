@@ -3788,7 +3788,7 @@ function validateStoreys(input) {
   if (typeof doc !== "object" || doc === null || !Array.isArray(doc.storeys)) {
     return { ok: false, issues: ["storeys: expected an array"] };
   }
-  const offsetAbove = doc.offsetAbove ?? DEFAULT_OFFSET_ABOVE;
+  const offsetAbove = doc.offsetAbove === void 0 ? DEFAULT_OFFSET_ABOVE : doc.offsetAbove;
   if (typeof offsetAbove !== "number" || !(offsetAbove >= 0 && offsetAbove <= 10)) issues.push("offsetAbove: 0 to 10");
   if (doc.storeys.length < 1 || doc.storeys.length > 60) issues.push("storeys: 1 to 60");
   const seen = /* @__PURE__ */ new Set();

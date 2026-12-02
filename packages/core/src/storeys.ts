@@ -76,7 +76,8 @@ export function validateStoreys(input: unknown): StoreysResult {
   if (typeof doc !== "object" || doc === null || !Array.isArray(doc.storeys)) {
     return { ok: false, issues: ["storeys: expected an array"] };
   }
-  const offsetAbove = doc.offsetAbove ?? DEFAULT_OFFSET_ABOVE;
+  // Only a missing value takes the default: null is an error, as in the zod schema.
+  const offsetAbove = doc.offsetAbove === undefined ? DEFAULT_OFFSET_ABOVE : doc.offsetAbove;
   if (typeof offsetAbove !== "number" || !(offsetAbove >= 0 && offsetAbove <= 10)) issues.push("offsetAbove: 0 to 10");
   if (doc.storeys.length < 1 || doc.storeys.length > 60) issues.push("storeys: 1 to 60");
   const seen = new Set<number>();

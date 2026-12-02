@@ -236,7 +236,7 @@ function validateStoreys(input) {
   if (typeof doc !== "object" || doc === null || !Array.isArray(doc.storeys)) {
     return { ok: false, issues: ["storeys: expected an array"] };
   }
-  const offsetAbove = doc.offsetAbove ?? DEFAULT_OFFSET_ABOVE;
+  const offsetAbove = doc.offsetAbove === void 0 ? DEFAULT_OFFSET_ABOVE : doc.offsetAbove;
   if (typeof offsetAbove !== "number" || !(offsetAbove >= 0 && offsetAbove <= 10)) issues.push("offsetAbove: 0 to 10");
   if (doc.storeys.length < 1 || doc.storeys.length > 60) issues.push("storeys: 1 to 60");
   const seen = /* @__PURE__ */ new Set();
@@ -8295,10 +8295,12 @@ init_locale_context();
 var StoreyActionsContext = createContext(null);
 var StoreyActionsProvider = StoreyActionsContext.Provider;
 function StoreyRail({ className }) {
-  const { config, clipManager, loader, loaded } = useViewer();
+  const { config, clipManager, loader, loaded, clipBoxEntries } = useViewer();
   const t = useLocale().storeys;
-  const [active, setActive] = useState(null);
-  const parsed = useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [config.storeys]);
+  const [picked, setPicked] = useState(null);
+  const active = clipManager?.getBoxes().some((e) => e.name === STOREY_CUT_NAME) ? picked : null;
+  const key = JSON.stringify(config.storeys ?? null);
+  const parsed = useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [key]);
   const doc = parsed?.ok ? parsed.value : null;
   useEffect(() => {
     if (parsed && !parsed.ok) console.warn("[pano-cloud-viewer] storeys ignored:", parsed.issues);
@@ -8307,7 +8309,7 @@ function StoreyRail({ className }) {
     if (!clipManager || !loader || !doc) return;
     const storey = index === null ? void 0 : doc.storeys.find((s) => s.index === index);
     cutToStorey(clipManager, loader.worldBox, storey ? storey.elevation : null, doc.offsetAbove);
-    setActive(storey ? storey.index : null);
+    setPicked(storey ? storey.index : null);
   };
   useEffect(() => {
     if (active !== null) cut(active);
@@ -8315,7 +8317,10 @@ function StoreyRail({ className }) {
   const actions = useContext(StoreyActionsContext);
   if (!doc && !actions || !clipManager || !loader || !loaded) return null;
   const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
-  const round = "flex items-center justify-center size-9 rounded-full text-xs font-mono transition-colors";
+  const round = cn(
+    "flex items-center justify-center size-11 rounded-full text-xs font-mono transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
+  );
   const chosen = "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]";
   const idle = "text-foreground hover:bg-muted";
   return /* @__PURE__ */ jsxs(
@@ -8947,6 +8952,8 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
 }
 function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }) {
   if (assetBase !== void 0) setAssetBase(assetBase);
+  const storeysKey = JSON.stringify(storeys ?? null);
+  const stableStoreys = useMemo(() => storeys, [storeysKey]);
   const onLoadErrorRef = useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
   const onMeasurementChangeRef = useRef(onMeasurementChange);
@@ -8959,7 +8966,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
       panoEngine,
       showPanoEngineSwitch,
       initialView,
-      storeys,
+      storeys: stableStoreys,
       enablePanoramas: panoramas,
       onLoadError: (e) => onLoadErrorRef.current?.(e),
       onMeasurementChange: (list) => onMeasurementChangeRef.current?.(list)
@@ -8967,7 +8974,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys, panoramas]
+    [source, uiMode, panoEngine, showPanoEngineSwitch, stableStoreys, panoramas]
   );
   return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, enablePanoramas: panoramas, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(StoreyActionsProvider, { value: storeyActions, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxs(Fragment, { children: [
     (children ?? ((vp) => /* @__PURE__ */ jsx(ViewLayout, { viewport: vp })))(
@@ -8979,7 +8986,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "f1bb864 \xB7 2026-12-02 14:28Z" ;
+var PCV_BUILD = "3785685 \xB7 2026-12-02 14:30Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
