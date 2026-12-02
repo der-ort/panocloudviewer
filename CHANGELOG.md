@@ -15,8 +15,9 @@ The picking magnifier shows where you are and exactly which point a click places
 
 - The loupe marks the snapped point (the one a click commits) with a ring in the measurement colour and a line from the cursor; an orange X when there is no scan point and a click places a point on the target plane, a red X when a click places nothing. The pick window is drawn as a square.
 - Points in the loupe are scaled by √zoom instead of ×zoom: surfaces and edges read as such instead of a few large blobs.
-- The loupe stays left of an open sidebar.
+- The loupe and its readout stay left of an open sidebar (`insetRect(cx, cy, W, H, rightInset)`).
 - No camera clone per frame.
+- A measuring click that comes before the throttled snap has run (a move and a click in the same frame, a camera still settling) picks at the click instead of committing the previous preview.
 
 ### New
 

@@ -36,7 +36,8 @@ function magnifierCrop(pickWindow) {
 }
 var MAGNIFIER_CROP = magnifierCrop(PICK_WINDOW);
 var MAGNIFIER_ZOOM = MAGNIFIER_SIZE / MAGNIFIER_CROP;
-function insetRect(cx, cy, W, H, size = MAGNIFIER_SIZE) {
+function insetRect(cx, cy, W, H, rightInset = 0, size = MAGNIFIER_SIZE) {
+  W -= rightInset;
   const pad = 24;
   let left = cx + pad;
   if (left + size > W) left = cx - pad - size;
@@ -202,7 +203,7 @@ var MagnifierRenderer = class _MagnifierRenderer {
     if (W === 0 || H === 0) return;
     const size = MAGNIFIER_SIZE;
     const { cx, cy } = this.cursor;
-    const { left, top } = insetRect(cx, cy, W - this.rightInset, H, size);
+    const { left, top } = insetRect(cx, cy, W, H, this.rightInset, size);
     const bottom = H - top - size;
     const active = this.sm.getActiveCamera();
     const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active) : this.zoomPersp.copy(active);

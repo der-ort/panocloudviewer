@@ -87,7 +87,7 @@ class FakeAxisGizmo {
   rightOffset = 0;
   onAxisSelect: unknown = null;
   constructor() {
-    return fake("AxisGizmo", this, ["render", "dispose"]);
+    return fake("AxisGizmo", this, ["render", "dispose", "handleClick"]);
   }
 }
 

@@ -31,7 +31,8 @@ function pickWindowSize(precise) {
 function magnifierCrop(pickWindow) {
   return Math.round(pickWindow * 1.25);
 }
-function insetRect(cx, cy, W, H, size = MAGNIFIER_SIZE) {
+function insetRect(cx, cy, W, H, rightInset = 0, size = MAGNIFIER_SIZE) {
+  W -= rightInset;
   const pad = 24;
   let left = cx + pad;
   if (left + size > W) left = cx - pad - size;
@@ -438,7 +439,7 @@ var init_dist = __esm({
         if (W === 0 || H === 0) return;
         const size = MAGNIFIER_SIZE;
         const { cx, cy } = this.cursor;
-        const { left, top } = insetRect(cx, cy, W - this.rightInset, H, size);
+        const { left, top } = insetRect(cx, cy, W, H, this.rightInset, size);
         const bottom = H - top - size;
         const active = this.sm.getActiveCamera();
         const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active) : this.zoomPersp.copy(active);
@@ -4861,6 +4862,13 @@ function useSnapThrottle(pick) {
     const p = ndcRef.current;
     if (p) scheduleSnap(p.nx, p.ny);
   }, [scheduleSnap]);
+  const flushSnap = useCallback(() => {
+    if (rafRef.current == null) return;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    const p = ndcRef.current;
+    if (p) pickRef.current(p.nx, p.ny);
+  }, []);
   const cancelSnap = useCallback(() => {
     ndcRef.current = null;
     if (rafRef.current != null) {
@@ -4869,7 +4877,7 @@ function useSnapThrottle(pick) {
     }
   }, []);
   useEffect(() => cancelSnap, [cancelSnap]);
-  return { scheduleSnap, cancelSnap, resnap };
+  return { scheduleSnap, cancelSnap, resnap, flushSnap };
 }
 var init_use_snap_throttle = __esm({
   "src/hooks/use-snap-throttle.ts"() {
@@ -5259,7 +5267,7 @@ function Viewport({ className }) {
   const lastSnapRef = useRef(null);
   const cursorRef = useRef(null);
   const [loupe, setLoupe] = useState(null);
-  const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
+  const { scheduleSnap, cancelSnap, resnap, flushSnap } = useSnapThrottle((nx, ny) => {
     const { point: hit, kind } = pickSnap(nx, ny);
     lastSnapRef.current = hit;
     const mm = measureRef.current;
@@ -5273,7 +5281,7 @@ function Viewport({ className }) {
     const precise = preciseRef.current;
     mag.setSnap(hit, kind, precise, m?.color ?? SNAP_COLOR);
     setLoupe({
-      ...insetRect(c.cx, c.cy, c.w - mag.rightInset, c.h),
+      ...insetRect(c.cx, c.cy, c.w, c.h, mag.rightInset),
       kind,
       z: hit ? hit.z : null,
       distance: hit && last ? hit.distanceTo(last) : null,
@@ -5534,13 +5542,15 @@ function Viewport({ className }) {
       const down = measureDownRef.current;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > DRAG_THRESHOLD) return;
       const type = activeTool.replace("measure-", "");
+      if (!cursorRef.current) scheduleSnap(nx, ny);
+      flushSnap();
       const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
       if (hit) {
         if (!measureRef.current.activeMeasurement) measureRef.current.start(type);
         measureRef.current.addPoint(hit.clone());
       }
     }
-  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers]);
+  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers, scheduleSnap, flushSnap]);
   const handleMouseLeave = useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
@@ -9201,7 +9211,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.5.0" ;
-var PCV_BUILD = "1ce06d5 \xB7 2026-12-02 15:08Z" ;
+var PCV_BUILD = "7a73e0d \xB7 2026-12-02 15:15Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

@@ -34,8 +34,13 @@ export const MAGNIFIER_ZOOM = MAGNIFIER_SIZE / MAGNIFIER_CROP; // ≈ 3.04
 /**
  * Where the inset goes (CSS px, top-left origin, canvas-relative): up-right of
  * the cursor, flipped near the right/top edges, clamped onto the canvas.
+ * `rightInset` px at the right edge are covered by UI (an open sidebar) and
+ * count as off-canvas.
  */
-export function insetRect(cx: number, cy: number, W: number, H: number, size = MAGNIFIER_SIZE): { left: number; top: number } {
+export function insetRect(
+  cx: number, cy: number, W: number, H: number, rightInset = 0, size = MAGNIFIER_SIZE,
+): { left: number; top: number } {
+  W -= rightInset;
   const pad = 24;
   let left = cx + pad;
   if (left + size > W) left = cx - pad - size;
@@ -250,7 +255,7 @@ export class MagnifierRenderer {
 
     const size = MAGNIFIER_SIZE;
     const { cx, cy } = this.cursor;
-    const { left, top } = insetRect(cx, cy, W - this.rightInset, H, size);
+    const { left, top } = insetRect(cx, cy, W, H, this.rightInset, size);
     const bottom = H - top - size; // GL viewport origin is BOTTOM-left
 
     // Zoom camera: a copy of the ACTIVE camera (perspective or the synced ortho

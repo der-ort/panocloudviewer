@@ -488,7 +488,7 @@ export function Viewport({ className }: ViewportProps) {
   // ponytail: the readout re-renders the Viewport once per snap (≤ 1 per frame,
   // only while the loupe is on); move it to a store + leaf subscriber if that shows.
   const [loupe, setLoupe] = useState<LoupeReadout | null>(null);
-  const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
+  const { scheduleSnap, cancelSnap, resnap, flushSnap } = useSnapThrottle((nx, ny) => {
     const { point: hit, kind } = pickSnap(nx, ny);
     lastSnapRef.current = hit;
     // No hit: no crosshair either — a stale one showed a point a click would not place.
@@ -504,7 +504,7 @@ export function Viewport({ className }: ViewportProps) {
     const precise = preciseRef.current;
     mag.setSnap(hit, kind, precise, m?.color ?? SNAP_COLOR);
     setLoupe({
-      ...insetRect(c.cx, c.cy, c.w - mag.rightInset, c.h),
+      ...insetRect(c.cx, c.cy, c.w, c.h, mag.rightInset),
       kind,
       z: hit ? hit.z : null,
       distance: hit && last ? hit.distanceTo(last) : null,
@@ -845,13 +845,19 @@ export function Viewport({ className }: ViewportProps) {
       const down = measureDownRef.current;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > DRAG_THRESHOLD) return;
       const type = activeTool.replace("measure-", "") as import("@der-ort/pano-cloud-viewer-core").MeasurementType;
+      // The preview may be a frame behind the click (a move and a click in the
+      // same frame, a camera still settling): pick now, at the measuring cursor
+      // (the click, or where the arrow keys nudged it) with the current window,
+      // so the click places what is under it and the loupe shows that point.
+      if (!cursorRef.current) scheduleSnap(nx, ny); // no mousemove came first (touch)
+      flushSnap();
       const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
       if (hit) {
         if (!measureRef.current.activeMeasurement) measureRef.current.start(type);
         measureRef.current.addPoint(hit.clone());
       }
     }
-  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers]);
+  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers, scheduleSnap, flushSnap]);
 
   // Hide the snap crosshair (and drop any pending pick) when the cursor leaves.
   const handleMouseLeave = useCallback(() => {

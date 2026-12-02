@@ -2,7 +2,7 @@
 // The Viewport's own behaviour, on the WebGL-free core of fake-core.ts.
 import { act } from "react";
 import * as THREE from "three";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CameraAnimator } from "@der-ort/pano-cloud-viewer-core";
 import { PanoCloudViewer } from "../src/components/pano-cloud-viewer";
 import { WorkspaceLayout } from "../src/components/workspace-layout";
@@ -224,5 +224,57 @@ describe("onMeasurementChange", () => {
     await act(async () => mm.rename("m1", "Traufe"));
     expect(heard).toHaveBeenCalledWith([expect.objectContaining({ label: "Traufe" })]);
     expect(viewer.measurementList.map((m) => m.label)).toEqual(["Traufe"]);
+  });
+});
+
+describe("a measuring click", () => {
+  /** The scan point at screen pixel (x, y) of a 200×100 canvas: x and y are its coordinates. */
+  const at = (x: number, y: number) => new THREE.Vector3(x, y, 0);
+  // The snap crosshair and labels draw on a 2D canvas, which happy-dom does not have.
+  const ctx2d = new Proxy({} as Record<PropertyKey, unknown>, {
+    get: (o, k) => (k in o ? o[k] : () => ({ width: 10 })),
+    set: (o, k, v) => ((o[k] = v), true),
+  });
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx2d as never);
+  });
+
+  it("right after a move, places the point under the click, not the previous preview", async () => {
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
+    const pickPoint = vi.fn((nx: number, ny: number) => at(Math.round((nx + 1) * 100), Math.round((1 - ny) * 50)));
+    Object.assign(viewer.sceneManager!, { pickPoint });
+    await act(async () => viewer.setActiveTool("measure-distance"));
+    const canvas = el.querySelector<HTMLElement>(".select-none")!;
+    const fire = (type: string, x: number, y: number) =>
+      canvas.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+
+    await act(async () => fire("mousemove", 20, 20));
+    await settle(); // the throttled snap previews (20, 20)
+    await act(async () => {
+      fire("mousemove", 150, 70); // and in the same tick, before the next frame:
+      fire("click", 150, 70);
+    });
+    const points = viewer.measurementManager!.activeMeasurement!.points;
+    expect(points.map((p) => [p.x, p.y])).toEqual([[150, 70]]);
+  });
+
+  it("commits the previewed point when nothing moved since", async () => {
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
+    const pickPoint = vi.fn((nx: number, ny: number) => at(Math.round((nx + 1) * 100), Math.round((1 - ny) * 50)));
+    Object.assign(viewer.sceneManager!, { pickPoint });
+    await act(async () => viewer.setActiveTool("measure-distance"));
+    const canvas = el.querySelector<HTMLElement>(".select-none")!;
+    await act(async () => canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 40, clientY: 30 })));
+    await settle();
+    const picks = pickPoint.mock.calls.length;
+    await act(async () => canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 40, clientY: 30 })));
+    expect(pickPoint.mock.calls.length, "no second pick").toBe(picks);
+    expect(viewer.measurementManager!.activeMeasurement!.points.map((p) => [p.x, p.y])).toEqual([[40, 30]]);
   });
 });

@@ -36,6 +36,19 @@ export function useSnapThrottle(pick: (nx: number, ny: number) => void) {
     if (p) scheduleSnap(p.nx, p.ny);
   }, [scheduleSnap]);
 
+  /**
+   * Run the pending pick now, if there is one. A click can come before the
+   * frame (a move and a click in the same frame): it must not commit the
+   * previous preview.
+   */
+  const flushSnap = useCallback(() => {
+    if (rafRef.current == null) return;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    const p = ndcRef.current;
+    if (p) pickRef.current(p.nx, p.ny);
+  }, []);
+
   /** Drop the pending pick and forget the cursor (it left the canvas). */
   const cancelSnap = useCallback(() => {
     ndcRef.current = null;
@@ -47,5 +60,5 @@ export function useSnapThrottle(pick: (nx: number, ny: number) => void) {
 
   useEffect(() => cancelSnap, [cancelSnap]);
 
-  return { scheduleSnap, cancelSnap, resnap };
+  return { scheduleSnap, cancelSnap, resnap, flushSnap };
 }

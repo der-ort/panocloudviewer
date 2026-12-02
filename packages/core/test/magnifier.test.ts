@@ -54,6 +54,16 @@ describe("insetRect", () => {
   it("flips left at the right edge and down at the top edge", () => {
     expect(insetRect(1100, 100, 1200, 800)).toEqual({ left: 1100 - 24 - S, top: 124 });
   });
+  it("keeps the whole inset left of UI covering the right edge (an open sidebar)", () => {
+    // Canvas 1400 wide, sidebar over its last 344 px: the free area ends at 1056.
+    for (const cx of [700, 800, 960, 1000, 1040, 1055]) {
+      const r = insetRect(cx, 500, 1400, 860, 344);
+      expect(r.left + S, `cursor at ${cx}`).toBeLessThanOrEqual(1056);
+      expect(r.left).toBeGreaterThanOrEqual(0);
+    }
+    expect(insetRect(960, 500, 1400, 860, 344)).toEqual({ left: 960 - 24 - S, top: 500 - 24 - S });
+    expect(insetRect(500, 500, 1400, 860, 344)).toEqual({ left: 524, top: 500 - 24 - S });
+  });
   it("stays on a canvas smaller than the flip room", () => {
     const r = insetRect(150, 150, 300, 300);
     expect(r.left).toBeGreaterThanOrEqual(0);

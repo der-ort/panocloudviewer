@@ -1245,8 +1245,10 @@ declare const MAGNIFIER_ZOOM: number;
 /**
  * Where the inset goes (CSS px, top-left origin, canvas-relative): up-right of
  * the cursor, flipped near the right/top edges, clamped onto the canvas.
+ * `rightInset` px at the right edge are covered by UI (an open sidebar) and
+ * count as off-canvas.
  */
-declare function insetRect(cx: number, cy: number, W: number, H: number, size?: number): {
+declare function insetRect(cx: number, cy: number, W: number, H: number, rightInset?: number, size?: number): {
     left: number;
     top: number;
 };
