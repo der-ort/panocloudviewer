@@ -40,6 +40,7 @@ function GlassButton({
       onClick={onClick}
       className={cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active
           ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))] shadow-[0_0_12px_hsl(var(--brand)/0.3)]"
           : "text-muted-foreground hover:text-foreground hover:bg-muted",

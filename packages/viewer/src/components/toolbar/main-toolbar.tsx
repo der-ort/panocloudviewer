@@ -101,6 +101,7 @@ export function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarI
       onClick={onClick}
       className={cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active
           ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/60"

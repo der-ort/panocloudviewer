@@ -98,6 +98,22 @@ describe("fullscreen", () => {
     expect(button(el, "Vollbild")).not.toBeNull();
   });
 
+  it("every toggle shows keyboard focus", async () => {
+    for (const ui of [
+      <PanoCloudViewer key="w" source={SOURCE} locale={en} />,
+      <PanoCloudViewer key="m" source={SOURCE} locale={en}>{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>,
+      <PanoCloudViewer key="v" source={SOURCE} locale={en} uiMode="view" />,
+    ]) {
+      const el = await render(ui, { files: WITH_PANORAMA });
+      await settle();
+      const unfocusable = [...el.querySelectorAll<HTMLElement>(`button[aria-label="Fullscreen"], [data-pcv-view-corner] button`)]
+        .filter((b) => !b.className.includes("focus-visible:ring-2"))
+        .map((b) => b.getAttribute("aria-label"));
+      expect(unfocusable).toEqual([]);
+      expect(el.querySelector('button[aria-label="Fullscreen"]')).not.toBeNull();
+    }
+  });
+
   it("showFullscreen={false} draws no toggle in any layout", async () => {
     for (const ui of [
       <PanoCloudViewer key="w" source={SOURCE} locale={en} showFullscreen={false} />,

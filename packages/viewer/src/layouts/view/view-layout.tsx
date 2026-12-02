@@ -22,6 +22,7 @@ function CornerButton({ label, active, onClick, children }: { label: string; act
       className={cn(
         "flex items-center justify-center size-11 rounded-xl border border-border shadow-2xl shadow-black/20",
         "backdrop-blur-xl bg-[hsl(var(--card)/0.72)] transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "text-[hsl(var(--brand))]" : "text-foreground hover:bg-muted",
       )}
     >
@@ -48,6 +49,7 @@ export function ViewLayout({ viewport }: { viewport: React.ReactNode }) {
       <div className="absolute inset-0">{viewport}</div>
       <RenderingSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <div
+        data-pcv-view-corner
         className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2"
         style={chromeScale}
       >

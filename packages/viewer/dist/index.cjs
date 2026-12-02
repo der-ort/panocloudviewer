@@ -6117,6 +6117,7 @@ function ToolbarIconBtn({ icon, label, active, onClick, title }) {
       onClick,
       className: cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
       ),
       children: [
@@ -8524,6 +8525,7 @@ function CornerButton({ label, active, onClick, children }) {
       className: cn(
         "flex items-center justify-center size-11 rounded-xl border border-border shadow-2xl shadow-black/20",
         "backdrop-blur-xl bg-[hsl(var(--card)/0.72)] transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "text-[hsl(var(--brand))]" : "text-foreground hover:bg-muted"
       ),
       children
@@ -8542,6 +8544,7 @@ function ViewLayout({ viewport }) {
     /* @__PURE__ */ jsxRuntime.jsxs(
       "div",
       {
+        "data-pcv-view-corner": true,
         className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2",
         style: pcvChromeScaleStyle,
         children: [
@@ -9018,7 +9021,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "a3db496 \xB7 2026-12-02 14:30Z" ;
+var PCV_BUILD = "be5e9ff \xB7 2026-12-02 14:32Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9152,6 +9155,7 @@ function GlassButton({
       onClick,
       className: cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))] shadow-[0_0_12px_hsl(var(--brand)/0.3)]" : "text-muted-foreground hover:text-foreground hover:bg-muted",
         className
       ),
