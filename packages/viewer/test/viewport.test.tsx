@@ -8,7 +8,8 @@ import { PanoCloudViewer } from "../src/components/pano-cloud-viewer";
 import { WorkspaceLayout } from "../src/components/workspace-layout";
 import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
-import { click, unmount } from "./render";
+import { click, rerender, unmount } from "./render";
+import { applyScene } from "../src/lib/apply-scene";
 import { useViewer } from "../src/providers/viewer-provider";
 import { FakeSceneManager, loads } from "./fake-core";
 import { render, SOURCE } from "./render";
@@ -116,6 +117,33 @@ describe("storeys", () => {
     await act(async () => loads[0].resolve());
     await settle();
     expect([...q(bare, "Storeys")!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Edit storeys"]);
+  });
+
+  it("lets go when something else takes the cut away (a scene restore)", async () => {
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en} storeys={storeys}>{() => <><WorkspaceLayout /><Grab /></>}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    await click(q(el, "Storey 0"));
+    await act(async () => applyScene(viewer, { camera: { position: [5, 5, 5], target: [0, 0, 0] }, clipBoxes: [], colorMode: "", pointSize: 0, pointBudget: 0 }));
+    await act(async () => new Promise((r) => setTimeout(r, 50))); // the clip list reaches React once per frame
+    expect(q(el, "Storey 0")!.getAttribute("aria-pressed")).toBe("false");
+    expect(q(el, "Whole building")!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("a host re-rendering with an equal inline literal does not cut again", async () => {
+    const ui = () => (
+      <PanoCloudViewer source={SOURCE} locale={en} storeys={{ storeys: [{ index: 0, elevation: 0 }], offsetAbove: 2 }}>
+        {() => <><WorkspaceLayout /><Grab /></>}
+      </PanoCloudViewer>
+    );
+    const el = await mount(ui());
+    await act(async () => loads[0].resolve());
+    await settle();
+    await click(q(el, "Storey 0"));
+    const addBox = vi.spyOn(viewer.clipManager!, "addBox");
+    await rerender(ui());
+    await settle();
+    expect(addBox).not.toHaveBeenCalled();
   });
 
   it("invalid storeys show no rail", async () => {

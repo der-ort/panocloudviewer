@@ -150,7 +150,7 @@ export interface PanoCloudViewerProps {
    * `offsetAbove` (default 1 m) over it, with a clip box named `"storey-cut"`;
    * the camera does not move. Validated like the platform's `storeys.json`
    * (`validateStoreys`); invalid storeys show no rail and a console warning.
-   * Pass a stable object (memoise it), as with `source`.
+   * Compared by value, so an inline literal is fine.
    *
    * The cut sets every clip box to "keep inside": potree has one clip mode for
    * all boxes, so a box the person set to "keep outside" follows.
@@ -317,6 +317,10 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
   if (assetBase !== undefined) setAssetBase(assetBase);
   // The latest callback, behind a stable function: an inline arrow must not
   // rebuild the config on every render.
+  // Storeys by value: an inline literal must not rebuild the config each render.
+  const storeysKey = JSON.stringify(storeys ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableStoreys = useMemo(() => storeys, [storeysKey]);
   const onLoadErrorRef = useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
   const onMeasurementChangeRef = useRef(onMeasurementChange);
@@ -328,14 +332,14 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
     () => ({
-      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, enablePanoramas: panoramas,
+      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys: stableStoreys, enablePanoramas: panoramas,
       onLoadError: (e: unknown) => onLoadErrorRef.current?.(e),
       onMeasurementChange: (list: Measurement[]) => onMeasurementChangeRef.current?.(list),
     }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys, panoramas],
+    [source, uiMode, panoEngine, showPanoEngineSwitch, stableStoreys, panoramas],
   );
 
   return (

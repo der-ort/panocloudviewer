@@ -1972,7 +1972,7 @@ interface PanoCloudViewerProps {
      * `offsetAbove` (default 1 m) over it, with a clip box named `"storey-cut"`;
      * the camera does not move. Validated like the platform's `storeys.json`
      * (`validateStoreys`); invalid storeys show no rail and a console warning.
-     * Pass a stable object (memoise it), as with `source`.
+     * Compared by value, so an inline literal is fine.
      *
      * The cut sets every clip box to "keep inside": potree has one clip mode for
      * all boxes, so a box the person set to "keep outside" follows.

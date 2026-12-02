@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Layers } from "lucide-react";
-import { cutToStorey, validateStoreys } from "@der-ort/pano-cloud-viewer-core";
+import { STOREY_CUT_NAME, cutToStorey, validateStoreys } from "@der-ort/pano-cloud-viewer-core";
 import { cn } from "../lib/utils";
 import { useViewer } from "../providers/viewer-provider";
 import { useLocale } from "../i18n/locale-context";
@@ -20,11 +20,20 @@ export const StoreyActionsProvider = StoreyActionsContext.Provider;
  * has loaded. The packaged layouts place it at the start edge, centred.
  */
 export function StoreyRail({ className }: { className?: string }) {
-  const { config, clipManager, loader, loaded } = useViewer();
+  // clipBoxEntries: re-render when the boxes change, so the pressed storey
+  // follows the clip manager (a scene restore clears the cut).
+  const { config, clipManager, loader, loaded, clipBoxEntries } = useViewer();
+  void clipBoxEntries;
   const t = useLocale().storeys;
-  const [active, setActive] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  // Pressed only while the cut box is really there.
+  const active = clipManager?.getBoxes().some((e) => e.name === STOREY_CUT_NAME) ? picked : null;
 
-  const parsed = useMemo(() => (config.storeys ? validateStoreys(config.storeys) : null), [config.storeys]);
+  // Keyed on the values, not the object: a host passing an inline literal
+  // re-renders with a new object every time, and must not re-cut each time.
+  const key = JSON.stringify(config.storeys ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const parsed = useMemo(() => (config.storeys ? validateStoreys(config.storeys) : null), [key]);
   const doc = parsed?.ok ? parsed.value : null;
 
   useEffect(() => {
@@ -35,7 +44,7 @@ export function StoreyRail({ className }: { className?: string }) {
     if (!clipManager || !loader || !doc) return;
     const storey = index === null ? undefined : doc.storeys.find((s) => s.index === index);
     cutToStorey(clipManager, loader.worldBox, storey ? storey.elevation : null, doc.offsetAbove);
-    setActive(storey ? storey.index : null);
+    setPicked(storey ? storey.index : null);
   };
 
   // New storeys or a new cut height re-cut the storey on show (or drop the cut
@@ -48,7 +57,11 @@ export function StoreyRail({ className }: { className?: string }) {
   const actions = useContext(StoreyActionsContext);
   if ((!doc && !actions) || !clipManager || !loader || !loaded) return null;
   const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
-  const round = "flex items-center justify-center size-9 rounded-full text-xs font-mono transition-colors";
+  // 44 px targets (WCAG 2.5.5) and a visible keyboard focus.
+  const round = cn(
+    "flex items-center justify-center size-11 rounded-full text-xs font-mono transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
+  );
   const chosen = "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]";
   const idle = "text-foreground hover:bg-muted";
 
