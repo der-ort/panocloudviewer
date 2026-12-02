@@ -466,6 +466,11 @@ interface ViewerConfig {
      * no rail and a console warning.
      */
     storeys?: StoreysConfig;
+    /**
+     * The scan failed to load (network, a missing `metadata.json`, a bad file).
+     * The Viewport also shows a localised error with a retry button.
+     */
+    onLoadError?: (error: unknown) => void;
 }
 type ActiveTool = "none" | "measure-point" | "measure-distance" | "measure-height" | "measure-area" | "measure-volume" | "measure-angle" | "measure-profile" | "section-box" | "section-plane" | "annotate";
 type NavigationMode = "orbit" | "free" | "pan";

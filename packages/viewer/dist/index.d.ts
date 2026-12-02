@@ -478,6 +478,11 @@ interface ViewerConfig {
      * no rail and a console warning.
      */
     storeys?: StoreysConfig;
+    /**
+     * The scan failed to load (network, a missing `metadata.json`, a bad file).
+     * The Viewport also shows a localised error with a retry button.
+     */
+    onLoadError?: (error: unknown) => void;
 }
 type ActiveTool = "none" | "measure-point" | "measure-distance" | "measure-height" | "measure-area" | "measure-volume" | "measure-angle" | "measure-profile" | "section-box" | "section-plane" | "annotate";
 type NavigationMode = "orbit" | "free" | "pan";
@@ -1531,6 +1536,10 @@ interface ViewerLocale {
         statusPts: (millions: number) => string;
         statusBudget: (millions: number) => string;
         statusFps: (fps: number) => string;
+        /** Shown over the canvas when the scan does not load; the button loads it again. */
+        loadErrorTitle: string;
+        loadErrorBody: string;
+        loadErrorRetry: string;
         /** The fullscreen toggle's label and tooltip, off and on. */
         fullscreen: string;
         exitFullscreen: string;
@@ -1958,6 +1967,11 @@ interface PanoCloudViewerProps {
      * fullscreen (iPhone). Read the state with `useFullscreen()`.
      */
     fullscreenTarget?: FullscreenTarget;
+    /**
+     * The scan failed to load. The viewport shows a localised error with a retry
+     * button either way; this is for the host's own reporting.
+     */
+    onLoadError?: (error: unknown) => void;
     /** Called when fullscreen turns on or off, Esc included. */
     onFullscreenChange?: (full: boolean) => void;
 }
@@ -1975,7 +1989,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;

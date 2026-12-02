@@ -60,6 +60,7 @@ The component fills its container — give the container an explicit size.
 | `storeys` | `StoreysConfig` (`{ storeys: { index: number; elevation: number; name?: string }[]; offsetAbove?: number }`) | `undefined` | The scan's storeys (`elevation` = finished-floor z in the cloud's own coordinates). The packaged layouts show a storey rail at the start edge; a storey cuts the cloud from 0.3 m (`CUT_BELOW`) under its floor to `offsetAbove` (default 1 m) over it with a clip box named `"storey-cut"`, the whole-building button removes that box only, and the camera does not move. Validated with `validateStoreys` (the platform's `storeys.json` rules: 1–60 storeys, integer index −20…200 used once, elevations rising, name 1–80 chars, `offsetAbove` 0–10); invalid storeys show no rail and a console warning. **Caveat:** the cut sets every clip box to "keep inside" — potree has one clip mode for all boxes. Memoise the object. |
 | `fullscreenTarget` | `"viewer" \| "document"` | `"viewer"` | What the fullscreen button (WorkspaceLayout's toolbar, MinimalLayout's bar) puts in fullscreen: the `.pcv` root — where the viewer's own dialogs portal, so they stay visible — or the whole page, for a host whose dialogs portal to `<body>`. The root also fills the window while on, so where the browser has no fullscreen (iPhone) or refuses it, filling the window remains. Esc ends it. `useFullscreen()` returns `{ full, toggle }` (null outside `<PanoCloudViewer>`) for a custom button. |
 | `onFullscreenChange` | `(full: boolean) => void` | `undefined` | Called when fullscreen turns on or off, Esc included. |
+| `onLoadError` | `(error: unknown) => void` | `undefined` | The scan failed to load (network, a missing `metadata.json`, a bad file). The viewport shows a localised error with a "Try again" button either way (`[data-pcv-load-error]`, `role="alert"`, strings `viewport.loadErrorTitle/Body/Retry`); this is for the host's own reporting. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
 
@@ -117,10 +118,12 @@ interface ViewerConfig {
   initialView?: ViewerView;
   /** Storeys for the storey rail */
   storeys?: StoreysConfig;
+  /** The scan failed to load; the viewport also shows an error with a retry */
+  onLoadError?: (error: unknown) => void;
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView` and `storeys` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView`, `storeys` and `onLoadError` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 

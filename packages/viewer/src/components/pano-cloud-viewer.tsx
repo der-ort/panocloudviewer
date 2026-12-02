@@ -191,6 +191,11 @@ export interface PanoCloudViewerProps {
    * fullscreen (iPhone). Read the state with `useFullscreen()`.
    */
   fullscreenTarget?: FullscreenTarget;
+  /**
+   * The scan failed to load. The viewport shows a localised error with a retry
+   * button either way; this is for the host's own reporting.
+   */
+  onLoadError?: (error: unknown) => void;
   /** Called when fullscreen turns on or off, Esc included. */
   onFullscreenChange?: (full: boolean) => void;
 }
@@ -274,14 +279,18 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError }: PanoCloudViewerProps) {
+  // The latest callback, behind a stable function: an inline arrow must not
+  // rebuild the config on every render.
+  const onLoadErrorRef = useRef(onLoadError);
+  onLoadErrorRef.current = onLoadError;
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys }),
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, onLoadError: (e: unknown) => onLoadErrorRef.current?.(e) }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -165,6 +165,11 @@ export interface ViewerConfig {
    * no rail and a console warning.
    */
   storeys?: StoreysConfig;
+  /**
+   * The scan failed to load (network, a missing `metadata.json`, a bad file).
+   * The Viewport also shows a localised error with a retry button.
+   */
+  onLoadError?: (error: unknown) => void;
 }
 
 export type ActiveTool =

@@ -179,6 +179,10 @@ export interface ViewerLocale {
     statusPts: (millions: number) => string;
     statusBudget: (millions: number) => string;
     statusFps: (fps: number) => string;
+    /** Shown over the canvas when the scan does not load; the button loads it again. */
+    loadErrorTitle: string;
+    loadErrorBody: string;
+    loadErrorRetry: string;
     /** The fullscreen toggle's label and tooltip, off and on. */
     fullscreen: string;
     exitFullscreen: string;

@@ -4149,6 +4149,9 @@ var init_en = __esm({
         statusPts: (m) => `${n(m)}M pts`,
         statusBudget: (m) => `Budget: ${n(m)}M`,
         statusFps: (fps) => `${fps} fps`,
+        loadErrorTitle: "The scan could not be loaded",
+        loadErrorBody: "The connection may have dropped or the files may be unavailable. Try again; if it keeps failing, reload the page.",
+        loadErrorRetry: "Try again",
         fullscreen: "Fullscreen",
         exitFullscreen: "Exit fullscreen"
       },
@@ -4476,6 +4479,9 @@ var init_de = __esm({
         statusPts: (m) => `${n2(m)} Mio. Pkt.`,
         statusBudget: (m) => `Budget: ${n2(m)} Mio.`,
         statusFps: (fps) => `${fps} fps`,
+        loadErrorTitle: "Der Scan konnte nicht geladen werden",
+        loadErrorBody: "Vielleicht ist die Verbindung abgebrochen oder die Dateien sind nicht erreichbar. Erneut versuchen; wenn es weiter scheitert, die Seite neu laden.",
+        loadErrorRetry: "Erneut versuchen",
         fullscreen: "Vollbild",
         exitFullscreen: "Vollbild beenden"
       },
@@ -4783,6 +4789,8 @@ function Viewport({ className }) {
   const magRef = useRef(null);
   const [contextLost, setContextLost] = useState(false);
   const [recovering, setRecovering] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const retryLoadRef = useRef(null);
   const clipDraftRef = useRef(null);
   const clipDownRef = useRef(null);
   const measureDownRef = useRef(null);
@@ -4881,42 +4889,54 @@ function Viewport({ className }) {
     sm.start();
     let frameTimer;
     let disposed = false;
-    const loading = loader.load("metadata.json", config.pointBudget);
-    const view = config.initialView;
-    if (view) {
-      sm.camera.position.set(...view.position);
-      sm.camera.up.set(...view.up ?? [0, 0, 1]);
-      sm.controls.target.set(...view.target);
-      sm.controls.update();
-    }
-    loading.then(() => {
-      if (disposed) {
-        loader.clear();
-        return;
+    const load = () => {
+      const loading = loader.load("metadata.json", config.pointBudget);
+      const view = config.initialView;
+      if (view) {
+        sm.camera.position.set(...view.position);
+        sm.camera.up.set(...view.up ?? [0, 0, 1]);
+        sm.controls.target.set(...view.target);
+        sm.controls.update();
       }
-      setPointBudget(loader.appliedBudget);
-      clipMgr.applyAll();
-      const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
-      setLoaded(true);
-      if (loader.keptView) return;
-      const started = performance.now();
-      const frame = () => {
-        if (loader.coreBox.isEmpty()) {
-          if (loader.loadedPointCount < 3e5 && performance.now() - started < 4e3) {
-            frameTimer = window.setTimeout(frame, 250);
-            return;
-          }
-          const box = loader.computeCoreBox();
-          if (!box) return;
-          loader.setCoreBox(box);
+      loading.then(() => {
+        if (disposed) {
+          loader.clear();
+          return;
         }
-        const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
-        if (moved) return;
-        const { position, target } = sm.fitParams(loader.coreBox);
-        anim.flyTo({ position, target, up: new THREE5.Vector3(0, 0, 1), duration: 500 });
-      };
-      frame();
-    }).catch(console.error);
+        setPointBudget(loader.appliedBudget);
+        clipMgr.applyAll();
+        const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
+        setLoaded(true);
+        if (loader.keptView) return;
+        const started = performance.now();
+        const frame = () => {
+          if (loader.coreBox.isEmpty()) {
+            if (loader.loadedPointCount < 3e5 && performance.now() - started < 4e3) {
+              frameTimer = window.setTimeout(frame, 250);
+              return;
+            }
+            const box = loader.computeCoreBox();
+            if (!box) return;
+            loader.setCoreBox(box);
+          }
+          const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
+          if (moved) return;
+          const { position, target } = sm.fitParams(loader.coreBox);
+          anim.flyTo({ position, target, up: new THREE5.Vector3(0, 0, 1), duration: 500 });
+        };
+        frame();
+      }).catch((err) => {
+        if (disposed) return;
+        console.error(err);
+        setLoadError(err);
+        config.onLoadError?.(err);
+      });
+    };
+    retryLoadRef.current = () => {
+      setLoadError(null);
+      load();
+    };
+    load();
     return () => {
       disposed = true;
       setLoaded(false);
@@ -5332,6 +5352,19 @@ function Viewport({ className }) {
       activeTool === "measure-volume" && (volumeDragRef.current?.phase === "height" ? t.hintVolumeHeight : t.hintVolumeFootprint),
       activeTool === "section-box" && t.hintSectionBox
     ] }),
+    loadError != null && !contextLost && /* @__PURE__ */ jsx(
+      "div",
+      {
+        "data-pcv-load-error": true,
+        role: "alert",
+        className: "absolute inset-0 z-10 flex items-center justify-center p-4 bg-[hsl(var(--background)/0.85)]",
+        children: /* @__PURE__ */ jsxs("div", { className: "max-w-sm rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-center text-[hsl(var(--card-foreground))] shadow-lg", children: [
+          /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", children: t.loadErrorTitle }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1 text-xs text-[hsl(var(--muted-foreground))]", children: t.loadErrorBody }),
+          /* @__PURE__ */ jsx(Button, { className: "mt-3", size: "sm", onClick: () => retryLoadRef.current?.(), children: t.loadErrorRetry })
+        ] })
+      }
+    ),
     contextLost && /* @__PURE__ */ jsx(
       "div",
       {
@@ -8846,10 +8879,12 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
     }
   ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError }) {
+  const onLoadErrorRef = useRef(onLoadError);
+  onLoadErrorRef.current = onLoadError;
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys }),
+    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, onLoadError: (e) => onLoadErrorRef.current?.(e) }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -8865,7 +8900,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "fe5baf4 \xB7 2026-12-02 14:02Z" ;
+var PCV_BUILD = "0d9f600 \xB7 2026-12-02 14:04Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

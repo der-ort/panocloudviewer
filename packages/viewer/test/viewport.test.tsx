@@ -25,6 +25,7 @@ async function mount(ui: React.ReactElement) {
   const el = await render(ui);
   for (let i = 0; i < 200 && loads.length === 0; i++) await settle();
   expect(loads.length, "the Viewport never started a load").toBe(1);
+  await settle();
   return el;
 }
 
@@ -109,5 +110,34 @@ describe("storeys", () => {
     await settle();
     expect(q(el, "Storeys")).toBeNull();
     expect(warn).toHaveBeenCalled();
+  });
+});
+
+describe("a load that fails", () => {
+  it("shows a localised error with a retry, and tells the host", async () => {
+    const onLoadError = vi.fn();
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en} onLoadError={onLoadError}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
+    const error = new Error("metadata.json: 404");
+    await act(async () => loads[0].reject(error));
+    await settle();
+
+    const alert = el.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain(en.viewport.loadErrorTitle);
+    expect(onLoadError).toHaveBeenCalledWith(error);
+    expect(viewer.loaded).toBe(false);
+
+    await click(alert.querySelector("button"));
+    expect(loads).toHaveLength(2);
+    await act(async () => loads[1].resolve());
+    await settle();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(viewer.loaded).toBe(true);
+  });
+
+  it("speaks German by default", async () => {
+    const el = await mount(<PanoCloudViewer source={SOURCE}>{(vp) => vp}</PanoCloudViewer>);
+    await act(async () => loads[0].reject(new Error("x")));
+    await settle();
+    expect(el.querySelector('[role="alert"]')!.textContent).toContain("Der Scan konnte nicht geladen werden");
   });
 });
