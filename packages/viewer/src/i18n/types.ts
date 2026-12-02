@@ -179,6 +179,9 @@ export interface ViewerLocale {
     statusPts: (millions: number) => string;
     statusBudget: (millions: number) => string;
     statusFps: (fps: number) => string;
+    /** The fullscreen toggle's label and tooltip, off and on. */
+    fullscreen: string;
+    exitFullscreen: string;
   };
   renderingSettings: {
     title: string;

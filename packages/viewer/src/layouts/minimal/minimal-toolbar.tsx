@@ -17,6 +17,7 @@ import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { MinimalSettingsPopover } from "./minimal-settings-popover";
+import { FullscreenIcon, useFullscreen } from "../../components/fullscreen";
 import type { ActiveTool } from "@der-ort/pano-cloud-viewer-core";
 
 function GlassButton({
@@ -67,6 +68,8 @@ export function MinimalToolbar() {
   } = useViewer();
   const t = useLocale().toolbar;
   const tRail = useLocale().toolRail;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -167,6 +170,14 @@ export function MinimalToolbar() {
 
           <Separator />
 
+          {fs && (
+            <GlassButton
+              icon={<FullscreenIcon full={fs.full} />}
+              title={fs.full ? tv.exitFullscreen : tv.fullscreen}
+              active={fs.full}
+              onClick={fs.toggle}
+            />
+          )}
           <GlassButton
             icon={<Settings size={16} />}
             title={t.settings}

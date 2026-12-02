@@ -6,6 +6,8 @@ export * from "@der-ort/pano-cloud-viewer-core";
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export { PanoCloudViewer, usePcvRoot } from "./components/pano-cloud-viewer";
+export { useFullscreen } from "./components/fullscreen";
+export type { FullscreenState, FullscreenTarget } from "./components/fullscreen";
 export type { PanoCloudViewerProps } from "./components/pano-cloud-viewer";
 
 // ─── Version / build identity ─────────────────────────────────────────────────

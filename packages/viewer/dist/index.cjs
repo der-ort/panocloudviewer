@@ -3,7 +3,7 @@
 var THREE5 = require('three');
 var OrbitControls_js = require('three/examples/jsm/controls/OrbitControls.js');
 var ViewHelper_js = require('three/examples/jsm/helpers/ViewHelper.js');
-var React27 = require('react');
+var React28 = require('react');
 var jsxRuntime = require('react/jsx-runtime');
 var clsx = require('clsx');
 var tailwindMerge = require('tailwind-merge');
@@ -39,7 +39,7 @@ function _interopNamespace(e) {
 }
 
 var THREE5__namespace = /*#__PURE__*/_interopNamespace(THREE5);
-var React27__default = /*#__PURE__*/_interopDefault(React27);
+var React28__default = /*#__PURE__*/_interopDefault(React28);
 var SliderPrimitive__namespace = /*#__PURE__*/_interopNamespace(SliderPrimitive);
 var DialogPrimitive__namespace = /*#__PURE__*/_interopNamespace(DialogPrimitive);
 var TabsPrimitive__namespace = /*#__PURE__*/_interopNamespace(TabsPrimitive);
@@ -3801,68 +3801,68 @@ var init_dist = __esm({
   }
 });
 function useViewer() {
-  const ctx = React27.useContext(ViewerContext);
+  const ctx = React28.useContext(ViewerContext);
   if (!ctx) throw new Error("useViewer must be used inside <ViewerProvider>");
   return ctx;
 }
 function useFps() {
   const { subscribeFps, getFps } = useViewer();
-  return React27.useSyncExternalStore(subscribeFps, getFps, getFps);
+  return React28.useSyncExternalStore(subscribeFps, getFps, getFps);
 }
 function ViewerProvider({ config, children }) {
-  const [sceneManager, _setSceneManager] = React27.useState(null);
-  const [loader, _setLoader] = React27.useState(null);
-  const [measurementManager, _setMeasurementManager] = React27.useState(null);
-  const [markerManager, _setMarkerManager] = React27.useState(null);
-  const [cameraAnimator, _setCameraAnimator] = React27.useState(null);
-  const [exporter, _setExporter] = React27.useState(null);
-  const [clipManager, _setClipManager] = React27.useState(null);
-  const [loaded, setLoaded] = React27.useState(false);
-  const [activeTool, setActiveTool] = React27.useState("none");
-  const [pointBudget, setPointBudget] = React27.useState(config.pointBudget ?? 2e6);
-  const [pointSize, setPointSize] = React27.useState(0.1);
-  const fpsRef = React27.useRef(0);
-  const fpsListeners = React27.useRef(/* @__PURE__ */ new Set());
-  const setFps = React27.useCallback((v) => {
+  const [sceneManager, _setSceneManager] = React28.useState(null);
+  const [loader, _setLoader] = React28.useState(null);
+  const [measurementManager, _setMeasurementManager] = React28.useState(null);
+  const [markerManager, _setMarkerManager] = React28.useState(null);
+  const [cameraAnimator, _setCameraAnimator] = React28.useState(null);
+  const [exporter, _setExporter] = React28.useState(null);
+  const [clipManager, _setClipManager] = React28.useState(null);
+  const [loaded, setLoaded] = React28.useState(false);
+  const [activeTool, setActiveTool] = React28.useState("none");
+  const [pointBudget, setPointBudget] = React28.useState(config.pointBudget ?? 2e6);
+  const [pointSize, setPointSize] = React28.useState(0.1);
+  const fpsRef = React28.useRef(0);
+  const fpsListeners = React28.useRef(/* @__PURE__ */ new Set());
+  const setFps = React28.useCallback((v) => {
     fpsRef.current = v;
     fpsListeners.current.forEach((l) => l());
   }, []);
-  const subscribeFps = React27.useCallback((cb) => {
+  const subscribeFps = React28.useCallback((cb) => {
     fpsListeners.current.add(cb);
     return () => {
       fpsListeners.current.delete(cb);
     };
   }, []);
-  const getFps = React27.useCallback(() => fpsRef.current, []);
-  const [measurementList, setMeasurementList] = React27.useState([]);
-  const [showMarkers, setShowMarkers] = React27.useState(true);
-  const [showMeasurements, setShowMeasurements] = React27.useState(true);
-  const [showMagnifier, setShowMagnifier] = React27.useState(false);
-  const [selectedCamera, setSelectedCamera] = React27.useState(null);
-  const [clipBoxEntries, setClipBoxEntries] = React27.useState([]);
-  const [selectedClipBoxId, setSelectedClipBoxId] = React27.useState(null);
-  const [colorMode, setColorMode] = React27.useState("rgb");
-  const [navigationMode, _setNavigationMode] = React27.useState("orbit");
-  const [projection, _setProjection] = React27.useState("perspective");
-  const [displaySettings, setDisplaySettings] = React27.useState(() => ({
+  const getFps = React28.useCallback(() => fpsRef.current, []);
+  const [measurementList, setMeasurementList] = React28.useState([]);
+  const [showMarkers, setShowMarkers] = React28.useState(true);
+  const [showMeasurements, setShowMeasurements] = React28.useState(true);
+  const [showMagnifier, setShowMagnifier] = React28.useState(false);
+  const [selectedCamera, setSelectedCamera] = React28.useState(null);
+  const [clipBoxEntries, setClipBoxEntries] = React28.useState([]);
+  const [selectedClipBoxId, setSelectedClipBoxId] = React28.useState(null);
+  const [colorMode, setColorMode] = React28.useState("rgb");
+  const [navigationMode, _setNavigationMode] = React28.useState("orbit");
+  const [projection, _setProjection] = React28.useState("perspective");
+  const [displaySettings, setDisplaySettings] = React28.useState(() => ({
     ...exports.DISPLAY_PRESETS.standard,
     ...config.displaySettings
   }));
-  const setNavigationMode = React27.useCallback((mode) => {
+  const setNavigationMode = React28.useCallback((mode) => {
     _setNavigationMode(mode);
   }, []);
-  const setProjection = React27.useCallback((mode) => {
+  const setProjection = React28.useCallback((mode) => {
     _setProjection(mode);
   }, []);
-  const setSceneManager = React27.useCallback((sm) => _setSceneManager(sm), []);
-  const setLoader = React27.useCallback((l) => _setLoader(l), []);
-  const setMeasurementManager = React27.useCallback((m) => _setMeasurementManager(m), []);
-  const setMarkerManager = React27.useCallback((m) => _setMarkerManager(m), []);
-  const setCameraAnimator = React27.useCallback((a) => _setCameraAnimator(a), []);
-  const setExporter = React27.useCallback((e) => _setExporter(e), []);
-  const setClipManager = React27.useCallback((c) => _setClipManager(c), []);
+  const setSceneManager = React28.useCallback((sm) => _setSceneManager(sm), []);
+  const setLoader = React28.useCallback((l) => _setLoader(l), []);
+  const setMeasurementManager = React28.useCallback((m) => _setMeasurementManager(m), []);
+  const setMarkerManager = React28.useCallback((m) => _setMarkerManager(m), []);
+  const setCameraAnimator = React28.useCallback((a) => _setCameraAnimator(a), []);
+  const setExporter = React28.useCallback((e) => _setExporter(e), []);
+  const setClipManager = React28.useCallback((c) => _setClipManager(c), []);
   const uiMode = config.uiMode ?? "professional";
-  const [panoEngine, setPanoEngine] = React27.useState(config.panoEngine ?? "photo-sphere-viewer");
+  const [panoEngine, setPanoEngine] = React28.useState(config.panoEngine ?? "photo-sphere-viewer");
   const value = {
     sceneManager,
     loader,
@@ -3923,21 +3923,21 @@ var init_viewer_provider = __esm({
   "src/providers/viewer-provider.tsx"() {
     "use client";
     init_dist();
-    ViewerContext = React27.createContext(null);
+    ViewerContext = React28.createContext(null);
   }
 });
 function useData() {
-  const ctx = React27.useContext(DataContext);
+  const ctx = React28.useContext(DataContext);
   if (!ctx) throw new Error("useData must be used inside <DataProvider>");
   return ctx;
 }
 function DataProvider({ adapter, children }) {
-  const [cameras, setCameras] = React27.useState([]);
-  const [metadata, setMetadata] = React27.useState(null);
-  const [loading, setLoading] = React27.useState(true);
-  const [error, setError] = React27.useState(null);
-  const [rev, setRev] = React27.useState(0);
-  React27.useEffect(() => {
+  const [cameras, setCameras] = React28.useState([]);
+  const [metadata, setMetadata] = React28.useState(null);
+  const [loading, setLoading] = React28.useState(true);
+  const [error, setError] = React28.useState(null);
+  const [rev, setRev] = React28.useState(0);
+  React28.useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -3975,7 +3975,7 @@ var DataContext;
 var init_data_provider = __esm({
   "src/providers/data-provider.tsx"() {
     "use client";
-    DataContext = React27.createContext(null);
+    DataContext = React28.createContext(null);
   }
 });
 
@@ -4180,7 +4180,9 @@ var init_en = __esm({
         contextLostReload: "Lower detail and reload",
         statusPts: (m) => `${n(m)}M pts`,
         statusBudget: (m) => `Budget: ${n(m)}M`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        fullscreen: "Fullscreen",
+        exitFullscreen: "Exit fullscreen"
       },
       renderingSettings: {
         title: "Rendering Settings",
@@ -4504,7 +4506,9 @@ var init_de = __esm({
         contextLostReload: "Detail verringern und neu laden",
         statusPts: (m) => `${n2(m)} Mio. Pkt.`,
         statusBudget: (m) => `Budget: ${n2(m)} Mio.`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        fullscreen: "Vollbild",
+        exitFullscreen: "Vollbild beenden"
       },
       renderingSettings: {
         title: "Rendereinstellungen",
@@ -4643,7 +4647,7 @@ var init_de = __esm({
   }
 });
 function useLocale() {
-  return React27.useContext(LocaleContext);
+  return React28.useContext(LocaleContext);
 }
 function LocaleProvider({ locale = exports.de, children }) {
   return /* @__PURE__ */ jsxRuntime.jsx(LocaleContext.Provider, { value: locale, children });
@@ -4653,7 +4657,7 @@ var init_locale_context = __esm({
   "src/i18n/locale-context.tsx"() {
     "use client";
     init_de();
-    LocaleContext = React27.createContext(exports.de);
+    LocaleContext = React28.createContext(exports.de);
   }
 });
 function cn(...inputs) {
@@ -4699,7 +4703,7 @@ var init_button = __esm({
         }
       }
     );
-    exports.Button = React27__default.default.forwardRef(
+    exports.Button = React28__default.default.forwardRef(
       ({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
         "button",
         {
@@ -4713,11 +4717,11 @@ var init_button = __esm({
   }
 });
 function useSnapThrottle(pick) {
-  const rafRef = React27.useRef(null);
-  const ndcRef = React27.useRef(null);
-  const pickRef = React27.useRef(pick);
+  const rafRef = React28.useRef(null);
+  const ndcRef = React28.useRef(null);
+  const pickRef = React28.useRef(pick);
   pickRef.current = pick;
-  const scheduleSnap = React27.useCallback((nx, ny) => {
+  const scheduleSnap = React28.useCallback((nx, ny) => {
     ndcRef.current = { nx, ny };
     if (rafRef.current == null) {
       rafRef.current = requestAnimationFrame(() => {
@@ -4727,18 +4731,18 @@ function useSnapThrottle(pick) {
       });
     }
   }, []);
-  const resnap = React27.useCallback(() => {
+  const resnap = React28.useCallback(() => {
     const p = ndcRef.current;
     if (p) scheduleSnap(p.nx, p.ny);
   }, [scheduleSnap]);
-  const cancelSnap = React27.useCallback(() => {
+  const cancelSnap = React28.useCallback(() => {
     ndcRef.current = null;
     if (rafRef.current != null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
   }, []);
-  React27.useEffect(() => cancelSnap, [cancelSnap]);
+  React28.useEffect(() => cancelSnap, [cancelSnap]);
   return { scheduleSnap, cancelSnap, resnap };
 }
 var init_use_snap_throttle = __esm({
@@ -4753,8 +4757,8 @@ __export(viewport_exports, {
   Viewport: () => Viewport
 });
 function Viewport({ className }) {
-  const containerRef = React27.useRef(null);
-  const initialized = React27.useRef(false);
+  const containerRef = React28.useRef(null);
+  const initialized = React28.useRef(false);
   const t = useLocale().viewport;
   const numberLocale = useLocale().numberLocale;
   const {
@@ -4787,8 +4791,8 @@ function Viewport({ className }) {
     displaySettings
   } = useViewer();
   const { cameras, metadata } = useData();
-  const metaZRef = React27.useRef(null);
-  React27.useEffect(() => {
+  const metaZRef = React28.useRef(null);
+  React28.useEffect(() => {
     if (metadata) {
       metaZRef.current = {
         min: metadata.boundingBox.min[2],
@@ -4796,24 +4800,24 @@ function Viewport({ className }) {
       };
     }
   }, [metadata]);
-  const smRef = React27.useRef(null);
-  const loaderRef = React27.useRef(null);
-  const markerRef = React27.useRef(null);
-  const measureRef = React27.useRef(null);
-  React27.useEffect(() => {
+  const smRef = React28.useRef(null);
+  const loaderRef = React28.useRef(null);
+  const markerRef = React28.useRef(null);
+  const measureRef = React28.useRef(null);
+  React28.useEffect(() => {
     measureRef.current?.setNumberLocale(numberLocale);
   }, [numberLocale]);
-  const clipRef = React27.useRef(null);
-  const animRef = React27.useRef(null);
-  const axisRef = React27.useRef(null);
-  const magRef = React27.useRef(null);
-  const [contextLost, setContextLost] = React27.useState(false);
-  const [recovering, setRecovering] = React27.useState(false);
-  const clipDraftRef = React27.useRef(null);
-  const clipDownRef = React27.useRef(null);
-  const measureDownRef = React27.useRef(null);
-  const volumeDragRef = React27.useRef(null);
-  const worldUnitsPerPixel = React27.useCallback(() => {
+  const clipRef = React28.useRef(null);
+  const animRef = React28.useRef(null);
+  const axisRef = React28.useRef(null);
+  const magRef = React28.useRef(null);
+  const [contextLost, setContextLost] = React28.useState(false);
+  const [recovering, setRecovering] = React28.useState(false);
+  const clipDraftRef = React28.useRef(null);
+  const clipDownRef = React28.useRef(null);
+  const measureDownRef = React28.useRef(null);
+  const volumeDragRef = React28.useRef(null);
+  const worldUnitsPerPixel = React28.useCallback(() => {
     const sm = smRef.current;
     if (!sm || !containerRef.current) return 0.05;
     const cam = sm.camera;
@@ -4821,7 +4825,7 @@ function Viewport({ className }) {
     const vfov = THREE5__namespace.MathUtils.degToRad(cam.fov || 60);
     return 2 * dist * Math.tan(vfov / 2) / Math.max(containerRef.current.clientHeight, 1);
   }, []);
-  const footprintSlab = React27.useCallback((a, b, baseZ) => {
+  const footprintSlab = React28.useCallback((a, b, baseZ) => {
     const diag = Math.hypot(b.x - a.x, b.y - a.y);
     const sliver = Math.max(0.5, diag * 0.05);
     return new THREE5__namespace.Box3(
@@ -4829,7 +4833,7 @@ function Viewport({ className }) {
       new THREE5__namespace.Vector3(Math.max(a.x, b.x), Math.max(a.y, b.y), baseZ + sliver)
     );
   }, []);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (!containerRef.current || initialized.current) return;
     initialized.current = true;
     const adapter = createAdapter(config.source);
@@ -4962,7 +4966,7 @@ function Viewport({ className }) {
       initialized.current = false;
     };
   }, []);
-  const recover = React27.useCallback(async () => {
+  const recover = React28.useCallback(async () => {
     const sm = smRef.current;
     const loader = loaderRef.current;
     if (!sm || !loader) return;
@@ -4991,26 +4995,26 @@ function Viewport({ className }) {
       setRecovering(false);
     }
   }, [pointBudget, colorMode, pointSize, setPointBudget]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (markerRef.current && cameras.length > 0) {
       const wb = loaderRef.current?.worldBox;
       markerRef.current.build(cameras, wb && !wb.isEmpty() ? wb : void 0);
       markerRef.current.setVisible(showMarkers);
     }
   }, [cameras, showMarkers]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     markerRef.current?.setVisible(showMarkers);
   }, [showMarkers]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     measureRef.current?.setVisible(showMeasurements);
   }, [showMeasurements]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     const mm = markerRef.current;
     const cm = clipRef.current;
     if (!mm) return;
     mm.applyClipFilter(cm ? (p) => cm.isPointVisible(p) : null);
   }, [clipBoxEntries]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     lastSnapRef.current = null;
     const mm = measureRef.current;
     const m = mm?.activeMeasurement;
@@ -5032,20 +5036,20 @@ function Viewport({ className }) {
       clipRef.current?.setDraft(null);
     }
   }, [activeTool]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     magRef.current?.setEnabled(showMagnifier && activeTool.startsWith("measure-"));
   }, [showMagnifier, activeTool]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     smRef.current?.setNavigationMode(navigationMode);
   }, [navigationMode]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     smRef.current?.setProjection(projection);
   }, [projection]);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     measureRef.current?.applyDisplaySettings(displaySettings);
     markerRef.current?.applyDisplaySettings(displaySettings);
   }, [displaySettings]);
-  const projectToPlaneZ = React27.useCallback((nx, ny, planeZ) => {
+  const projectToPlaneZ = React28.useCallback((nx, ny, planeZ) => {
     const sm = smRef.current;
     if (!sm) return null;
     const raycaster = new THREE5__namespace.Raycaster();
@@ -5054,7 +5058,7 @@ function Viewport({ className }) {
     const hit = new THREE5__namespace.Vector3();
     return raycaster.ray.intersectPlane(plane, hit) ? hit : null;
   }, []);
-  const pickVisiblePoint = React27.useCallback((nx, ny) => {
+  const pickVisiblePoint = React28.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
     const picked = sm.pickPoint(nx, ny);
@@ -5063,20 +5067,20 @@ function Viewport({ className }) {
     }
     return projectToPlaneZ(nx, ny, sm.controls.target.z);
   }, [projectToPlaneZ]);
-  const lastSnapRef = React27.useRef(null);
+  const lastSnapRef = React28.useRef(null);
   const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
     const hit = pickVisiblePoint(nx, ny);
     lastSnapRef.current = hit;
     if (hit) measureRef.current?.updateSnap(hit);
     else measureRef.current?.clearSnap();
   });
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     const controls = smRef.current?.controls;
     if (!controls || !activeTool.startsWith("measure-")) return;
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
-  const buildClipDraftAt = React27.useCallback((nx, ny) => {
+  const buildClipDraftAt = React28.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
     const zMid = metaZRef.current ? (metaZRef.current.min + metaZRef.current.max) / 2 : sm.controls.target.z;
@@ -5102,7 +5106,7 @@ function Viewport({ className }) {
       ny: -((e.clientY - rect.top) / rect.height) * 2 + 1
     };
   };
-  const handleDblClick = React27.useCallback((e) => {
+  const handleDblClick = React28.useCallback((e) => {
     const sm = smRef.current;
     const anim = animRef.current;
     if (!sm || !anim) return;
@@ -5111,7 +5115,7 @@ function Viewport({ className }) {
     if (!hit) return;
     anim.flyTo({ position: sm.camera.position.clone(), target: hit, duration: 600 });
   }, [projectToPlaneZ]);
-  const handleMouseDown = React27.useCallback((e) => {
+  const handleMouseDown = React28.useCallback((e) => {
     const sm = smRef.current;
     if (!sm) return;
     measureDownRef.current = { x: e.clientX, y: e.clientY };
@@ -5158,7 +5162,7 @@ function Viewport({ className }) {
     if (activeTool !== "section-box" || e.button !== 0) return;
     clipDownRef.current = { x: e.clientX, y: e.clientY };
   }, [activeTool, pickVisiblePoint]);
-  const handleMouseMove = React27.useCallback((e) => {
+  const handleMouseMove = React28.useCallback((e) => {
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
       fh.onPointerMove(e.clientX, e.clientY);
@@ -5218,7 +5222,7 @@ function Viewport({ className }) {
       markerRef.current.setHovered(markerRef.current.pick(nx, ny, smRef.current.getActiveCamera()));
     }
   }, [activeTool, showMarkers, scheduleSnap, buildClipDraftAt, footprintSlab, worldUnitsPerPixel]);
-  const handleMouseUp = React27.useCallback((e) => {
+  const handleMouseUp = React28.useCallback((e) => {
     const sm = smRef.current;
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
@@ -5274,7 +5278,7 @@ function Viewport({ className }) {
       return;
     }
   }, [activeTool, buildClipDraftAt, footprintSlab]);
-  const handleClick = React27.useCallback((e) => {
+  const handleClick = React28.useCallback((e) => {
     if (axisRef.current?.handleClick(e.clientX, e.clientY)) return;
     if (activeTool === "section-box") return;
     const sm = smRef.current;
@@ -5299,14 +5303,14 @@ function Viewport({ className }) {
       }
     }
   }, [activeTool, cameras, config, pickVisiblePoint, showMarkers]);
-  const handleMouseLeave = React27.useCallback(() => {
+  const handleMouseLeave = React28.useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
     measureRef.current?.clearSnap();
     magRef.current?.clearCursor();
     markerRef.current?.setHovered(-1);
   }, [cancelSnap]);
-  const handleContextMenu = React27.useCallback((e) => {
+  const handleContextMenu = React28.useCallback((e) => {
     e.preventDefault();
     if (volumeDragRef.current) {
       volumeDragRef.current = null;
@@ -5399,9 +5403,9 @@ var init_viewport = __esm({
 
 // src/index.ts
 init_dist();
-var ThemeContext = React27.createContext(null);
+var ThemeContext = React28.createContext(null);
 function useTheme() {
-  const ctx = React27.useContext(ThemeContext);
+  const ctx = React28.useContext(ThemeContext);
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 }
@@ -5411,15 +5415,15 @@ function ThemeProvider({
   storageKey = "pcv-theme",
   children
 }) {
-  const [theme, setThemeState] = React27.useState(() => {
+  const [theme, setThemeState] = React28.useState(() => {
     if (hostTheme) return hostTheme;
     if (typeof window === "undefined") return defaultTheme;
     return localStorage.getItem(storageKey) ?? defaultTheme;
   });
-  const [, forceUpdate] = React27.useReducer((n3) => n3 + 1, 0);
+  const [, forceUpdate] = React28.useReducer((n3) => n3 + 1, 0);
   const followed = hostTheme ?? defaultTheme;
-  const firstRun = React27.useRef(true);
-  React27.useEffect(() => {
+  const firstRun = React28.useRef(true);
+  React28.useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
       return;
@@ -5427,7 +5431,7 @@ function ThemeProvider({
     setThemeState(followed);
   }, [followed]);
   const resolvedTheme = theme === "system" ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : theme;
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", forceUpdate);
@@ -5452,10 +5456,10 @@ init_viewer_provider();
 init_data_provider();
 init_locale_context();
 function useIsMobile(breakpointPx = 768) {
-  const [isMobile, setIsMobile] = React27.useState(
+  const [isMobile, setIsMobile] = React28.useState(
     () => typeof window !== "undefined" ? window.innerWidth < breakpointPx : false
   );
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
     const update = () => setIsMobile(mq.matches);
     update();
@@ -5482,7 +5486,7 @@ var PRESET_DIRS = {
 };
 function useNavigationActions() {
   const { sceneManager, cameraAnimator, loader, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
-  const flyToFrame = React27.useCallback((dir) => {
+  const flyToFrame = React28.useCallback((dir) => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (box.isEmpty()) return;
@@ -5497,8 +5501,8 @@ function useNavigationActions() {
       sceneManager.controls.update();
     }
   }, [sceneManager, loader, cameraAnimator]);
-  const fitToView = React27.useCallback(() => flyToFrame(), [flyToFrame]);
-  const flyToView = React27.useCallback((preset) => {
+  const fitToView = React28.useCallback(() => flyToFrame(), [flyToFrame]);
+  const flyToView = React28.useCallback((preset) => {
     const d = PRESET_DIRS[preset];
     flyToFrame(new THREE5__namespace.Vector3(d[0], d[1], d[2]));
   }, [flyToFrame]);
@@ -5699,7 +5703,7 @@ function DisplayControls() {
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [quality, setQuality] = React27.useState("balanced");
+  const [quality, setQuality] = React28.useState("balanced");
   const isPro = uiMode === "professional";
   const handleBudget = (e) => {
     const val = Number(e.target.value);
@@ -5793,27 +5797,27 @@ function ExportTools() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
   const pcvRoot = usePcvRoot();
-  const [open, setOpen] = React27.useState(false);
-  const [view, setView] = React27.useState("current");
-  const [scale, setScale] = React27.useState(2);
-  const [bg, setBg] = React27.useState("white");
-  const [fmt, setFmt] = React27.useState("png");
-  const [exporting, setExporting] = React27.useState(false);
-  const btnRef = React27.useRef(null);
-  const popoverRef = React27.useRef(null);
-  const [pos, setPos] = React27.useState({ top: 0, right: 0 });
-  React27.useEffect(() => {
+  const [open, setOpen] = React28.useState(false);
+  const [view, setView] = React28.useState("current");
+  const [scale, setScale] = React28.useState(2);
+  const [bg, setBg] = React28.useState("white");
+  const [fmt, setFmt] = React28.useState("png");
+  const [exporting, setExporting] = React28.useState(false);
+  const btnRef = React28.useRef(null);
+  const popoverRef = React28.useRef(null);
+  const [pos, setPos] = React28.useState({ top: 0, right: 0 });
+  React28.useEffect(() => {
     if (open && btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
       setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
     }
   }, [open]);
-  const handleClickOutside = React27.useCallback((e) => {
+  const handleClickOutside = React28.useCallback((e) => {
     if (popoverRef.current && !popoverRef.current.contains(e.target) && btnRef.current && !btnRef.current.contains(e.target)) {
       setOpen(false);
     }
   }, []);
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (open) {
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -5921,6 +5925,47 @@ function ExportTools() {
     )
   ] });
 }
+var FullscreenContext = React28.createContext(null);
+var FullscreenProvider = FullscreenContext.Provider;
+function useFullscreen() {
+  return React28.useContext(FullscreenContext);
+}
+function useFullscreenState(root, target, onChange) {
+  const [full, setFull] = React28.useState(false);
+  React28.useEffect(() => {
+    const follow = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", follow);
+    return () => document.removeEventListener("fullscreenchange", follow);
+  }, []);
+  const changed = React28.useRef(onChange);
+  changed.current = onChange;
+  const first = React28.useRef(true);
+  React28.useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    changed.current?.(full);
+  }, [full]);
+  const toggle = React28.useCallback(() => {
+    if (full) {
+      setFull(false);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {
+      });
+    } else {
+      setFull(true);
+      const el = target === "document" ? document.documentElement : root.current;
+      void el?.requestFullscreen?.()?.catch(() => {
+      });
+    }
+  }, [full, target, root]);
+  return { full, toggle };
+}
+function FullscreenIcon({ full, size = 16 }) {
+  return full ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Minimize2, { size, "aria-hidden": true }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Maximize2, { size, "aria-hidden": true });
+}
 function ToolbarSection({ label, children, className }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className), children: [
     children,
@@ -5930,6 +5975,8 @@ function ToolbarSection({ label, children, className }) {
 function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
   const { uiMode } = useViewer();
   const t = useLocale().toolbar;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
   const isPro = uiMode === "professional";
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center h-10 px-2 gap-0 select-none overflow-x-auto", children: [
     /* @__PURE__ */ jsxRuntime.jsxs(ToolbarSection, { children: [
@@ -5949,7 +5996,18 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
       )
     ] }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex-1" }),
-    /* @__PURE__ */ jsxRuntime.jsx(ToolbarSection, { children: isPro && /* @__PURE__ */ jsxRuntime.jsx(ExportTools, {}) })
+    /* @__PURE__ */ jsxRuntime.jsxs(ToolbarSection, { children: [
+      isPro && /* @__PURE__ */ jsxRuntime.jsx(ExportTools, {}),
+      fs && /* @__PURE__ */ jsxRuntime.jsx(
+        ToolbarIconBtn,
+        {
+          icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full, size: 14 }),
+          active: fs.full,
+          onClick: fs.toggle,
+          title: fs.full ? tv.exitFullscreen : tv.fullscreen
+        }
+      )
+    ] })
   ] });
 }
 function ToolbarIconBtn({ icon, label, active, onClick, title }) {
@@ -6141,7 +6199,7 @@ var CLASS_DEFS = [
 function ClassificationPanel() {
   const { loader } = useViewer();
   const t = useLocale().classificationPanel;
-  const [visible, setVisible] = React27.useState(
+  const [visible, setVisible] = React28.useState(
     Object.fromEntries(CLASS_DEFS.map((c) => [c.code, true]))
   );
   const toggle = (code) => {
@@ -6269,7 +6327,7 @@ function LayersPanel() {
   ] });
 }
 function ClassificationSection() {
-  const [open, setOpen] = React27__default.default.useState(false);
+  const [open, setOpen] = React28__default.default.useState(false);
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mt-1 border-t border-border pt-1", children: [
     /* @__PURE__ */ jsxRuntime.jsxs(
@@ -6299,9 +6357,9 @@ function PanoPanel() {
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [query, setQuery] = React27.useState("");
-  const [selected, setSelected] = React27.useState(null);
-  const filtered = React27.useMemo(() => {
+  const [query, setQuery] = React28.useState("");
+  const [selected, setSelected] = React28.useState(null);
+  const filtered = React28.useMemo(() => {
     const q = query.toLowerCase();
     return cameras.filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.index).includes(q));
   }, [cameras, query]);
@@ -6418,45 +6476,45 @@ function useClipActions() {
   const boxes = clipBoxEntries;
   const hasClipBox = boxes.length > 0;
   const clipMode = boxes.find((b) => b.visible)?.mode ?? "outside";
-  const addBox = React27.useCallback(() => {
+  const addBox = React28.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearAll = React27.useCallback(() => {
+  const clearAll = React28.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleMode = React27.useCallback(() => {
+  const toggleMode = React28.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     clipManager?.setModeAll(next);
   }, [clipManager, clipMode]);
-  const setEnabled = React27.useCallback((enabled) => {
+  const setEnabled = React28.useCallback((enabled) => {
     clipManager?.setEnabled(enabled);
   }, [clipManager]);
   const isEnabled = clipManager?.isEnabled() ?? true;
   const outlinesVisible = clipManager?.areOutlinesVisible() ?? true;
-  const setOutlinesVisible = React27.useCallback((visible) => {
+  const setOutlinesVisible = React28.useCallback((visible) => {
     clipManager?.setOutlinesVisible(visible);
   }, [clipManager]);
-  const selectBox = React27.useCallback((id) => {
+  const selectBox = React28.useCallback((id) => {
     clipManager?.selectBox(id);
   }, [clipManager]);
-  const resetRotation = React27.useCallback((id) => {
+  const resetRotation = React28.useCallback((id) => {
     clipManager?.resetRotation(id);
   }, [clipManager]);
-  const setTransformMode = React27.useCallback((_mode) => {
+  const setTransformMode = React28.useCallback((_mode) => {
     if (!clipManager) return;
     if (!clipManager.getSelectedId() && boxes[0]) clipManager.selectBox(boxes[0].id);
   }, [clipManager, boxes]);
-  const removeBox = React27.useCallback((id) => {
+  const removeBox = React28.useCallback((id) => {
     clipManager?.removeBox(id);
   }, [clipManager]);
-  const setBoxVisible = React27.useCallback((id, visible) => {
+  const setBoxVisible = React28.useCallback((id, visible) => {
     clipManager?.setBoxVisible(id, visible);
   }, [clipManager]);
-  const setModeAll = React27.useCallback((mode) => {
+  const setModeAll = React28.useCallback((mode) => {
     clipManager?.setModeAll(mode);
   }, [clipManager]);
   return {
@@ -6485,9 +6543,9 @@ init_locale_context();
 function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } = useClipActions();
   const t = useLocale().clipToolbar;
-  const [enabled, setEnabledLocal] = React27__default.default.useState(isEnabled);
-  const [outlines, setOutlinesLocal] = React27__default.default.useState(outlinesVisible);
-  React27__default.default.useEffect(() => {
+  const [enabled, setEnabledLocal] = React28__default.default.useState(isEnabled);
+  const [outlines, setOutlinesLocal] = React28__default.default.useState(outlinesVisible);
+  React28__default.default.useEffect(() => {
     setEnabledLocal(isEnabled);
     setOutlinesLocal(outlinesVisible);
   }, [isEnabled, outlinesVisible, boxes]);
@@ -6722,10 +6780,10 @@ function InlineEdit({
   inputClassName,
   title
 }) {
-  const [editing, setEditing] = React27.useState(false);
-  const [draft, setDraft] = React27.useState(value);
-  const inputRef = React27.useRef(null);
-  React27.useEffect(() => {
+  const [editing, setEditing] = React28.useState(false);
+  const [draft, setDraft] = React28.useState(value);
+  const inputRef = React28.useRef(null);
+  React28.useEffect(() => {
     if (editing) inputRef.current?.select();
   }, [editing]);
   const begin = () => {
@@ -6930,29 +6988,29 @@ function ScenesPanel() {
   } = viewer;
   const t = useLocale().scenesPanel;
   const lang = useLocale().numberLocale;
-  const [scenes, setScenes] = React27.useState([]);
-  const [newName, setNewName] = React27.useState("");
-  const pmRef = React27.useRef(null);
-  const fileInputRef = React27.useRef(null);
-  const [showAnim, setShowAnim] = React27.useState(false);
-  const [flySec, setFlySec] = React27.useState(2);
-  const [staySec, setStaySec] = React27.useState(1);
-  const [easing, setEasing] = React27.useState("smooth");
-  const [recBg, setRecBg] = React27.useState("current");
-  const [loop, setLoop] = React27.useState(false);
-  const [playing, setPlaying] = React27.useState(false);
-  const [recording, setRecording] = React27.useState(false);
-  const [recPct, setRecPct] = React27.useState(0);
-  const stopRef = React27.useRef(false);
-  const dwellTimer = React27.useRef(null);
-  React27.useEffect(() => {
+  const [scenes, setScenes] = React28.useState([]);
+  const [newName, setNewName] = React28.useState("");
+  const pmRef = React28.useRef(null);
+  const fileInputRef = React28.useRef(null);
+  const [showAnim, setShowAnim] = React28.useState(false);
+  const [flySec, setFlySec] = React28.useState(2);
+  const [staySec, setStaySec] = React28.useState(1);
+  const [easing, setEasing] = React28.useState("smooth");
+  const [recBg, setRecBg] = React28.useState("current");
+  const [loop, setLoop] = React28.useState(false);
+  const [playing, setPlaying] = React28.useState(false);
+  const [recording, setRecording] = React28.useState(false);
+  const [recPct, setRecPct] = React28.useState(0);
+  const stopRef = React28.useRef(false);
+  const dwellTimer = React28.useRef(null);
+  React28.useEffect(() => {
     const key = config.source.type === "s3" ? config.source.baseUrl : config.source.type === "electron" ? config.source.basePath : "local";
     const pm = new exports.PresentationManager(key);
     pm.onChange = (s) => setScenes(s);
     pmRef.current = pm;
     setScenes(pm.getScenes());
   }, [config.source]);
-  React27.useEffect(() => () => {
+  React28.useEffect(() => () => {
     stopRef.current = true;
     if (dwellTimer.current != null) clearTimeout(dwellTimer.current);
     cameraAnimator?.cancel();
@@ -7328,11 +7386,11 @@ function AnimRow({ label, children }) {
   ] });
 }
 function Sidebar() {
-  const [tab, setTab] = React27.useState("layers");
+  const [tab, setTab] = React28.useState("layers");
   const t = useLocale().sidebar;
   const { uiMode, activeTool } = useViewer();
   const { cameras } = useData();
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (activeTool.startsWith("measure-")) setTab("measurements");
   }, [activeTool]);
   const isPro = uiMode === "professional";
@@ -7500,9 +7558,9 @@ function PanoViewer() {
   const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine, config } = useViewer();
   const tPano = useLocale().panoViewer;
   const lang = useLocale().numberLocale;
-  const containerRef = React27.useRef(null);
-  const instanceRef = React27.useRef(null);
-  React27.useEffect(() => {
+  const containerRef = React28.useRef(null);
+  const instanceRef = React28.useRef(null);
+  React28.useEffect(() => {
     const container = containerRef.current;
     if (!selectedCamera?.image || !container) return;
     let cancelled = false;
@@ -7565,7 +7623,7 @@ init_data_provider();
 init_viewer_provider();
 function useDisplayActions() {
   const { loader, colorMode, setColorMode, pointBudget, setPointBudget, pointSize, setPointSize } = useViewer();
-  const setQualityPreset = React27.useCallback((preset) => {
+  const setQualityPreset = React28.useCallback((preset) => {
     if (!loader) return;
     switch (preset) {
       case "performance":
@@ -7598,10 +7656,10 @@ init_viewer_provider();
 init_dist();
 function useDisplaySettings() {
   const { displaySettings: settings, setDisplaySettings } = useViewer();
-  const applyPreset = React27.useCallback((preset) => {
+  const applyPreset = React28.useCallback((preset) => {
     setDisplaySettings({ ...exports.DISPLAY_PRESETS[preset] });
   }, [setDisplaySettings]);
-  const updateSetting = React27.useCallback((key, value) => {
+  const updateSetting = React28.useCallback((key, value) => {
     setDisplaySettings({ ...settings, preset: "custom", [key]: value });
   }, [settings, setDisplaySettings]);
   return {
@@ -7615,24 +7673,24 @@ function useDisplaySettings() {
 // src/components/overlays/rendering-settings.tsx
 init_locale_context();
 function useDraggable(options) {
-  const [position, setPosition] = React27.useState({ x: 0, y: 0 });
-  const positionRef = React27.useRef({ x: 0, y: 0 });
-  const boundsRef = React27.useRef(options?.bounds);
+  const [position, setPosition] = React28.useState({ x: 0, y: 0 });
+  const positionRef = React28.useRef({ x: 0, y: 0 });
+  const boundsRef = React28.useRef(options?.bounds);
   boundsRef.current = options?.bounds;
-  const moveRef = React27.useRef(null);
-  const upRef = React27.useRef(null);
-  const endDrag = React27.useCallback(() => {
+  const moveRef = React28.useRef(null);
+  const upRef = React28.useRef(null);
+  const endDrag = React28.useCallback(() => {
     if (moveRef.current) window.removeEventListener("mousemove", moveRef.current);
     if (upRef.current) window.removeEventListener("mouseup", upRef.current);
     moveRef.current = null;
     upRef.current = null;
   }, []);
-  React27.useEffect(() => endDrag, [endDrag]);
-  const reset = React27.useCallback(() => {
+  React28.useEffect(() => endDrag, [endDrag]);
+  const reset = React28.useCallback(() => {
     positionRef.current = { x: 0, y: 0 };
     setPosition({ x: 0, y: 0 });
   }, []);
-  const onDragStart = React27.useCallback(
+  const onDragStart = React28.useCallback(
     (e) => {
       e.preventDefault();
       const startX = e.clientX;
@@ -7688,21 +7746,21 @@ function RenderingSettings({ open, onClose }) {
   const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? void 0 });
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
-  const [rgbGamma, setRgbGamma] = React27.useState(1);
-  const [rgbBrightness, setRgbBrightness] = React27.useState(0);
-  const [rgbContrast, setRgbContrast] = React27.useState(0);
-  const [intensityGamma, setIntensityGamma] = React27.useState(1);
-  const [intensityBrightness, setIntensityBrightness] = React27.useState(0);
-  const [intensityContrast, setIntensityContrast] = React27.useState(0);
-  const [intensityRange, setIntensityRange] = React27.useState([0, 65535]);
-  const [heightMin, setHeightMin] = React27.useState(0);
-  const [heightMax, setHeightMax] = React27.useState(100);
-  const [opacity, setOpacity] = React27.useState(1);
+  const [rgbGamma, setRgbGamma] = React28.useState(1);
+  const [rgbBrightness, setRgbBrightness] = React28.useState(0);
+  const [rgbContrast, setRgbContrast] = React28.useState(0);
+  const [intensityGamma, setIntensityGamma] = React28.useState(1);
+  const [intensityBrightness, setIntensityBrightness] = React28.useState(0);
+  const [intensityContrast, setIntensityContrast] = React28.useState(0);
+  const [intensityRange, setIntensityRange] = React28.useState([0, 65535]);
+  const [heightMin, setHeightMin] = React28.useState(0);
+  const [heightMax, setHeightMax] = React28.useState(100);
+  const [opacity, setOpacity] = React28.useState(1);
   const mat = () => loader?.getPointCloud() ? loader.getPointCloud().material : null;
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (!open) return;
     const m = mat();
     if (!m) return;
@@ -8103,9 +8161,9 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
-  const [text, setText] = React27__default.default.useState(() => fmt(value));
-  const [editing, setEditing] = React27__default.default.useState(false);
-  React27__default.default.useEffect(() => {
+  const [text, setText] = React28__default.default.useState(() => fmt(value));
+  const [editing, setEditing] = React28__default.default.useState(false);
+  React28__default.default.useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing, lang]);
   const clamp = (v) => Math.min(max, Math.max(min, v));
@@ -8174,10 +8232,10 @@ init_locale_context();
 function StoreyRail({ className }) {
   const { config, clipManager, loader, loaded } = useViewer();
   const t = useLocale().storeys;
-  const [active, setActive] = React27.useState(null);
-  const parsed = React27.useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [config.storeys]);
+  const [active, setActive] = React28.useState(null);
+  const parsed = React28.useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [config.storeys]);
   const doc = parsed?.ok ? parsed.value : null;
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (parsed && !parsed.ok) console.warn("[pano-cloud-viewer] storeys ignored:", parsed.issues);
   }, [parsed]);
   const cut = (index) => {
@@ -8186,7 +8244,7 @@ function StoreyRail({ className }) {
     cutToStorey(clipManager, loader.worldBox, storey ? storey.elevation : null, doc.offsetAbove);
     setActive(storey ? storey.index : null);
   };
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (active !== null) cut(active);
   }, [doc]);
   if (!doc || !clipManager || !loader || !loaded) return null;
@@ -8235,7 +8293,7 @@ function StoreyRail({ className }) {
     }
   );
 }
-var Viewport2 = React27.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+var Viewport2 = React28.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
 function ViewportFallback() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -8259,16 +8317,16 @@ function GlassCard({ children, className }) {
 }
 function WorkspaceLayout({ className }) {
   const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = React27.useState(
+  const [sidebarOpen, setSidebarOpen] = React28.useState(
     () => typeof window === "undefined" || window.innerWidth >= 768
   );
-  const [renderSettingsOpen, setRenderSettingsOpen] = React27.useState(false);
+  const [renderSettingsOpen, setRenderSettingsOpen] = React28.useState(false);
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
   const tSidebar = useLocale().sidebar;
   const isPro = uiMode === "professional";
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (activeTool.startsWith("measure-") && !isMobile) setSidebarOpen(true);
   }, [activeTool, isMobile]);
   return /* @__PURE__ */ jsxRuntime.jsxs(
@@ -8279,7 +8337,7 @@ function WorkspaceLayout({ className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React27.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React28.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
         selectedCamera && /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {}),
         /* @__PURE__ */ jsxRuntime.jsx(RenderingSettings, { open: renderSettingsOpen, onClose: () => setRenderSettingsOpen(false) }),
         /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-30 pointer-events-none max-w-[calc(100vw-1.5rem)]", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-auto max-w-full overflow-hidden", children: /* @__PURE__ */ jsxRuntime.jsx(
@@ -8350,7 +8408,7 @@ init_button();
 
 // src/ui/slider.tsx
 init_utils();
-var Slider2 = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var Slider2 = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SliderPrimitive__namespace.Root,
   {
     ref,
@@ -8372,7 +8430,7 @@ init_utils();
 var Dialog = DialogPrimitive__namespace.Root;
 var DialogTrigger = DialogPrimitive__namespace.Trigger;
 var DialogPortal = DialogPrimitive__namespace.Portal;
-var DialogOverlay = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogOverlay = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Overlay,
   {
     ref,
@@ -8381,7 +8439,7 @@ var DialogOverlay = React27__default.default.forwardRef(({ className, ...props }
   }
 ));
 DialogOverlay.displayName = "DialogOverlay";
-var DialogContent = React27__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
+var DialogContent = React28__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
   const dx = dragOffset?.x ?? 0;
   const dy = dragOffset?.y ?? 0;
   return /* @__PURE__ */ jsxRuntime.jsxs(DialogPortal, { container: container ?? void 0, children: [
@@ -8419,7 +8477,7 @@ var DialogHeader = ({
   }
 );
 DialogHeader.displayName = "DialogHeader";
-var DialogTitle = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogTitle = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Title,
   {
     ref,
@@ -8428,7 +8486,7 @@ var DialogTitle = React27__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 DialogTitle.displayName = "DialogTitle";
-var DialogClose = React27__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogClose = React28__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Close,
   {
     ref,
@@ -8445,7 +8503,7 @@ DialogClose.displayName = "DialogClose";
 // src/ui/tabs.tsx
 init_utils();
 var Tabs = TabsPrimitive__namespace.Root;
-var TabsList = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsList = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.List,
   {
     ref,
@@ -8457,7 +8515,7 @@ var TabsList = React27__default.default.forwardRef(({ className, ...props }, ref
   }
 ));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsTrigger = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Trigger,
   {
     ref,
@@ -8472,7 +8530,7 @@ var TabsTrigger = React27__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsContent = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Content,
   {
     ref,
@@ -8490,7 +8548,7 @@ init_utils();
 var Popover = PopoverPrimitive__namespace.Root;
 var PopoverTrigger = PopoverPrimitive__namespace.Trigger;
 var PopoverAnchor = PopoverPrimitive__namespace.Anchor;
-var PopoverContent = React27__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
+var PopoverContent = React28__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
   PopoverPrimitive__namespace.Content,
   {
     ref,
@@ -8515,7 +8573,7 @@ init_utils();
 var TooltipProvider = TooltipPrimitive__namespace.Provider;
 var Tooltip = TooltipPrimitive__namespace.Root;
 var TooltipTrigger = TooltipPrimitive__namespace.Trigger;
-var TooltipContent = React27__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
+var TooltipContent = React28__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
   TooltipPrimitive__namespace.Content,
   {
     ref,
@@ -8555,7 +8613,7 @@ var toggleVariants = classVarianceAuthority.cva(
     }
   }
 );
-var Toggle = React27__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var Toggle = React28__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TogglePrimitive__namespace.Root,
   {
     ref,
@@ -8570,7 +8628,7 @@ init_utils();
 var Select = SelectPrimitive__namespace.Root;
 var SelectGroup = SelectPrimitive__namespace.Group;
 var SelectValue = SelectPrimitive__namespace.Value;
-var SelectTrigger = React27__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectTrigger = React28__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Trigger,
   {
     ref,
@@ -8590,7 +8648,7 @@ var SelectTrigger = React27__default.default.forwardRef(({ className, children, 
   }
 ));
 SelectTrigger.displayName = "SelectTrigger";
-var SelectScrollUpButton = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollUpButton = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollUpButton,
   {
     ref,
@@ -8603,7 +8661,7 @@ var SelectScrollUpButton = React27__default.default.forwardRef(({ className, ...
   }
 ));
 SelectScrollUpButton.displayName = "SelectScrollUpButton";
-var SelectScrollDownButton = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollDownButton = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollDownButton,
   {
     ref,
@@ -8616,7 +8674,7 @@ var SelectScrollDownButton = React27__default.default.forwardRef(({ className, .
   }
 ));
 SelectScrollDownButton.displayName = "SelectScrollDownButton";
-var SelectContent = React27__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectContent = React28__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Content,
   {
     ref,
@@ -8649,7 +8707,7 @@ var SelectContent = React27__default.default.forwardRef(({ className, children, 
   }
 ) }));
 SelectContent.displayName = "SelectContent";
-var SelectLabel = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectLabel = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Label,
   {
     ref,
@@ -8661,7 +8719,7 @@ var SelectLabel = React27__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 SelectLabel.displayName = "SelectLabel";
-var SelectItem = React27__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectItem = React28__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Item,
   {
     ref,
@@ -8679,7 +8737,7 @@ var SelectItem = React27__default.default.forwardRef(({ className, children, ...
   }
 ));
 SelectItem.displayName = "SelectItem";
-var SelectSeparator = React27__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectSeparator = React28__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Separator,
   {
     ref,
@@ -8718,31 +8776,31 @@ var defaultComponents = {
   SelectItem,
   SelectSeparator
 };
-var ComponentsContext = React27.createContext(defaultComponents);
+var ComponentsContext = React28.createContext(defaultComponents);
 function ComponentsProvider({
   components,
   children
 }) {
-  const merged = React27.useMemo(
+  const merged = React28.useMemo(
     () => components ? { ...defaultComponents, ...components } : defaultComponents,
     [components]
   );
   return /* @__PURE__ */ jsxRuntime.jsx(ComponentsContext.Provider, { value: merged, children });
 }
 function useComponents() {
-  return React27.useContext(ComponentsContext);
+  return React28.useContext(ComponentsContext);
 }
 
 // src/components/pano-cloud-viewer.tsx
 init_dist();
 init_utils();
 init_utils();
-var Viewport4 = React27.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
-var PcvRootContext = React27.createContext(null);
+var Viewport4 = React28.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+var PcvRootContext = React28.createContext(null);
 function usePcvRoot() {
-  return React27.useContext(PcvRootContext);
+  return React28.useContext(PcvRootContext);
 }
-var UiScaleContext = React27.createContext(1);
+var UiScaleContext = React28.createContext(1);
 function ViewportFallback2() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -8755,33 +8813,35 @@ function PanoOverlayBridge() {
   if (!selectedCamera) return null;
   return /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {});
 }
-function PcvRoot({ className, uiScale = 1, children }) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, children }) {
   const { resolvedTheme } = useTheme();
-  const rootRef = React27.useRef(null);
+  const rootRef = React28.useRef(null);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange);
   const rootStyle = { "--pcv-scale": uiScale };
-  return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(
+  return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenProvider, { value: fullscreen, children: /* @__PURE__ */ jsxRuntime.jsx(
     "div",
     {
       ref: rootRef,
-      className: cn("pcv", resolvedTheme, "w-full h-full", className),
+      className: cn("pcv", resolvedTheme, "w-full h-full", className, fullscreen.full && "fixed inset-0 z-50"),
       "data-theme": resolvedTheme,
+      "data-pcv-fullscreen": fullscreen.full || void 0,
       style: rootStyle,
       children
     }
-  ) }) });
+  ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components }) {
-  const adapter = React27.useMemo(() => createAdapter(source), [source]);
-  const config = React27.useMemo(
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }) {
+  const adapter = React28.useMemo(() => createAdapter(source), [source]);
+  const config = React28.useMemo(
     () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [source, uiMode, panoEngine, showPanoEngineSwitch, storeys]
   );
-  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, children: children ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
     children(
-      /* @__PURE__ */ jsxRuntime.jsx(React27.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
+      /* @__PURE__ */ jsxRuntime.jsx(React28.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
     ),
     /* @__PURE__ */ jsxRuntime.jsx(PanoOverlayBridge, {})
   ] }) : /* @__PURE__ */ jsxRuntime.jsx(WorkspaceLayout, {}) }) }) }) }) }) });
@@ -8789,7 +8849,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "8205871 \xB7 2026-12-02 13:57Z" ;
+var PCV_BUILD = "9b03ce4 \xB7 2026-12-02 14:00Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8944,14 +9004,16 @@ function MinimalToolbar() {
   } = useViewer();
   const t = useLocale().toolbar;
   const tRail = useLocale().toolRail;
-  const [settingsOpen, setSettingsOpen] = React27.useState(false);
-  const toggleMeasure = React27.useCallback(
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
+  const [settingsOpen, setSettingsOpen] = React28.useState(false);
+  const toggleMeasure = React28.useCallback(
     (tool) => {
       setActiveTool(activeTool === tool ? "none" : tool);
     },
     [activeTool, setActiveTool]
   );
-  const fitToView = React27.useCallback(() => {
+  const fitToView = React28.useCallback(() => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (!box.isEmpty()) sceneManager.fitToBox(box);
@@ -9054,6 +9116,15 @@ function MinimalToolbar() {
             )
           ] }),
           /* @__PURE__ */ jsxRuntime.jsx(Separator2, {}),
+          fs && /* @__PURE__ */ jsxRuntime.jsx(
+            GlassButton,
+            {
+              icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }),
+              title: fs.full ? tv.exitFullscreen : tv.fullscreen,
+              active: fs.full,
+              onClick: fs.toggle
+            }
+          ),
           /* @__PURE__ */ jsxRuntime.jsx(
             GlassButton,
             {
@@ -9088,7 +9159,7 @@ init_locale_context();
 // src/layouts/workstation/collapsible-sidebar.tsx
 init_utils();
 function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60" }) {
-  const [open, setOpen] = React27.useState(defaultOpen);
+  const [open, setOpen] = React28.useState(defaultOpen);
   const isLeft = side === "left";
   const ChevronIcon = open ? isLeft ? lucideReact.ChevronLeft : lucideReact.ChevronRight : isLeft ? lucideReact.ChevronRight : lucideReact.ChevronLeft;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
@@ -9127,7 +9198,7 @@ init_locale_context();
 // src/layouts/workstation/floating-palette.tsx
 init_utils();
 function FloatingPalette({ title, icon, children, defaultCollapsed = false, className }) {
-  const [collapsed, setCollapsed] = React27.useState(defaultCollapsed);
+  const [collapsed, setCollapsed] = React28.useState(defaultCollapsed);
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
     "rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg overflow-hidden",
     "min-w-[220px]",
@@ -9182,22 +9253,22 @@ function ToolsPalette() {
   const locale = useLocale();
   const tRail = locale.toolRail;
   const tp = locale.palettes;
-  const toggle = React27.useCallback((tool) => {
+  const toggle = React28.useCallback((tool) => {
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
   const hasClipBox = clipBoxEntries.length > 0;
   const clipMode = clipBoxEntries[0]?.mode ?? "outside";
-  const addClipBox = React27.useCallback(() => {
+  const addClipBox = React28.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearClipBox = React27.useCallback(() => {
+  const clearClipBox = React28.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleClipMode = React27.useCallback(() => {
+  const toggleClipMode = React28.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     for (const b of clipBoxEntries) clipManager?.setBoxMode(b.id, next);
   }, [clipManager, clipBoxEntries, clipMode]);
@@ -9385,12 +9456,12 @@ var VIEWS = [
 function ExportPalette() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
-  const [view, setView] = React27.useState("top");
-  const [scale, setScale] = React27.useState(2);
-  const [format, setFormat] = React27.useState("png");
-  const [bg, setBg] = React27.useState("white");
-  const [exporting, setExporting] = React27.useState(false);
-  const doExport = React27.useCallback(async () => {
+  const [view, setView] = React28.useState("top");
+  const [scale, setScale] = React28.useState(2);
+  const [format, setFormat] = React28.useState("png");
+  const [bg, setBg] = React28.useState("white");
+  const [exporting, setExporting] = React28.useState(false);
+  const doExport = React28.useCallback(async () => {
     if (!exporter) return;
     setExporting(true);
     try {
@@ -9710,7 +9781,7 @@ function DisplaySettingsDialog({
   const t = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable();
-  React27.useEffect(() => {
+  React28.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
   const applyPreset = (preset) => {
@@ -9842,25 +9913,25 @@ init_locale_context();
 function useMeasurementActions() {
   const { activeTool, setActiveTool, measurementManager, measurementList, setMeasurementList } = useViewer();
   const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
-  const startTool = React27.useCallback((type) => {
+  const startTool = React28.useCallback((type) => {
     const tool = `measure-${type}`;
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
-  const cancelTool = React27.useCallback(() => {
+  const cancelTool = React28.useCallback(() => {
     setActiveTool("none");
   }, [setActiveTool]);
-  const clearAll = React27.useCallback(() => {
+  const clearAll = React28.useCallback(() => {
     if (!confirmClearAll(measurementManager, confirmQuestion)) return;
     measurementManager?.clearAll();
     setMeasurementList([]);
   }, [measurementManager, setMeasurementList, confirmQuestion]);
-  const remove = React27.useCallback((id) => {
+  const remove = React28.useCallback((id) => {
     measurementManager?.remove(id);
   }, [measurementManager]);
-  const rename = React27.useCallback((id, name) => {
+  const rename = React28.useCallback((id, name) => {
     measurementManager?.rename(id, name);
   }, [measurementManager]);
-  const exportCSV = React27.useCallback(() => {
+  const exportCSV = React28.useCallback(() => {
     exportMeasurementsCSV(measurementList);
   }, [measurementList]);
   return {
@@ -9880,11 +9951,11 @@ init_viewer_provider();
 init_dist();
 function useExportActions() {
   const { exporter } = useViewer();
-  const capture = React27.useCallback(async (options) => {
+  const capture = React28.useCallback(async (options) => {
     if (!exporter) return null;
     return exporter.capture(options);
   }, [exporter]);
-  const download = React27.useCallback((dataUrl, filename) => {
+  const download = React28.useCallback((dataUrl, filename) => {
     exports.ExportManager.download(dataUrl, filename);
   }, []);
   return { capture, download };
@@ -9894,7 +9965,7 @@ function useExportActions() {
 init_viewer_provider();
 function useVisibilityActions() {
   const { showMarkers, setShowMarkers } = useViewer();
-  const toggleMarkers = React27.useCallback(() => {
+  const toggleMarkers = React28.useCallback(() => {
     setShowMarkers(!showMarkers);
   }, [showMarkers, setShowMarkers]);
   return {
@@ -10003,6 +10074,7 @@ exports.useDisplaySettings = useDisplaySettings;
 exports.useDraggable = useDraggable;
 exports.useExportActions = useExportActions;
 exports.useFps = useFps;
+exports.useFullscreen = useFullscreen;
 exports.useLocale = useLocale;
 exports.useMeasurementActions = useMeasurementActions;
 exports.useNavigationActions = useNavigationActions;

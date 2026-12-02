@@ -182,6 +182,8 @@ export const en: ViewerLocale = {
     statusPts: (m) => `${n(m)}M pts`,
     statusBudget: (m) => `Budget: ${n(m)}M`,
     statusFps: (fps) => `${fps} fps`,
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
   },
   renderingSettings: {
     title: "Rendering Settings",

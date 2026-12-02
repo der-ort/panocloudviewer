@@ -8,6 +8,7 @@ import { useLocale } from "../../i18n/locale-context";
 import { ViewControls } from "./view-controls";
 import { DisplayControls, ViewModeControls } from "./display-controls";
 import { ExportTools } from "./export-tools";
+import { FullscreenIcon, useFullscreen } from "../fullscreen";
 
 interface ToolbarSectionProps {
   label?: string;
@@ -38,6 +39,8 @@ interface MainToolbarProps {
 export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: MainToolbarProps) {
   const { uiMode } = useViewer();
   const t = useLocale().toolbar;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
 
   const isPro = uiMode === "professional";
 
@@ -69,6 +72,14 @@ export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: Main
           the sidebar's "Layers" tab) */}
       <ToolbarSection>
         {isPro && <ExportTools />}
+        {fs && (
+          <ToolbarIconBtn
+            icon={<FullscreenIcon full={fs.full} size={14} />}
+            active={fs.full}
+            onClick={fs.toggle}
+            title={fs.full ? tv.exitFullscreen : tv.fullscreen}
+          />
+        )}
       </ToolbarSection>
     </div>
   );

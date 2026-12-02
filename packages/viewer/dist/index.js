@@ -1,12 +1,12 @@
 import * as THREE5 from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper.js';
-import React27, { createContext, lazy, useContext, useSyncExternalStore, useState, useRef, useCallback, useEffect, useReducer, useMemo, Suspense } from 'react';
+import React28, { createContext, lazy, useContext, useSyncExternalStore, useState, useRef, useCallback, useEffect, useReducer, useMemo, Suspense } from 'react';
 import { jsxs, jsx, Fragment } from 'react/jsx-runtime';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { cva } from 'class-variance-authority';
-import { X, ChevronDown, ChevronUp, Check, Download, SlidersHorizontal, ZoomIn, BoxSelect, Search, Eye, EyeOff, Navigation, Plus, Trash2, Scissors, ScissorsLineDashed, Power, RotateCcw, CloudCog, Ruler, Upload, Bookmark, Play, ChevronRight, Square, Film, Layers, Camera, Box, Sun, Moon, ChevronLeft, Slice, MapPin, ArrowUpDown, Pentagon, Package, Triangle, Waypoints, Orbit, Rotate3d, Map as Map$1, Maximize, Settings, Palette, Image, Tag, Circle, Minus } from 'lucide-react';
+import { X, ChevronDown, ChevronUp, Check, Download, SlidersHorizontal, ZoomIn, BoxSelect, Search, Eye, EyeOff, Navigation, Plus, Trash2, Scissors, ScissorsLineDashed, Power, RotateCcw, CloudCog, Ruler, Upload, Bookmark, Play, ChevronRight, Square, Film, Layers, Camera, Box, Sun, Moon, ChevronLeft, Slice, Minimize2, Maximize2, MapPin, ArrowUpDown, Pentagon, Package, Triangle, Waypoints, Orbit, Rotate3d, Map as Map$1, Maximize, Settings, Palette, Image, Tag, Circle, Minus } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -4148,7 +4148,9 @@ var init_en = __esm({
         contextLostReload: "Lower detail and reload",
         statusPts: (m) => `${n(m)}M pts`,
         statusBudget: (m) => `Budget: ${n(m)}M`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        fullscreen: "Fullscreen",
+        exitFullscreen: "Exit fullscreen"
       },
       renderingSettings: {
         title: "Rendering Settings",
@@ -4472,7 +4474,9 @@ var init_de = __esm({
         contextLostReload: "Detail verringern und neu laden",
         statusPts: (m) => `${n2(m)} Mio. Pkt.`,
         statusBudget: (m) => `Budget: ${n2(m)} Mio.`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        fullscreen: "Vollbild",
+        exitFullscreen: "Vollbild beenden"
       },
       renderingSettings: {
         title: "Rendereinstellungen",
@@ -4667,7 +4671,7 @@ var init_button = __esm({
         }
       }
     );
-    Button = React27.forwardRef(
+    Button = React28.forwardRef(
       ({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
         "button",
         {
@@ -5889,6 +5893,47 @@ function ExportTools() {
     )
   ] });
 }
+var FullscreenContext = createContext(null);
+var FullscreenProvider = FullscreenContext.Provider;
+function useFullscreen() {
+  return useContext(FullscreenContext);
+}
+function useFullscreenState(root, target, onChange) {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const follow = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", follow);
+    return () => document.removeEventListener("fullscreenchange", follow);
+  }, []);
+  const changed = useRef(onChange);
+  changed.current = onChange;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    changed.current?.(full);
+  }, [full]);
+  const toggle = useCallback(() => {
+    if (full) {
+      setFull(false);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {
+      });
+    } else {
+      setFull(true);
+      const el = target === "document" ? document.documentElement : root.current;
+      void el?.requestFullscreen?.()?.catch(() => {
+      });
+    }
+  }, [full, target, root]);
+  return { full, toggle };
+}
+function FullscreenIcon({ full, size = 16 }) {
+  return full ? /* @__PURE__ */ jsx(Minimize2, { size, "aria-hidden": true }) : /* @__PURE__ */ jsx(Maximize2, { size, "aria-hidden": true });
+}
 function ToolbarSection({ label, children, className }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className), children: [
     children,
@@ -5898,6 +5943,8 @@ function ToolbarSection({ label, children, className }) {
 function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
   const { uiMode } = useViewer();
   const t = useLocale().toolbar;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
   const isPro = uiMode === "professional";
   return /* @__PURE__ */ jsxs("div", { className: "flex items-center h-10 px-2 gap-0 select-none overflow-x-auto", children: [
     /* @__PURE__ */ jsxs(ToolbarSection, { children: [
@@ -5917,7 +5964,18 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
       )
     ] }),
     /* @__PURE__ */ jsx("div", { className: "flex-1" }),
-    /* @__PURE__ */ jsx(ToolbarSection, { children: isPro && /* @__PURE__ */ jsx(ExportTools, {}) })
+    /* @__PURE__ */ jsxs(ToolbarSection, { children: [
+      isPro && /* @__PURE__ */ jsx(ExportTools, {}),
+      fs && /* @__PURE__ */ jsx(
+        ToolbarIconBtn,
+        {
+          icon: /* @__PURE__ */ jsx(FullscreenIcon, { full: fs.full, size: 14 }),
+          active: fs.full,
+          onClick: fs.toggle,
+          title: fs.full ? tv.exitFullscreen : tv.fullscreen
+        }
+      )
+    ] })
   ] });
 }
 function ToolbarIconBtn({ icon, label, active, onClick, title }) {
@@ -6237,7 +6295,7 @@ function LayersPanel() {
   ] });
 }
 function ClassificationSection() {
-  const [open, setOpen] = React27.useState(false);
+  const [open, setOpen] = React28.useState(false);
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxs("div", { className: "mt-1 border-t border-border pt-1", children: [
     /* @__PURE__ */ jsxs(
@@ -6453,9 +6511,9 @@ init_locale_context();
 function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } = useClipActions();
   const t = useLocale().clipToolbar;
-  const [enabled, setEnabledLocal] = React27.useState(isEnabled);
-  const [outlines, setOutlinesLocal] = React27.useState(outlinesVisible);
-  React27.useEffect(() => {
+  const [enabled, setEnabledLocal] = React28.useState(isEnabled);
+  const [outlines, setOutlinesLocal] = React28.useState(outlinesVisible);
+  React28.useEffect(() => {
     setEnabledLocal(isEnabled);
     setOutlinesLocal(outlinesVisible);
   }, [isEnabled, outlinesVisible, boxes]);
@@ -8071,9 +8129,9 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
-  const [text, setText] = React27.useState(() => fmt(value));
-  const [editing, setEditing] = React27.useState(false);
-  React27.useEffect(() => {
+  const [text, setText] = React28.useState(() => fmt(value));
+  const [editing, setEditing] = React28.useState(false);
+  React28.useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing, lang]);
   const clamp = (v) => Math.min(max, Math.max(min, v));
@@ -8318,7 +8376,7 @@ init_button();
 
 // src/ui/slider.tsx
 init_utils();
-var Slider2 = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(
+var Slider2 = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(
   SliderPrimitive.Root,
   {
     ref,
@@ -8340,7 +8398,7 @@ init_utils();
 var Dialog = DialogPrimitive.Root;
 var DialogTrigger = DialogPrimitive.Trigger;
 var DialogPortal = DialogPrimitive.Portal;
-var DialogOverlay = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogOverlay = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Overlay,
   {
     ref,
@@ -8349,7 +8407,7 @@ var DialogOverlay = React27.forwardRef(({ className, ...props }, ref) => /* @__P
   }
 ));
 DialogOverlay.displayName = "DialogOverlay";
-var DialogContent = React27.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
+var DialogContent = React28.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
   const dx = dragOffset?.x ?? 0;
   const dy = dragOffset?.y ?? 0;
   return /* @__PURE__ */ jsxs(DialogPortal, { container: container ?? void 0, children: [
@@ -8387,7 +8445,7 @@ var DialogHeader = ({
   }
 );
 DialogHeader.displayName = "DialogHeader";
-var DialogTitle = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogTitle = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Title,
   {
     ref,
@@ -8396,7 +8454,7 @@ var DialogTitle = React27.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 DialogTitle.displayName = "DialogTitle";
-var DialogClose = React27.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
+var DialogClose = React28.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsx(
   DialogPrimitive.Close,
   {
     ref,
@@ -8413,7 +8471,7 @@ DialogClose.displayName = "DialogClose";
 // src/ui/tabs.tsx
 init_utils();
 var Tabs = TabsPrimitive.Root;
-var TabsList = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsList = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.List,
   {
     ref,
@@ -8425,7 +8483,7 @@ var TabsList = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   }
 ));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsTrigger = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.Trigger,
   {
     ref,
@@ -8440,7 +8498,7 @@ var TabsTrigger = React27.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var TabsContent = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   TabsPrimitive.Content,
   {
     ref,
@@ -8458,7 +8516,7 @@ init_utils();
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
 var PopoverAnchor = PopoverPrimitive.Anchor;
-var PopoverContent = React27.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React28.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -8483,7 +8541,7 @@ init_utils();
 var TooltipProvider = TooltipPrimitive.Provider;
 var Tooltip = TooltipPrimitive.Root;
 var TooltipTrigger = TooltipPrimitive.Trigger;
-var TooltipContent = React27.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var TooltipContent = React28.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   TooltipPrimitive.Content,
   {
     ref,
@@ -8523,7 +8581,7 @@ var toggleVariants = cva(
     }
   }
 );
-var Toggle = React27.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
+var Toggle = React28.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsx(
   TogglePrimitive.Root,
   {
     ref,
@@ -8538,7 +8596,7 @@ init_utils();
 var Select = SelectPrimitive.Root;
 var SelectGroup = SelectPrimitive.Group;
 var SelectValue = SelectPrimitive.Value;
-var SelectTrigger = React27.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var SelectTrigger = React28.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   SelectPrimitive.Trigger,
   {
     ref,
@@ -8558,7 +8616,7 @@ var SelectTrigger = React27.forwardRef(({ className, children, ...props }, ref) 
   }
 ));
 SelectTrigger.displayName = "SelectTrigger";
-var SelectScrollUpButton = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollUpButton = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollUpButton,
   {
     ref,
@@ -8571,7 +8629,7 @@ var SelectScrollUpButton = React27.forwardRef(({ className, ...props }, ref) => 
   }
 ));
 SelectScrollUpButton.displayName = "SelectScrollUpButton";
-var SelectScrollDownButton = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectScrollDownButton = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.ScrollDownButton,
   {
     ref,
@@ -8584,7 +8642,7 @@ var SelectScrollDownButton = React27.forwardRef(({ className, ...props }, ref) =
   }
 ));
 SelectScrollDownButton.displayName = "SelectScrollDownButton";
-var SelectContent = React27.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsxs(
+var SelectContent = React28.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsx(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsxs(
   SelectPrimitive.Content,
   {
     ref,
@@ -8617,7 +8675,7 @@ var SelectContent = React27.forwardRef(({ className, children, position = "poppe
   }
 ) }));
 SelectContent.displayName = "SelectContent";
-var SelectLabel = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectLabel = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Label,
   {
     ref,
@@ -8629,7 +8687,7 @@ var SelectLabel = React27.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 SelectLabel.displayName = "SelectLabel";
-var SelectItem = React27.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
+var SelectItem = React28.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs(
   SelectPrimitive.Item,
   {
     ref,
@@ -8647,7 +8705,7 @@ var SelectItem = React27.forwardRef(({ className, children, ...props }, ref) => 
   }
 ));
 SelectItem.displayName = "SelectItem";
-var SelectSeparator = React27.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var SelectSeparator = React28.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   SelectPrimitive.Separator,
   {
     ref,
@@ -8723,22 +8781,24 @@ function PanoOverlayBridge() {
   if (!selectedCamera) return null;
   return /* @__PURE__ */ jsx(PanoViewer, {});
 }
-function PcvRoot({ className, uiScale = 1, children }) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, children }) {
   const { resolvedTheme } = useTheme();
   const rootRef = useRef(null);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange);
   const rootStyle = { "--pcv-scale": uiScale };
-  return /* @__PURE__ */ jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsx(FullscreenProvider, { value: fullscreen, children: /* @__PURE__ */ jsx(
     "div",
     {
       ref: rootRef,
-      className: cn("pcv", resolvedTheme, "w-full h-full", className),
+      className: cn("pcv", resolvedTheme, "w-full h-full", className, fullscreen.full && "fixed inset-0 z-50"),
       "data-theme": resolvedTheme,
+      "data-pcv-fullscreen": fullscreen.full || void 0,
       style: rootStyle,
       children
     }
-  ) }) });
+  ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }) {
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
     () => ({ source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys }),
@@ -8747,7 +8807,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [source, uiMode, panoEngine, showPanoEngineSwitch, storeys]
   );
-  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
+  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
     children(
       /* @__PURE__ */ jsx(Suspense, { fallback: /* @__PURE__ */ jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsx(Viewport4, {}) })
     ),
@@ -8757,7 +8817,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "8205871 \xB7 2026-12-02 13:57Z" ;
+var PCV_BUILD = "9b03ce4 \xB7 2026-12-02 14:00Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8912,6 +8972,8 @@ function MinimalToolbar() {
   } = useViewer();
   const t = useLocale().toolbar;
   const tRail = useLocale().toolRail;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const toggleMeasure = useCallback(
     (tool) => {
@@ -9022,6 +9084,15 @@ function MinimalToolbar() {
             )
           ] }),
           /* @__PURE__ */ jsx(Separator2, {}),
+          fs && /* @__PURE__ */ jsx(
+            GlassButton,
+            {
+              icon: /* @__PURE__ */ jsx(FullscreenIcon, { full: fs.full }),
+              title: fs.full ? tv.exitFullscreen : tv.fullscreen,
+              active: fs.full,
+              onClick: fs.toggle
+            }
+          ),
           /* @__PURE__ */ jsx(
             GlassButton,
             {
@@ -9878,6 +9949,6 @@ init_en();
 init_de();
 init_types();
 
-export { AboutDialog, AxisGizmo, Button, CUT_BELOW, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, StoreyRail, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
+export { AboutDialog, AxisGizmo, Button, CUT_BELOW, CameraAnimator, ClassificationPanel, ClipManager, ClipToolbar, CollapsibleSidebar, ComponentsProvider, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, DisplaySettingsDialog, ElectronSourceAdapter, ExportManager, ExportTools, FloatingPalette, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, MeasurementManager, MeasurementsPanel, MinimalLayout, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, PanoPanel, PanoViewer, PointCloudLoader, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, RenderingSettings, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, ScenePanel, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider2 as Slider, StoreyRail, Tabs, TabsContent, TabsList, TabsTrigger, ThemeProvider, Toggle, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, ViewControls, ViewerProvider, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

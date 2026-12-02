@@ -1333,6 +1333,25 @@ declare function formatCoord(x: number, y: number, z: number, decimals?: number,
 declare function exportMeasurementsCSV(measurements: Measurement[]): string;
 
 /**
+ * What goes fullscreen.
+ * - `"viewer"` (default): the `.pcv` root. The viewer's dialogs portal into it
+ *   (`usePcvRoot`), so they stay visible.
+ * - `"document"`: the whole page, for a host whose own dialogs portal to
+ *   `<body>` (outside a fullscreened element they are not drawn).
+ *
+ * Either way the root also fills the window while fullscreen is on, so where
+ * the browser has no fullscreen (iPhone) or refuses it (a frame without
+ * `allowfullscreen`), filling the window — or the frame — remains.
+ */
+type FullscreenTarget = "viewer" | "document";
+interface FullscreenState {
+    full: boolean;
+    toggle: () => void;
+}
+/** The viewer's fullscreen state and toggle; null outside `<PanoCloudViewer>`. */
+declare function useFullscreen(): FullscreenState | null;
+
+/**
  * Full locale dictionary for PanoCloudViewer.
  * Pass a partial override via `createLocale(en, overrides)` or supply a complete object.
  */
@@ -1505,6 +1524,9 @@ interface ViewerLocale {
         statusPts: (millions: number) => string;
         statusBudget: (millions: number) => string;
         statusFps: (fps: number) => string;
+        /** The fullscreen toggle's label and tooltip, off and on. */
+        fullscreen: string;
+        exitFullscreen: string;
     };
     renderingSettings: {
         title: string;
@@ -1916,6 +1938,16 @@ interface PanoCloudViewerProps {
      * <PanoCloudViewer components={{ Button }} ... />
      */
     components?: Partial<ViewerComponents>;
+    /**
+     * What the layouts' fullscreen button puts in fullscreen: `"viewer"`
+     * (default, the `.pcv` root, where the viewer's own dialogs portal) or
+     * `"document"` (the whole page, for a host whose dialogs portal to `<body>`).
+     * The root fills the window while on, also where the browser has no
+     * fullscreen (iPhone). Read the state with `useFullscreen()`.
+     */
+    fullscreenTarget?: FullscreenTarget;
+    /** Called when fullscreen turns on or off, Esc included. */
+    onFullscreenChange?: (full: boolean) => void;
 }
 /**
  * Drop-in PanoCloud Viewer component.
@@ -1931,7 +1963,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;
@@ -2307,4 +2339,4 @@ declare const en: ViewerLocale;
 
 declare const de: ViewerLocale;
 
-export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
+export { AboutDialog, type ActiveTool, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type FullscreenState, type FullscreenTarget, type GeoInfo, type LocalSource, LocaleProvider, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };

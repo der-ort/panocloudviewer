@@ -8,6 +8,7 @@ import { LocaleProvider, useLocale } from "../i18n/locale-context";
 import { WorkspaceLayout } from "./workspace-layout";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
+import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
 import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
 import type { PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
@@ -178,6 +179,16 @@ export interface PanoCloudViewerProps {
    * <PanoCloudViewer components={{ Button }} ... />
    */
   components?: Partial<ViewerComponents>;
+  /**
+   * What the layouts' fullscreen button puts in fullscreen: `"viewer"`
+   * (default, the `.pcv` root, where the viewer's own dialogs portal) or
+   * `"document"` (the whole page, for a host whose dialogs portal to `<body>`).
+   * The root fills the window while on, also where the browser has no
+   * fullscreen (iPhone). Read the state with `useFullscreen()`.
+   */
+  fullscreenTarget?: FullscreenTarget;
+  /** Called when fullscreen turns on or off, Esc included. */
+  onFullscreenChange?: (full: boolean) => void;
 }
 
 function ViewportFallback() {
@@ -200,6 +211,8 @@ function PanoOverlayBridge() {
 
 interface PcvRootProps {
   className?: string;
+  fullscreenTarget?: FullscreenTarget;
+  onFullscreenChange?: (full: boolean) => void;
   /** Chrome scale factor, published as the `--pcv-scale` CSS custom property. */
   uiScale?: number;
   children: React.ReactNode;
@@ -215,9 +228,10 @@ interface PcvRootProps {
  * Publishes `--pcv-scale` so chrome containers can scale via `zoom` while the
  * viewport stays at native resolution.
  */
-function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, children }: PcvRootProps) {
   const { resolvedTheme } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange);
 
   // `--pcv-scale` is a custom property; cast the style object since these keys
   // aren't part of React's CSSProperties.
@@ -226,14 +240,17 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
   return (
     <PcvRootContext.Provider value={rootRef}>
       <UiScaleContext.Provider value={uiScale}>
-        <div
-          ref={rootRef}
-          className={cn("pcv", resolvedTheme, "w-full h-full", className)}
-          data-theme={resolvedTheme}
-          style={rootStyle}
-        >
-          {children}
-        </div>
+        <FullscreenProvider value={fullscreen}>
+          <div
+            ref={rootRef}
+            className={cn("pcv", resolvedTheme, "w-full h-full", className, fullscreen.full && "fixed inset-0 z-50")}
+            data-theme={resolvedTheme}
+            data-pcv-fullscreen={fullscreen.full || undefined}
+            style={rootStyle}
+          >
+            {children}
+          </div>
+        </FullscreenProvider>
       </UiScaleContext.Provider>
     </PcvRootContext.Provider>
   );
@@ -253,7 +270,7 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange }: PanoCloudViewerProps) {
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
@@ -273,7 +290,7 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
         <DataProvider adapter={adapter}>
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>
-              <PcvRoot className={className} uiScale={uiScale}>
+              <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange}>
                 {children ? (
                   <>
                     {children(

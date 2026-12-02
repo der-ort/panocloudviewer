@@ -183,6 +183,8 @@ export const de = createLocale(en, {
     statusPts: (m: number) => `${n(m)} Mio. Pkt.`,
     statusBudget: (m: number) => `Budget: ${n(m)} Mio.`,
     statusFps: (fps: number) => `${fps} fps`,
+    fullscreen: "Vollbild",
+    exitFullscreen: "Vollbild beenden",
   },
   renderingSettings: {
     title: "Rendereinstellungen",

@@ -1,9 +1,15 @@
 // @vitest-environment happy-dom
-// The drop-in component's defaults, mounted in happy-dom. The render prop
-// leaves the viewport out, so no WebGL is needed.
+// The drop-in component's defaults and the layouts' chrome, mounted in happy-dom.
 import { describe, expect, it, vi } from "vitest";
 import { PanoCloudViewer } from "../src/components/pano-cloud-viewer";
-import { render, SOURCE } from "./render";
+import { act } from "react";
+import { WorkspaceLayout } from "../src/components/workspace-layout";
+import { MinimalLayout } from "../src/layouts";
+import { en } from "../src/i18n/en";
+import { click, render, SOURCE } from "./render";
+
+// The layouts mount the Viewport: give it a core without WebGL.
+vi.mock("@der-ort/pano-cloud-viewer-core", async (importOriginal) => (await import("./fake-core")).fakeCore(importOriginal));
 
 const root = (el: HTMLElement) => el.querySelector<HTMLElement>(".pcv")!;
 
@@ -36,5 +42,50 @@ describe("theme", () => {
   it("with neither, dark", async () => {
     const el = await render(<PanoCloudViewer source={SOURCE}>{() => null}</PanoCloudViewer>);
     expect(root(el).dataset.theme).toBe("dark");
+  });
+});
+
+describe("fullscreen", () => {
+  const button = (el: HTMLElement, label: string) => el.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
+
+  for (const [name, layout] of [
+    ["WorkspaceLayout", () => <WorkspaceLayout />],
+    ["MinimalLayout", (vp: React.ReactNode) => <MinimalLayout viewport={vp} />],
+  ] as const) {
+    it(`${name}: a labelled toggle fullscreens the viewer root, Esc ends it`, async () => {
+      const request = vi.fn(async function (this: Element) {
+        Object.defineProperty(document, "fullscreenElement", { value: this, configurable: true });
+      });
+      HTMLElement.prototype.requestFullscreen = request;
+      const changes: boolean[] = [];
+      const el = await render(
+        <PanoCloudViewer source={SOURCE} locale={en} onFullscreenChange={(f) => changes.push(f)}>{(vp) => layout(vp)}</PanoCloudViewer>,
+      );
+      const on = button(el, "Fullscreen")!;
+      expect(on.title).toBe("Fullscreen");
+      await click(on);
+      expect(request.mock.contexts[0]).toBe(root(el));
+      expect(root(el).dataset.pcvFullscreen).toBe("true");
+      expect(button(el, "Exit fullscreen")).not.toBeNull();
+
+      // Esc: the browser leaves fullscreen on its own.
+      Object.defineProperty(document, "fullscreenElement", { value: null, configurable: true });
+      await act(async () => document.dispatchEvent(new Event("fullscreenchange")));
+      expect(root(el).dataset.pcvFullscreen).toBeUndefined();
+      expect(changes).toEqual([true, false]);
+    });
+  }
+
+  it('fullscreenTarget="document" fullscreens the page', async () => {
+    const request = vi.fn(async () => {});
+    HTMLElement.prototype.requestFullscreen = request;
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} fullscreenTarget="document">{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>);
+    await click(button(el, "Fullscreen"));
+    expect(request.mock.contexts[0]).toBe(document.documentElement);
+  });
+
+  it("German labels", async () => {
+    const el = await render(<PanoCloudViewer source={SOURCE}>{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>);
+    expect(button(el, "Vollbild")).not.toBeNull();
   });
 });
