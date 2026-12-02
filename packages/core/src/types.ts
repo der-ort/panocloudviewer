@@ -130,7 +130,12 @@ export interface ViewerConfig {
   theme?: Theme;
   /** Initial point budget (default: 2_000_000) */
   pointBudget?: number;
-  /** Enable panorama sidebar (default: true) */
+  /**
+   * Panorama features (default true). `<PanoCloudViewer panoramas={false}>`
+   * sets this and has the DataProvider skip cameras.json, so no marker, tab
+   * or toggle appears; with your own providers pass `enablePanoramas={false}`
+   * to `<DataProvider>`.
+   */
   enablePanoramas?: boolean;
   /** Custom class name for the root element */
   className?: string;

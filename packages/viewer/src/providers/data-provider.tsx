@@ -26,10 +26,12 @@ export function useData() {
 
 interface DataProviderProps {
   adapter: FileSourceAdapter;
+  /** `false`: no cameras.json is read, so no panorama marker, tab or toggle appears. Default true. */
+  enablePanoramas?: boolean;
   children: ReactNode;
 }
 
-export function DataProvider({ adapter, children }: DataProviderProps) {
+export function DataProvider({ adapter, enablePanoramas = true, children }: DataProviderProps) {
   const [cameras, setCameras] = useState<CameraData[]>([]);
   const [metadata, setMetadata] = useState<PointCloudMetadata | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ export function DataProvider({ adapter, children }: DataProviderProps) {
     const load = async () => {
       try {
         const [cams, meta] = await Promise.allSettled([
-          adapter.fetchJson<CameraData[]>("cameras.json"),
+          enablePanoramas ? adapter.fetchJson<CameraData[]>("cameras.json") : Promise.resolve([]),
           adapter.fetchJson<PointCloudMetadata>("metadata.json"),
         ]);
         if (cancelled) return;
@@ -66,7 +68,7 @@ export function DataProvider({ adapter, children }: DataProviderProps) {
 
     void load();
     return () => { cancelled = true; };
-  }, [adapter, rev]);
+  }, [adapter, rev, enablePanoramas]);
 
   const reload = () => setRev(r => r + 1);
 

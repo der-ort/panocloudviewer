@@ -8,7 +8,7 @@ import { PanoCloudViewer } from "../src/components/pano-cloud-viewer";
 import { WorkspaceLayout } from "../src/components/workspace-layout";
 import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
-import { click } from "./render";
+import { click, unmount } from "./render";
 import { useViewer } from "../src/providers/viewer-provider";
 import { FakeSceneManager, loads } from "./fake-core";
 import { render, SOURCE } from "./render";
@@ -101,6 +101,22 @@ describe("storeys", () => {
       expect(boxes()).toEqual([["mine", 1, 2]]);
     });
   }
+
+  it("ends with the host's own actions, and shows them without storeys too", async () => {
+    const gear = <button type="button" aria-label="Edit storeys" />;
+    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en} storeys={storeys} storeyActions={gear}>{() => <WorkspaceLayout />}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    const labels = [...q(el, "Storeys")!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual(["Storey 1: OG", "Storey 0", "Whole building", "Edit storeys"]);
+
+    await unmount();
+    loads.length = 0;
+    const bare = await mount(<PanoCloudViewer source={SOURCE} locale={en} storeyActions={gear}>{() => <WorkspaceLayout />}</PanoCloudViewer>);
+    await act(async () => loads[0].resolve());
+    await settle();
+    expect([...q(bare, "Storeys")!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Edit storeys"]);
+  });
 
   it("invalid storeys show no rail", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

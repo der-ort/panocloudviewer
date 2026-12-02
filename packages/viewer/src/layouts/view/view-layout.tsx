@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { MapPin, SlidersHorizontal } from "lucide-react";
 import { cn, pcvChromeScaleStyle as chromeScale } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { RenderingSettings } from "../../components/overlays/rendering-settings";
 import { FullscreenIcon, useFullscreen } from "../../components/fullscreen";
@@ -37,6 +38,7 @@ function CornerButton({ label, active, onClick, children }: { label: string; act
  */
 export function ViewLayout({ viewport }: { viewport: React.ReactNode }) {
   const { showMarkers, setShowMarkers } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale();
   const fs = useFullscreen();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -49,9 +51,11 @@ export function ViewLayout({ viewport }: { viewport: React.ReactNode }) {
         className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2"
         style={chromeScale}
       >
-        <CornerButton label={t.toolbar.togglePanoramas} active={showMarkers} onClick={() => setShowMarkers(!showMarkers)}>
-          <MapPin size={16} aria-hidden />
-        </CornerButton>
+        {hasPanoramas && (
+          <CornerButton label={t.toolbar.togglePanoramas} active={showMarkers} onClick={() => setShowMarkers(!showMarkers)}>
+            <MapPin size={16} aria-hidden />
+          </CornerButton>
+        )}
         <CornerButton label={t.toolbar.settings} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
           <SlidersHorizontal size={16} aria-hidden />
         </CornerButton>

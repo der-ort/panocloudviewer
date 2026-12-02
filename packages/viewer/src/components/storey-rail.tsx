@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Layers } from "lucide-react";
 import { cutToStorey, validateStoreys } from "@der-ort/pano-cloud-viewer-core";
 import { cn } from "../lib/utils";
 import { useViewer } from "../providers/viewer-provider";
 import { useLocale } from "../i18n/locale-context";
+
+/** The host's extra rail actions (`storeyActions`), drawn at the rail's end. */
+const StoreyActionsContext = createContext<React.ReactNode>(null);
+export const StoreyActionsProvider = StoreyActionsContext.Provider;
 
 /**
  * The storey rail: one round button per storey of `config.storeys`, top storey
@@ -41,8 +45,9 @@ export function StoreyRail({ className }: { className?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
 
-  if (!doc || !clipManager || !loader || !loaded) return null;
-  const ordered = [...doc.storeys].sort((a, b) => b.elevation - a.elevation);
+  const actions = useContext(StoreyActionsContext);
+  if ((!doc && !actions) || !clipManager || !loader || !loaded) return null;
+  const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
   const round = "flex items-center justify-center size-9 rounded-full text-xs font-mono transition-colors";
   const chosen = "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]";
   const idle = "text-foreground hover:bg-muted";
@@ -71,16 +76,19 @@ export function StoreyRail({ className }: { className?: string }) {
           {s.index}
         </button>
       ))}
-      <button
-        type="button"
-        className={cn(round, active === null ? chosen : idle)}
-        aria-label={t.whole}
-        aria-pressed={active === null}
-        title={t.whole}
-        onClick={() => cut(null)}
-      >
-        <Layers size={16} aria-hidden />
-      </button>
+      {doc && (
+        <button
+          type="button"
+          className={cn(round, active === null ? chosen : idle)}
+          aria-label={t.whole}
+          aria-pressed={active === null}
+          title={t.whole}
+          onClick={() => cut(null)}
+        >
+          <Layers size={16} aria-hidden />
+        </button>
+      )}
+      {actions}
     </div>
   );
 }

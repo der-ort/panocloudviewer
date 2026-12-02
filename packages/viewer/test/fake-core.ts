@@ -91,6 +91,18 @@ class FakeAxisGizmo {
   }
 }
 
+/** The pins draw on a 2D canvas, which happy-dom does not have. */
+class FakeMarkerManager {
+  constructor() {
+    return fake("MarkerManager", this, [
+      "build", "setVisible", "applyClipFilter", "setHovered", "setSelected", "applyDisplaySettings", "dispose",
+    ]);
+  }
+  pick() {
+    return -1;
+  }
+}
+
 class FakeMagnifier {
   constructor() {
     return fake("MagnifierRenderer", this, ["render", "dispose", "hideDuringRender", "clearCursor", "setCursor", "setEnabled"]);
@@ -103,6 +115,7 @@ export async function fakeCore(importOriginal: () => Promise<Record<string, unkn
     SceneManager: FakeSceneManager,
     PointCloudLoader: FakeLoader,
     AxisGizmo: FakeAxisGizmo,
+    MarkerManager: FakeMarkerManager,
     MagnifierRenderer: FakeMagnifier,
   };
 }

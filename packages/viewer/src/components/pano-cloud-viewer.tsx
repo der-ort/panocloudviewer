@@ -9,6 +9,7 @@ import { WorkspaceLayout } from "./workspace-layout";
 import { ViewLayout } from "../layouts/view";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
+import { StoreyActionsProvider } from "./storey-rail";
 import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
 import { createAdapter, setAssetBase } from "@der-ort/pano-cloud-viewer-core";
 import type { Measurement, PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
@@ -159,6 +160,16 @@ export interface PanoCloudViewerProps {
    */
   storeys?: StoreysConfig;
   /**
+   * Extra actions at the end of the storey rail (e.g. the host's own "edit
+   * storeys" button). The rail shows with these alone when there are no storeys.
+   */
+  storeyActions?: React.ReactNode;
+  /**
+   * Panorama features. `false` reads no cameras.json, so no marker, panorama
+   * tab or marker toggle appears (a tier without panoramas). Default `true`.
+   */
+  panoramas?: boolean;
+  /**
    * Custom UI via render prop. Receives the viewport element that must be rendered.
    * When omitted, the default WorkspaceLayout is used.
    *
@@ -301,7 +312,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }: PanoCloudViewerProps) {
   // Before any child can load an engine: they load on a click, after mount.
   if (assetBase !== undefined) setAssetBase(assetBase);
   // The latest callback, behind a stable function: an inline arrow must not
@@ -317,36 +328,38 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
     () => ({
-      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys,
+      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys, enablePanoramas: panoramas,
       onLoadError: (e: unknown) => onLoadErrorRef.current?.(e),
       onMeasurementChange: (list: Measurement[]) => onMeasurementChangeRef.current?.(list),
     }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys],
+    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys, panoramas],
   );
 
   return (
     <LocaleProvider locale={locale}>
       <ThemeProvider theme={theme}>
-        <DataProvider adapter={adapter}>
+        <DataProvider adapter={adapter} enablePanoramas={panoramas}>
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>
-              <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange} showFullscreen={showFullscreen}>
-                {children || uiMode === "view" ? (
-                  <>
-                    {(children ?? ((vp: React.ReactNode) => <ViewLayout viewport={vp} />))(
-                      <Suspense fallback={<ViewportFallback />}>
-                        <Viewport />
-                      </Suspense>
-                    )}
-                    <PanoOverlayBridge />
-                  </>
-                ) : (
-                  <WorkspaceLayout />
-                )}
-              </PcvRoot>
+              <StoreyActionsProvider value={storeyActions}>
+                <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange} showFullscreen={showFullscreen}>
+                  {children || uiMode === "view" ? (
+                    <>
+                      {(children ?? ((vp: React.ReactNode) => <ViewLayout viewport={vp} />))(
+                        <Suspense fallback={<ViewportFallback />}>
+                          <Viewport />
+                        </Suspense>
+                      )}
+                      <PanoOverlayBridge />
+                    </>
+                  ) : (
+                    <WorkspaceLayout />
+                  )}
+                </PcvRoot>
+              </StoreyActionsProvider>
             </ComponentsProvider>
           </ViewerProvider>
         </DataProvider>

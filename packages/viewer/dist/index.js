@@ -3944,7 +3944,7 @@ function useData() {
   if (!ctx) throw new Error("useData must be used inside <DataProvider>");
   return ctx;
 }
-function DataProvider({ adapter, children }) {
+function DataProvider({ adapter, enablePanoramas = true, children }) {
   const [cameras, setCameras] = useState([]);
   const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -3957,7 +3957,7 @@ function DataProvider({ adapter, children }) {
     const load = async () => {
       try {
         const [cams, meta] = await Promise.allSettled([
-          adapter.fetchJson("cameras.json"),
+          enablePanoramas ? adapter.fetchJson("cameras.json") : Promise.resolve([]),
           adapter.fetchJson("metadata.json")
         ]);
         if (cancelled) return;
@@ -3980,7 +3980,7 @@ function DataProvider({ adapter, children }) {
     return () => {
       cancelled = true;
     };
-  }, [adapter, rev]);
+  }, [adapter, rev, enablePanoramas]);
   const reload = () => setRev((r) => r + 1);
   return /* @__PURE__ */ jsx(DataContext.Provider, { value: { cameras, metadata, loading, error, reload }, children });
 }
@@ -8292,6 +8292,8 @@ init_dist();
 init_utils();
 init_viewer_provider();
 init_locale_context();
+var StoreyActionsContext = createContext(null);
+var StoreyActionsProvider = StoreyActionsContext.Provider;
 function StoreyRail({ className }) {
   const { config, clipManager, loader, loaded } = useViewer();
   const t = useLocale().storeys;
@@ -8310,8 +8312,9 @@ function StoreyRail({ className }) {
   useEffect(() => {
     if (active !== null) cut(active);
   }, [doc]);
-  if (!doc || !clipManager || !loader || !loaded) return null;
-  const ordered = [...doc.storeys].sort((a, b) => b.elevation - a.elevation);
+  const actions = useContext(StoreyActionsContext);
+  if (!doc && !actions || !clipManager || !loader || !loaded) return null;
+  const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
   const round = "flex items-center justify-center size-9 rounded-full text-xs font-mono transition-colors";
   const chosen = "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]";
   const idle = "text-foreground hover:bg-muted";
@@ -8340,7 +8343,7 @@ function StoreyRail({ className }) {
           },
           s.index
         )),
-        /* @__PURE__ */ jsx(
+        doc && /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
@@ -8351,7 +8354,8 @@ function StoreyRail({ className }) {
             onClick: () => cut(null),
             children: /* @__PURE__ */ jsx(Layers, { size: 16, "aria-hidden": true })
           }
-        )
+        ),
+        actions
       ]
     }
   );
@@ -8469,6 +8473,7 @@ function WorkspaceLayout({ className }) {
 // src/layouts/view/view-layout.tsx
 init_utils();
 init_viewer_provider();
+init_data_provider();
 init_locale_context();
 function CornerButton({ label, active, onClick, children }) {
   return /* @__PURE__ */ jsx(
@@ -8490,6 +8495,7 @@ function CornerButton({ label, active, onClick, children }) {
 }
 function ViewLayout({ viewport }) {
   const { showMarkers, setShowMarkers } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale();
   const fs = useFullscreen();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -8502,7 +8508,7 @@ function ViewLayout({ viewport }) {
         className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2",
         style: pcvChromeScaleStyle,
         children: [
-          /* @__PURE__ */ jsx(CornerButton, { label: t.toolbar.togglePanoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers), children: /* @__PURE__ */ jsx(MapPin, { size: 16, "aria-hidden": true }) }),
+          hasPanoramas && /* @__PURE__ */ jsx(CornerButton, { label: t.toolbar.togglePanoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers), children: /* @__PURE__ */ jsx(MapPin, { size: 16, "aria-hidden": true }) }),
           /* @__PURE__ */ jsx(CornerButton, { label: t.toolbar.settings, active: settingsOpen, onClick: () => setSettingsOpen((o) => !o), children: /* @__PURE__ */ jsx(SlidersHorizontal, { size: 16, "aria-hidden": true }) }),
           fs?.show && /* @__PURE__ */ jsx(CornerButton, { label: fs.full ? t.viewport.exitFullscreen : t.viewport.fullscreen, active: fs.full, onClick: fs.toggle, children: /* @__PURE__ */ jsx(FullscreenIcon, { full: fs.full }) })
         ]
@@ -8939,7 +8945,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
     }
   ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }) {
   if (assetBase !== void 0) setAssetBase(assetBase);
   const onLoadErrorRef = useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
@@ -8954,25 +8960,26 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
       showPanoEngineSwitch,
       initialView,
       storeys,
+      enablePanoramas: panoramas,
       onLoadError: (e) => onLoadErrorRef.current?.(e),
       onMeasurementChange: (list) => onMeasurementChangeRef.current?.(list)
     }),
     // initialView is read once, at mount: a new literal each render must not
     // rebuild the config.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys]
+    [source, uiMode, panoEngine, showPanoEngineSwitch, storeys, panoramas]
   );
-  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, enablePanoramas: panoramas, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(StoreyActionsProvider, { value: storeyActions, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxs(Fragment, { children: [
     (children ?? ((vp) => /* @__PURE__ */ jsx(ViewLayout, { viewport: vp })))(
       /* @__PURE__ */ jsx(Suspense, { fallback: /* @__PURE__ */ jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsx(Viewport4, {}) })
     ),
     /* @__PURE__ */ jsx(PanoOverlayBridge, {})
-  ] }) : /* @__PURE__ */ jsx(WorkspaceLayout, {}) }) }) }) }) }) });
+  ] }) : /* @__PURE__ */ jsx(WorkspaceLayout, {}) }) }) }) }) }) }) });
 }
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "82b0d79 \xB7 2026-12-02 14:26Z" ;
+var PCV_BUILD = "f1bb864 \xB7 2026-12-02 14:28Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8990,6 +8997,7 @@ init_locale_context();
 // src/layouts/minimal/minimal-settings-popover.tsx
 init_utils();
 init_viewer_provider();
+init_data_provider();
 init_locale_context();
 var COLOR_MODES3 = [
   { value: "rgb", label: "colorRgb" },
@@ -8998,6 +9006,7 @@ var COLOR_MODES3 = [
   { value: "classification", label: "colorClassification" }
 ];
 function MinimalSettingsPopover({ onClose }) {
+  const hasPanoramas = useData().cameras.length > 0;
   const {
     showMarkers,
     setShowMarkers,
@@ -9023,7 +9032,7 @@ function MinimalSettingsPopover({ onClose }) {
       children: [
         /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: locale.sidebar.tabLayers }),
         /* @__PURE__ */ jsxs("div", { className: "space-y-0.5", children: [
-          /* @__PURE__ */ jsx(
+          hasPanoramas && /* @__PURE__ */ jsx(
             ToggleRow,
             {
               icon: /* @__PURE__ */ jsx(Camera, { size: 14 }),
@@ -9528,6 +9537,7 @@ function DisplayPalette() {
 // src/layouts/workstation/view-settings-palette.tsx
 init_utils();
 init_viewer_provider();
+init_data_provider();
 init_locale_context();
 function ToggleRow2({ icon, label, active, onClick }) {
   return /* @__PURE__ */ jsxs("button", { onClick, className: "flex items-center gap-2 w-full px-1 py-1 rounded text-xs hover:bg-muted/40 transition-colors", children: [
@@ -9547,10 +9557,11 @@ function ModeBtn({ icon, label, active, onClick }) {
 }
 function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale().toolbar;
   const tp = useLocale().palettes;
   return /* @__PURE__ */ jsxs(FloatingPalette, { title: tp.view, icon: /* @__PURE__ */ jsx(Eye, { size: 12 }), defaultCollapsed: true, children: [
-    /* @__PURE__ */ jsx(ToggleRow2, { icon: /* @__PURE__ */ jsx(Camera, { size: 13 }), label: t.panoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
+    hasPanoramas && /* @__PURE__ */ jsx(ToggleRow2, { icon: /* @__PURE__ */ jsx(Camera, { size: 13 }), label: t.panoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
     /* @__PURE__ */ jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: tp.navigation }),
     /* @__PURE__ */ jsxs("div", { className: "flex gap-1", children: [
       /* @__PURE__ */ jsx(ModeBtn, { icon: /* @__PURE__ */ jsx(Orbit, { size: 14 }), label: t.navOrbit, active: navigationMode === "orbit", onClick: () => setNavigationMode("orbit") }),

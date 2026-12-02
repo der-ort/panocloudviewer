@@ -249,6 +249,8 @@ The default (professional) `WorkspaceLayout` sidebar **no longer overlaps the to
 
 **Fullscreen** (`components/fullscreen.tsx`): `PcvRoot` owns the state (`useFullscreenState`) and publishes it through `useFullscreen()`; `MainToolbar` (end section) and `MinimalToolbar` draw the toggle (`viewport.fullscreen` / `viewport.exitFullscreen` as label and tooltip). It fullscreens the `.pcv` root by default — not the document, because the viewer's dialogs portal into the root (`usePcvRoot`) — or `document.documentElement` with `fullscreenTarget="document"`, and adds `fixed inset-0 z-50` to the root while on (the fallback where the API is missing or refused). A `fullscreenchange` with no element (Esc) turns it off, and so does Esc itself while only filling the window (a keydown listener, since no browser fullscreen hears it); with `"document"` the unmount leaves fullscreen. `showFullscreen={false}` hides the layouts' toggle (`FullscreenState.show`); `onFullscreenChange` hears every change.
 
+**Panoramas off**: `panoramas={false}` (→ `ViewerConfig.enablePanoramas`, `DataProvider enablePanoramas`) skips `cameras.json`; every panorama toggle (ViewLayout, LayersPanel, sidebar tab, MinimalSettingsPopover, workstation palette) is drawn only when `cameras.length > 0`, so none appears. **`storeyActions`** (a ReactNode, through `StoreyActionsProvider`) ends the storey rail and shows it even without storeys.
+
 **`uiMode: "view"`** renders `ViewLayout` (`layouts/view/`) when no `children` are given: the viewport, a top-end cluster of 44 px buttons (panorama markers, Settings panel, fullscreen) and the storey rail; no measure, clip or export. MinimalLayout is not that — it carries distance/height/area tools.
 
 Alternative packaged layouts (use via the render prop):

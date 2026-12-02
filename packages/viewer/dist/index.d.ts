@@ -443,7 +443,12 @@ interface ViewerConfig {
     theme?: Theme;
     /** Initial point budget (default: 2_000_000) */
     pointBudget?: number;
-    /** Enable panorama sidebar (default: true) */
+    /**
+     * Panorama features (default true). `<PanoCloudViewer panoramas={false}>`
+     * sets this and has the DataProvider skip cameras.json, so no marker, tab
+     * or toggle appears; with your own providers pass `enablePanoramas={false}`
+     * to `<DataProvider>`.
+     */
     enablePanoramas?: boolean;
     /** Custom class name for the root element */
     className?: string;
@@ -1977,6 +1982,16 @@ interface PanoCloudViewerProps {
      */
     storeys?: StoreysConfig;
     /**
+     * Extra actions at the end of the storey rail (e.g. the host's own "edit
+     * storeys" button). The rail shows with these alone when there are no storeys.
+     */
+    storeyActions?: React.ReactNode;
+    /**
+     * Panorama features. `false` reads no cameras.json, so no marker, panorama
+     * tab or marker toggle appears (a tier without panoramas). Default `true`.
+     */
+    panoramas?: boolean;
+    /**
      * Custom UI via render prop. Receives the viewport element that must be rendered.
      * When omitted, the default WorkspaceLayout is used.
      *
@@ -2052,7 +2067,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;
@@ -2174,9 +2189,11 @@ interface DataContextValue {
 declare function useData(): DataContextValue;
 interface DataProviderProps {
     adapter: FileSourceAdapter;
+    /** `false`: no cameras.json is read, so no panorama marker, tab or toggle appears. Default true. */
+    enablePanoramas?: boolean;
     children: ReactNode;
 }
-declare function DataProvider({ adapter, children }: DataProviderProps): react_jsx_runtime.JSX.Element;
+declare function DataProvider({ adapter, enablePanoramas, children }: DataProviderProps): react_jsx_runtime.JSX.Element;
 
 interface WorkspaceLayoutProps {
     className?: string;

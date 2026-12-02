@@ -8,7 +8,14 @@ import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
 import { setAssetBase } from "@der-ort/pano-cloud-viewer-core";
 import { initPannellum } from "../src/components/overlays/pano-engines/pannellum";
-import { click, render, SOURCE, unmount } from "./render";
+import { click, render, SOURCE, unmount, WITH_PANORAMA } from "./render";
+import { ViewLayout } from "../src/layouts";
+import { useData } from "../src/providers/data-provider";
+
+/** Lets the data fetch and effects finish. */
+async function settle() {
+  for (let i = 0; i < 5; i++) await act(async () => new Promise((r) => setTimeout(r, 0)));
+}
 
 // The layouts mount the Viewport: give it a core without WebGL.
 vi.mock("@der-ort/pano-cloud-viewer-core", async (importOriginal) => (await import("./fake-core")).fakeCore(importOriginal));
@@ -130,7 +137,8 @@ describe('uiMode "view"', () => {
   const button = (el: HTMLElement, label: string) => el.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
 
   it("is the viewport with markers, display settings and fullscreen at the top end, and no tools", async () => {
-    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} uiMode="view" />);
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} uiMode="view" />, { files: WITH_PANORAMA });
+    await settle();
     const labels = [...el.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
     expect(labels).toEqual([en.toolbar.togglePanoramas, en.toolbar.settings, en.viewport.fullscreen]);
 
@@ -142,6 +150,27 @@ describe('uiMode "view"', () => {
     expect(el.textContent).not.toContain(en.renderingSettings.display);
     await click(button(el, en.toolbar.settings));
     expect(el.textContent).toContain(en.renderingSettings.display);
+  });
+
+  it("no panorama toggle on a scan without panoramas", async () => {
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} uiMode="view" />);
+    await settle();
+    expect(button(el, en.toolbar.togglePanoramas)).toBeNull();
+  });
+
+  it("panoramas={false}: no toggle and no cameras, though the scan has them", async () => {
+    let cameras = -1;
+    function Count() {
+      cameras = useData().cameras.length;
+      return null;
+    }
+    const el = await render(
+      <PanoCloudViewer source={SOURCE} locale={en} panoramas={false}>{(vp) => <><ViewLayout viewport={vp} /><Count /></>}</PanoCloudViewer>,
+      { files: WITH_PANORAMA },
+    );
+    await settle();
+    expect(button(el, en.toolbar.togglePanoramas)).toBeNull();
+    expect(cameras).toBe(0);
   });
 
   it("children still win", async () => {

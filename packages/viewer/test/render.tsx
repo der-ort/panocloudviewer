@@ -18,8 +18,17 @@ Object.defineProperty(globalThis, "localStorage", { value: memoryStorage, config
 
 let mounted: { root: Root; el: HTMLElement }[] = [];
 
-export async function render(node: React.ReactNode): Promise<HTMLElement> {
-  vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
+/** A scan with one panorama, for `render(ui, { files: WITH_PANORAMA })`. */
+export const WITH_PANORAMA = { "cameras.json": [{ name: "P1", index: 0, image: "p1.jpg", position: { x: 1, y: 1, z: 1 } }] };
+
+/** `files`: what fetch answers, by the end of the URL; everything else fails. */
+export async function render(node: React.ReactNode, { files = {} as Record<string, unknown> } = {}): Promise<HTMLElement> {
+  const fetch = vi.fn(async (url: string) => {
+    const hit = Object.keys(files).find((f) => String(url).endsWith(f));
+    if (!hit) throw new Error("offline");
+    return new Response(JSON.stringify(files[hit]), { status: 200 });
+  });
+  vi.stubGlobal("fetch", fetch);
   const el = document.createElement("div");
   document.body.appendChild(el);
   const root = createRoot(el);
