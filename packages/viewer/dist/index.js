@@ -8610,29 +8610,13 @@ function PcvRoot({ className, uiScale = 1, children }) {
     }
   ) }) });
 }
-function useAutoUiScale(explicit) {
-  const [auto, setAuto] = useState(1);
-  useEffect(() => {
-    if (explicit !== void 0 || typeof window === "undefined") return;
-    const update = () => {
-      const dpr = window.devicePixelRatio || 1;
-      setAuto(dpr >= 2 ? 1.25 : dpr >= 1.5 ? 1.15 : 1);
-    };
-    update();
-    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [explicit, auto]);
-  return explicit ?? auto;
-}
-function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale, children, components }) {
-  const effectiveUiScale = useAutoUiScale(uiScale);
+function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, children, components }) {
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
     () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
     [source, uiMode, panoEngine, showPanoEngineSwitch]
   );
-  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale: effectiveUiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
+  return /* @__PURE__ */ jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: theme, children: /* @__PURE__ */ jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsx(PcvRoot, { className, uiScale, children: children ? /* @__PURE__ */ jsxs(Fragment, { children: [
     children(
       /* @__PURE__ */ jsx(Suspense, { fallback: /* @__PURE__ */ jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsx(Viewport4, {}) })
     ),
@@ -8642,7 +8626,7 @@ function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, pa
 
 // src/version.ts
 var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "7b1c772 \xB7 2026-11-30 16:05Z" ;
+var PCV_BUILD = "496dac6 \xB7 2026-12-02 13:46Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

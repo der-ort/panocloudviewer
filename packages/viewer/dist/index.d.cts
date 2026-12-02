@@ -1769,9 +1769,9 @@ interface PanoCloudViewerProps {
      * Scale factor for the UI chrome (toolbars, tool-rail, sidebar, floating
      * palettes, dialogs / overlay panels, status bar).
      *
-     * Default: **auto from `devicePixelRatio`** — 1 on standard displays, 1.15
-     * at DPR ≥ 1.5, 1.25 at DPR ≥ 2 — so controls stay comfortably sized on
-     * high-DPI screens. Pass an explicit number to override.
+     * Default `1`. (Up to 0.3 it followed `devicePixelRatio` — 1.15 at DPR ≥ 1.5,
+     * 1.25 at DPR ≥ 2 — which left a host's chrome at whatever size the screen
+     * happened to pick; pass that number yourself if you want it.)
      *
      * Only the chrome is scaled — the 3D viewport / canvas stays at native
      * resolution and full size, so the point-cloud view remains crisp and you
@@ -1809,6 +1809,20 @@ interface PanoCloudViewerProps {
      */
     components?: Partial<ViewerComponents>;
 }
+/**
+ * Drop-in PanoCloud Viewer component.
+ *
+ * @example
+ * ```tsx
+ * import { PanoCloudViewer } from '@der-ort/pano-cloud-viewer';
+ * import '@der-ort/pano-cloud-viewer/themes/smart-agile.css';
+ *
+ * <PanoCloudViewer
+ *   source={{ type: 's3', baseUrl: 'https://bucket.s3.amazonaws.com/project/' }}
+ *   theme="dark"
+ * />
+ * ```
+ */
 declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, children, components }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
