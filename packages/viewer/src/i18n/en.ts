@@ -189,10 +189,11 @@ export const en: ViewerLocale = {
     exitFullscreen: "Exit fullscreen",
     loupeHeight: "Height",
     loupeDistance: "Distance",
+    loupeHeightDiff: "Height difference",
     loupeNoPoint: "No point",
     loupePlane: "No scan point: plane",
     loupePrecise: "Precise",
-    loupePreciseHint: "Alt: precise",
+    loupePreciseHint: "Alt: precise · Arrow keys: nudge · Enter: place",
   },
   renderingSettings: {
     title: "Rendering Settings",

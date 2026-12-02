@@ -206,7 +206,7 @@ var MagnifierRenderer = class _MagnifierRenderer {
     const { left, top } = insetRect(cx, cy, W, H, this.rightInset, size);
     const bottom = H - top - size;
     const active = this.sm.getActiveCamera();
-    const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active) : this.zoomPersp.copy(active);
+    const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active, false) : this.zoomPersp.copy(active, false);
     const sub = MAGNIFIER_CROP;
     zoomCamera.setViewOffset(W, H, cx - sub / 2, cy - sub / 2, sub, sub);
     zoomCamera.updateProjectionMatrix();
@@ -215,39 +215,48 @@ var MagnifierRenderer = class _MagnifierRenderer {
     renderer.getScissor(savedSc);
     const savedScTest = renderer.getScissorTest();
     const savedAutoClear = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.setScissorTest(true);
-    renderer.setScissor(left, bottom, size, size);
-    renderer.setViewport(left, bottom, size, size);
     const restore = [];
-    for (const provider of this.hideProviders) {
-      const obj = provider();
-      if (obj && obj.visible) {
-        obj.visible = false;
-        restore.push(obj);
-      }
-    }
-    const k = _MagnifierRenderer.POINT_SCALE;
     const mats = this.sm.pointClouds.map((pc) => pc.material).filter((m) => m !== void 0);
     const sizes = mats.map((m) => [m.size, m.minSize, m.maxSize]);
-    for (const m of mats) {
-      m.size *= k;
-      m.minSize *= k;
-      m.maxSize *= k;
+    try {
+      renderer.autoClear = false;
+      renderer.setScissorTest(true);
+      renderer.setScissor(left, bottom, size, size);
+      renderer.setViewport(left, bottom, size, size);
+      for (const provider of this.hideProviders) {
+        const obj = provider();
+        if (obj && obj.visible) {
+          obj.visible = false;
+          restore.push(obj);
+        }
+      }
+      const k = _MagnifierRenderer.POINT_SCALE;
+      for (const m of mats) {
+        m.size *= k;
+        m.minSize *= k;
+        m.maxSize *= k;
+      }
+      renderer.clearDepth();
+      renderer.render(this.sm.scene, zoomCamera);
+      this._restore(mats, sizes, restore);
+      this._placeMarkers(W, H, cx, cy, active);
+      renderer.clearDepth();
+      renderer.render(this.frameScene, this.frameCamera);
+    } finally {
+      this._restore(mats, sizes, restore);
+      renderer.setViewport(savedVp);
+      renderer.setScissor(savedSc);
+      renderer.setScissorTest(savedScTest);
+      renderer.autoClear = savedAutoClear;
     }
-    renderer.clearDepth();
-    renderer.render(this.sm.scene, zoomCamera);
+  }
+  /** Put the point sizes back and show the hidden objects again; a second call is a no-op. */
+  _restore(mats, sizes, hidden) {
     mats.forEach((m, i) => {
       [m.size, m.minSize, m.maxSize] = sizes[i];
     });
-    for (const obj of restore) obj.visible = true;
-    this._placeMarkers(W, H, cx, cy, active);
-    renderer.clearDepth();
-    renderer.render(this.frameScene, this.frameCamera);
-    renderer.setViewport(savedVp);
-    renderer.setScissor(savedSc);
-    renderer.setScissorTest(savedScTest);
-    renderer.autoClear = savedAutoClear;
+    for (const obj of hidden) obj.visible = true;
+    hidden.length = 0;
   }
   dispose() {
     for (const d of this.frameDisposables) d.dispose();

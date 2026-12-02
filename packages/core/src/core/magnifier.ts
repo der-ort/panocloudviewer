@@ -262,8 +262,8 @@ export class MagnifierRenderer {
     // one) rendering only the crop centred on the cursor — crop → magnification.
     const active = this.sm.getActiveCamera();
     const zoomCamera = (active as THREE.OrthographicCamera).isOrthographicCamera
-      ? this.zoomOrtho.copy(active as THREE.OrthographicCamera)
-      : this.zoomPersp.copy(active as THREE.PerspectiveCamera);
+      ? this.zoomOrtho.copy(active as THREE.OrthographicCamera, false)
+      : this.zoomPersp.copy(active as THREE.PerspectiveCamera, false); // recursive copy appended child clones every frame
     const sub = MAGNIFIER_CROP;
     zoomCamera.setViewOffset(W, H, cx - sub / 2, cy - sub / 2, sub, sub);
     zoomCamera.updateProjectionMatrix();
@@ -275,44 +275,55 @@ export class MagnifierRenderer {
     const savedScTest = renderer.getScissorTest();
     const savedAutoClear = renderer.autoClear;
 
-    renderer.autoClear = false;
-    renderer.setScissorTest(true);
-    renderer.setScissor(left, bottom, size, size);
-    renderer.setViewport(left, bottom, size, size);
-
-    // Hide registered objects (the pixelated snap crosshair) for this pass only.
+    // Everything below runs in try/finally: a pass that throws must not leave
+    // point sizes scaled (×POINT_SCALE more every frame), objects hidden, or
+    // the main render stuck in the inset's viewport.
     const restore: THREE.Object3D[] = [];
-    for (const provider of this.hideProviders) {
-      const obj = provider();
-      if (obj && obj.visible) { obj.visible = false; restore.push(obj); }
-    }
-
-    // Potree sizes points in pixels for the main camera; see POINT_SCALE.
-    // Plain uniforms, no shader rebuild; restored right after.
-    const k = MagnifierRenderer.POINT_SCALE;
     const mats = (this.sm.pointClouds as { material?: PointSizes }[])
       .map(pc => pc.material)
       .filter((m): m is PointSizes => m !== undefined);
     const sizes = mats.map(m => [m.size, m.minSize, m.maxSize]);
-    for (const m of mats) { m.size *= k; m.minSize *= k; m.maxSize *= k; }
+    try {
+      renderer.autoClear = false;
+      renderer.setScissorTest(true);
+      renderer.setScissor(left, bottom, size, size);
+      renderer.setViewport(left, bottom, size, size);
 
-    // The scene's own background fills the square (clearDepth keeps the main
-    // image outside the scissor untouched).
-    renderer.clearDepth();
-    renderer.render(this.sm.scene, zoomCamera);
+      // Hide registered objects (the pixelated snap crosshair) for this pass only.
+      for (const provider of this.hideProviders) {
+        const obj = provider();
+        if (obj && obj.visible) { obj.visible = false; restore.push(obj); }
+      }
 
+      // Potree sizes points in pixels for the main camera; see POINT_SCALE.
+      // Plain uniforms, no shader rebuild; restored right after.
+      const k = MagnifierRenderer.POINT_SCALE;
+      for (const m of mats) { m.size *= k; m.minSize *= k; m.maxSize *= k; }
+
+      // The scene's own background fills the square (clearDepth keeps the main
+      // image outside the scissor untouched).
+      renderer.clearDepth();
+      renderer.render(this.sm.scene, zoomCamera);
+      this._restore(mats, sizes, restore);
+
+      // Frame, pick window, cursor cross and the snapped point on top
+      this._placeMarkers(W, H, cx, cy, active);
+      renderer.clearDepth();
+      renderer.render(this.frameScene, this.frameCamera);
+    } finally {
+      this._restore(mats, sizes, restore);
+      renderer.setViewport(savedVp);
+      renderer.setScissor(savedSc);
+      renderer.setScissorTest(savedScTest);
+      renderer.autoClear = savedAutoClear;
+    }
+  }
+
+  /** Put the point sizes back and show the hidden objects again; a second call is a no-op. */
+  private _restore(mats: PointSizes[], sizes: number[][], hidden: THREE.Object3D[]): void {
     mats.forEach((m, i) => { [m.size, m.minSize, m.maxSize] = sizes[i]; });
-    for (const obj of restore) obj.visible = true;
-
-    // Frame, pick window, cursor cross and the snapped point on top
-    this._placeMarkers(W, H, cx, cy, active);
-    renderer.clearDepth();
-    renderer.render(this.frameScene, this.frameCamera);
-
-    renderer.setViewport(savedVp);
-    renderer.setScissor(savedSc);
-    renderer.setScissorTest(savedScTest);
-    renderer.autoClear = savedAutoClear;
+    for (const obj of hidden) obj.visible = true;
+    hidden.length = 0;
   }
 
   dispose(): void {

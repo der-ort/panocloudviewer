@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import {
-  insetRect, magnifierCrop, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM,
+  insetRect, magnifierCrop, MagnifierRenderer, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM,
   PICK_WINDOW, PRECISE_PICK_WINDOW, pickWindowSize, projectToInset,
 } from "../src/core/magnifier";
 import { SceneManager } from "../src/core/scene-manager";
@@ -121,5 +121,57 @@ describe("projectToInset", () => {
 
   it("a point behind the camera has no place in the inset", () => {
     expect(projectToInset(new THREE.Vector3(0, 0, 5), persp(), W, H, 400, 300)).toBeNull();
+  });
+});
+
+describe("MagnifierRenderer.render", () => {
+  /** A scene manager whose renderer records state and whose scene render can throw. */
+  function setup(throwOn: "scene" | "frame" | null) {
+    const state = { viewport: "main", scissor: "main", scissorTest: false, autoClear: true };
+    const cameras: THREE.Camera[] = [];
+    const material = { size: 2, minSize: 1, maxSize: 50 };
+    const active = new THREE.PerspectiveCamera(60, 2, 0.1, 100);
+    active.add(new THREE.Object3D()); // a child must not be cloned into the zoom camera each frame
+    const scene = new THREE.Scene();
+    const renderer = {
+      domElement: { clientWidth: 800, clientHeight: 400 },
+      get autoClear() { return state.autoClear; },
+      set autoClear(v: boolean) { state.autoClear = v; },
+      getViewport: (v: THREE.Vector4) => v.set(0, 0, 800, 400),
+      getScissor: (v: THREE.Vector4) => v.set(0, 0, 800, 400),
+      getScissorTest: () => state.scissorTest,
+      setScissorTest: (on: boolean) => { state.scissorTest = on; },
+      setViewport: (v: THREE.Vector4 | number) => { state.viewport = typeof v === "number" ? "inset" : "main"; },
+      setScissor: (v: THREE.Vector4 | number) => { state.scissor = typeof v === "number" ? "inset" : "main"; },
+      clearDepth: () => {},
+      render: (s: THREE.Scene, cam: THREE.Camera) => {
+        cameras.push(cam);
+        if ((s === scene && throwOn === "scene") || (s !== scene && throwOn === "frame")) throw new Error("GL");
+      },
+    };
+    const sm = { renderer, scene, pointClouds: [{ material }], getActiveCamera: () => active } as unknown as SceneManager;
+    const mag = new MagnifierRenderer(sm);
+    const hidden = new THREE.Object3D();
+    mag.hideDuringRender(() => hidden);
+    mag.setEnabled(true);
+    mag.update(400, 200);
+    return { mag, state, material, hidden, cameras };
+  }
+
+  for (const where of ["scene", "frame"] as const) {
+    it(`restores the renderer, point sizes and hidden objects when the ${where} pass throws`, () => {
+      const { mag, state, material, hidden } = setup(where);
+      for (let i = 0; i < 3; i++) expect(() => mag.render()).toThrow("GL");
+      expect(material).toEqual({ size: 2, minSize: 1, maxSize: 50 });
+      expect(hidden.visible).toBe(true);
+      expect(state).toEqual({ viewport: "main", scissor: "main", scissorTest: false, autoClear: true });
+    });
+  }
+
+  it("copies the active camera without its children, every frame", () => {
+    const { mag, cameras } = setup(null);
+    mag.render();
+    mag.render();
+    expect(cameras[2].children).toHaveLength(0);
   });
 });

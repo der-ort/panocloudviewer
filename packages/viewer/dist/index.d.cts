@@ -1343,6 +1343,8 @@ declare class MagnifierRenderer {
     private _placeMarkers;
     /** Render the inset. Register as a SceneManager post-render callback. */
     render(): void;
+    /** Put the point sizes back and show the hidden objects again; a second call is a no-op. */
+    private _restore;
     dispose(): void;
 }
 
@@ -1664,13 +1666,15 @@ interface ViewerLocale {
         loupeHeight: string;
         /** …before its distance from the last placed point. */
         loupeDistance: string;
+        /** …before its height difference to the last placed point (height tool). */
+        loupeHeightDiff: string;
         /** A click places nothing here. */
         loupeNoPoint: string;
         /** No scan point under the cursor: a click places a point on the ground plane. */
         loupePlane: string;
         /** Precision mode (Alt held) is on. */
         loupePrecise: string;
-        /** How to turn precision mode on. */
+        /** How to turn precision mode on, nudge the cursor and place the point by keyboard. */
         loupePreciseHint: string;
     };
     renderingSettings: {

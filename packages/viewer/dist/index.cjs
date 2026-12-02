@@ -474,7 +474,7 @@ var init_dist = __esm({
         const { left, top } = insetRect(cx, cy, W, H, this.rightInset, size);
         const bottom = H - top - size;
         const active = this.sm.getActiveCamera();
-        const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active) : this.zoomPersp.copy(active);
+        const zoomCamera = active.isOrthographicCamera ? this.zoomOrtho.copy(active, false) : this.zoomPersp.copy(active, false);
         const sub = exports.MAGNIFIER_CROP;
         zoomCamera.setViewOffset(W, H, cx - sub / 2, cy - sub / 2, sub, sub);
         zoomCamera.updateProjectionMatrix();
@@ -483,39 +483,48 @@ var init_dist = __esm({
         renderer.getScissor(savedSc);
         const savedScTest = renderer.getScissorTest();
         const savedAutoClear = renderer.autoClear;
-        renderer.autoClear = false;
-        renderer.setScissorTest(true);
-        renderer.setScissor(left, bottom, size, size);
-        renderer.setViewport(left, bottom, size, size);
         const restore = [];
-        for (const provider of this.hideProviders) {
-          const obj = provider();
-          if (obj && obj.visible) {
-            obj.visible = false;
-            restore.push(obj);
-          }
-        }
-        const k = _MagnifierRenderer.POINT_SCALE;
         const mats = this.sm.pointClouds.map((pc) => pc.material).filter((m) => m !== void 0);
         const sizes = mats.map((m) => [m.size, m.minSize, m.maxSize]);
-        for (const m of mats) {
-          m.size *= k;
-          m.minSize *= k;
-          m.maxSize *= k;
+        try {
+          renderer.autoClear = false;
+          renderer.setScissorTest(true);
+          renderer.setScissor(left, bottom, size, size);
+          renderer.setViewport(left, bottom, size, size);
+          for (const provider of this.hideProviders) {
+            const obj = provider();
+            if (obj && obj.visible) {
+              obj.visible = false;
+              restore.push(obj);
+            }
+          }
+          const k = _MagnifierRenderer.POINT_SCALE;
+          for (const m of mats) {
+            m.size *= k;
+            m.minSize *= k;
+            m.maxSize *= k;
+          }
+          renderer.clearDepth();
+          renderer.render(this.sm.scene, zoomCamera);
+          this._restore(mats, sizes, restore);
+          this._placeMarkers(W, H, cx, cy, active);
+          renderer.clearDepth();
+          renderer.render(this.frameScene, this.frameCamera);
+        } finally {
+          this._restore(mats, sizes, restore);
+          renderer.setViewport(savedVp);
+          renderer.setScissor(savedSc);
+          renderer.setScissorTest(savedScTest);
+          renderer.autoClear = savedAutoClear;
         }
-        renderer.clearDepth();
-        renderer.render(this.sm.scene, zoomCamera);
+      }
+      /** Put the point sizes back and show the hidden objects again; a second call is a no-op. */
+      _restore(mats, sizes, hidden) {
         mats.forEach((m, i) => {
           [m.size, m.minSize, m.maxSize] = sizes[i];
         });
-        for (const obj of restore) obj.visible = true;
-        this._placeMarkers(W, H, cx, cy, active);
-        renderer.clearDepth();
-        renderer.render(this.frameScene, this.frameCamera);
-        renderer.setViewport(savedVp);
-        renderer.setScissor(savedSc);
-        renderer.setScissorTest(savedScTest);
-        renderer.autoClear = savedAutoClear;
+        for (const obj of hidden) obj.visible = true;
+        hidden.length = 0;
       }
       dispose() {
         for (const d of this.frameDisposables) d.dispose();
@@ -4327,10 +4336,11 @@ var init_en = __esm({
         exitFullscreen: "Exit fullscreen",
         loupeHeight: "Height",
         loupeDistance: "Distance",
+        loupeHeightDiff: "Height difference",
         loupeNoPoint: "No point",
         loupePlane: "No scan point: plane",
         loupePrecise: "Precise",
-        loupePreciseHint: "Alt: precise"
+        loupePreciseHint: "Alt: precise \xB7 Arrow keys: nudge \xB7 Enter: place"
       },
       renderingSettings: {
         title: "Rendering Settings",
@@ -4663,10 +4673,11 @@ var init_de = __esm({
         exitFullscreen: "Vollbild beenden",
         loupeHeight: "H\xF6he",
         loupeDistance: "Abstand",
+        loupeHeightDiff: "H\xF6hendifferenz",
         loupeNoPoint: "Kein Punkt",
         loupePlane: "Kein Scanpunkt: Ebene",
         loupePrecise: "Pr\xE4zise",
-        loupePreciseHint: "Alt: pr\xE4zise"
+        loupePreciseHint: "Alt: pr\xE4zise \xB7 Pfeiltasten: verschieben \xB7 Enter: setzen"
       },
       renderingSettings: {
         title: "Rendereinstellungen",
@@ -4916,43 +4927,49 @@ var init_use_snap_throttle = __esm({
     "use client";
   }
 });
+function readoutBelow(insetTop, H) {
+  return insetTop + exports.MAGNIFIER_SIZE + READOUT_ROOM <= H;
+}
 function readoutText(r, t, lang) {
   return {
     height: r.z === null ? null : formatLength(r.z, lang),
     distance: r.distance === null ? null : formatLength(r.distance, lang),
+    distanceLabel: r.vertical ? t.loupeHeightDiff : t.loupeDistance,
     status: r.kind === "none" ? t.loupeNoPoint : r.kind === "plane" ? t.loupePlane : r.precise ? t.loupePrecise : t.loupePreciseHint
   };
 }
 function MagnifierReadout({ readout, t, lang }) {
   if (!readout) return null;
-  const { height, distance, status } = readoutText(readout, t, lang);
+  const { height, distance, distanceLabel, status } = readoutText(readout, t, lang);
   const warn = readout.kind !== "point";
-  return /* @__PURE__ */ jsxRuntime.jsx(
+  return /* @__PURE__ */ jsxRuntime.jsxs(
     "div",
     {
       "data-pcv-loupe-readout": true,
-      className: "absolute flex flex-col justify-end pointer-events-none",
-      style: { left: readout.left, top: readout.top, width: exports.MAGNIFIER_SIZE, height: exports.MAGNIFIER_SIZE },
-      children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "m-[1px] flex flex-wrap items-baseline gap-x-3 bg-black/70 px-2 py-1 font-mono text-xs leading-tight text-white", children: [
+      className: "absolute pointer-events-none flex flex-wrap items-baseline gap-x-3 bg-black/75 px-2 py-1 font-mono text-xs leading-tight text-white",
+      style: readout.below ? { left: readout.left, top: readout.top + exports.MAGNIFIER_SIZE + 2, width: exports.MAGNIFIER_SIZE } : { left: readout.left, top: readout.top - 2, width: exports.MAGNIFIER_SIZE, transform: "translateY(-100%)" },
+      children: [
         height !== null && /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
           t.loupeHeight,
           " ",
           height
         ] }),
         distance !== null && /* @__PURE__ */ jsxRuntime.jsxs("span", { children: [
-          t.loupeDistance,
+          distanceLabel,
           " ",
           distance
         ] }),
         /* @__PURE__ */ jsxRuntime.jsx("span", { className: warn ? readout.kind === "plane" ? "text-orange-300" : "text-red-300" : "text-white/70", children: status })
-      ] })
+      ]
     }
   );
 }
+var READOUT_ROOM;
 var init_magnifier_readout = __esm({
   "src/components/magnifier-readout.tsx"() {
     "use client";
     init_dist();
+    READOUT_ROOM = 64;
   }
 });
 
@@ -5311,12 +5328,16 @@ function Viewport({ className }) {
     const m = mm?.activeMeasurement;
     const last = m?.points[m.points.length - 1];
     const precise = preciseRef.current;
+    const vertical = m?.type === "height";
     mag.setSnap(hit, kind, precise, m?.color ?? SNAP_COLOR);
+    const inset = insetRect(c.cx, c.cy, c.w, c.h, mag.rightInset);
     setLoupe({
-      ...insetRect(c.cx, c.cy, c.w, c.h, mag.rightInset),
+      ...inset,
+      below: readoutBelow(inset.top, c.h),
       kind,
       z: hit ? hit.z : null,
-      distance: hit && last ? hit.distanceTo(last) : null,
+      distance: hit && last ? vertical ? Math.abs(hit.z - last.z) : hit.distanceTo(last) : null,
+      vertical,
       precise
     });
   });
@@ -5326,36 +5347,70 @@ function Viewport({ className }) {
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
+  const cursorNdc = React29.useCallback((c) => {
+    const r = containerRef.current?.getBoundingClientRect();
+    if (r && r.width > 0 && r.height > 0) {
+      c.w = r.width;
+      c.h = r.height;
+    }
+    c.cx = Math.min(c.w - 1, Math.max(0, c.cx));
+    c.cy = Math.min(c.h - 1, Math.max(0, c.cy));
+    return { nx: c.cx / c.w * 2 - 1, ny: -(c.cy / c.h) * 2 + 1 };
+  }, []);
+  const commitPoint = React29.useCallback((nx, ny) => {
+    const mm = measureRef.current;
+    if (!mm || !activeTool.startsWith("measure-") || activeTool === "measure-volume") return;
+    if (!cursorRef.current) scheduleSnap(nx, ny);
+    flushSnap();
+    const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
+    if (!hit) return;
+    if (!mm.activeMeasurement) mm.start(activeTool.replace("measure-", ""));
+    mm.addPoint(hit.clone());
+    resnap();
+  }, [activeTool, scheduleSnap, flushSnap, pickVisiblePoint, resnap]);
   React29.useEffect(() => {
     if (!activeTool.startsWith("measure-")) return;
+    const setPrecise = (on) => {
+      if (preciseRef.current === on) return;
+      preciseRef.current = on;
+      resnap();
+    };
     const onKey = (e) => {
       const el = e.target;
-      if (el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? "")) return;
+      if (e.defaultPrevented || el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? "")) return;
+      const c = cursorRef.current;
+      if (!c) return;
       if (e.key === "Alt") {
         e.preventDefault();
-        const down = e.type === "keydown";
-        if (preciseRef.current !== down) {
-          preciseRef.current = down;
-          resnap();
-        }
+        setPrecise(e.type === "keydown");
+        return;
+      }
+      if (e.type !== "keydown") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const { nx: nx2, ny: ny2 } = cursorNdc(c);
+        commitPoint(nx2, ny2);
         return;
       }
       const d = NUDGE[e.key];
-      const c = cursorRef.current;
-      if (!d || !c || e.type !== "keydown") return;
+      if (!d) return;
       e.preventDefault();
-      c.cx = Math.min(c.w - 1, Math.max(0, c.cx + d[0]));
-      c.cy = Math.min(c.h - 1, Math.max(0, c.cy + d[1]));
+      c.cx += d[0];
+      c.cy += d[1];
+      const { nx, ny } = cursorNdc(c);
       magRef.current?.update(c.cx, c.cy);
-      scheduleSnap(c.cx / c.w * 2 - 1, -(c.cy / c.h) * 2 + 1);
+      scheduleSnap(nx, ny);
     };
+    const onBlur = () => setPrecise(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", onBlur);
     };
-  }, [activeTool, resnap, scheduleSnap]);
+  }, [activeTool, resnap, scheduleSnap, cursorNdc, commitPoint]);
   const buildClipDraftAt = React29.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
@@ -5387,7 +5442,7 @@ function Viewport({ className }) {
     const anim = animRef.current;
     if (!sm || !anim) return;
     const { nx, ny } = getNDC(e);
-    const hit = sm.pickPoint(nx, ny) ?? projectToPlaneZ(nx, ny, sm.controls.target.z);
+    const hit = sm.pickPoint(nx, ny, pickWindowSize(e.altKey)) ?? projectToPlaneZ(nx, ny, sm.controls.target.z);
     if (!hit) return;
     anim.flyTo({ position: sm.camera.position.clone(), target: hit, duration: 600 });
   }, [projectToPlaneZ]);
@@ -5490,8 +5545,11 @@ function Viewport({ className }) {
       const cy = e.clientY - rect.top;
       const nx = cx / rect.width * 2 - 1;
       const ny = -(cy / rect.height) * 2 + 1;
-      cursorRef.current = { cx, cy, w: rect.width, h: rect.height };
       preciseRef.current = e.altKey;
+      const c = cursorRef.current;
+      const nudged = c && (c.cx !== c.mx || c.cy !== c.my);
+      if (nudged && Math.hypot(cx - c.mx, cy - c.my) < NUDGE_JITTER) return;
+      cursorRef.current = { cx, cy, mx: cx, my: cy, w: rect.width, h: rect.height };
       scheduleSnap(nx, ny);
       magRef.current?.update(cx, cy);
     }
@@ -5570,23 +5628,17 @@ function Viewport({ className }) {
         config.onCameraSelect?.(cameras[idx]);
       }
     }
-    if (activeTool.startsWith("measure-") && activeTool !== "measure-volume" && measureRef.current) {
+    if (activeTool.startsWith("measure-")) {
       const down = measureDownRef.current;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > DRAG_THRESHOLD) return;
-      const type = activeTool.replace("measure-", "");
-      if (!cursorRef.current) scheduleSnap(nx, ny);
-      flushSnap();
-      const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
-      if (hit) {
-        if (!measureRef.current.activeMeasurement) measureRef.current.start(type);
-        measureRef.current.addPoint(hit.clone());
-      }
+      commitPoint(nx, ny);
     }
-  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers, scheduleSnap, flushSnap]);
+  }, [activeTool, cameras, config, showMarkers, commitPoint]);
   const handleMouseLeave = React29.useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
     cursorRef.current = null;
+    preciseRef.current = false;
     measureRef.current?.clearSnap();
     magRef.current?.clearCursor();
     setLoupe(null);
@@ -5673,7 +5725,7 @@ function Viewport({ className }) {
     )
   ] });
 }
-var DRAG_THRESHOLD, NUDGE, SNAP_COLOR;
+var DRAG_THRESHOLD, NUDGE_JITTER, NUDGE, SNAP_COLOR;
 var init_viewport = __esm({
   "src/components/viewport.tsx"() {
     "use client";
@@ -5695,6 +5747,7 @@ var init_viewport = __esm({
     init_use_snap_throttle();
     init_magnifier_readout();
     DRAG_THRESHOLD = 5;
+    NUDGE_JITTER = 2;
     NUDGE = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
@@ -9243,7 +9296,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.5.0" ;
-var PCV_BUILD = "7a73e0d \xB7 2026-12-02 15:15Z" ;
+var PCV_BUILD = "eff25b2 \xB7 2026-12-02 15:29Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts

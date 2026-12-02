@@ -11,7 +11,7 @@ import { en } from "../src/i18n/en";
 import { click, rerender, unmount } from "./render";
 import { applyScene } from "../src/lib/apply-scene";
 import { useViewer } from "../src/providers/viewer-provider";
-import { FakeSceneManager, loads } from "./fake-core";
+import { FakeMagnifier, FakeSceneManager, loads } from "./fake-core";
 import { render, SOURCE } from "./render";
 
 vi.mock("@der-ort/pano-cloud-viewer-core", async (importOriginal) => (await import("./fake-core")).fakeCore(importOriginal));
@@ -227,9 +227,7 @@ describe("onMeasurementChange", () => {
   });
 });
 
-describe("a measuring click", () => {
-  /** The scan point at screen pixel (x, y) of a 200×100 canvas: x and y are its coordinates. */
-  const at = (x: number, y: number) => new THREE.Vector3(x, y, 0);
+describe("measuring with the pointer and the keyboard", () => {
   // The snap crosshair and labels draw on a 2D canvas, which happy-dom does not have.
   const ctx2d = new Proxy({} as Record<PropertyKey, unknown>, {
     get: (o, k) => (k in o ? o[k] : () => ({ width: 10 })),
@@ -239,42 +237,132 @@ describe("a measuring click", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx2d as never);
   });
 
-  it("right after a move, places the point under the click, not the previous preview", async () => {
+  /**
+   * A viewer measuring on a canvas of `size` px whose scan point at canvas
+   * pixel (x, y) has coordinates (x, y, y / 10) — so a pick says where it was taken.
+   */
+  async function measuring(tool = "measure-distance") {
     const el = await mount(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
     await act(async () => loads[0].resolve());
     await settle();
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
-    const pickPoint = vi.fn((nx: number, ny: number) => at(Math.round((nx + 1) * 100), Math.round((1 - ny) * 50)));
+    const size = { width: 200, height: 100 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(() => ({ left: 0, top: 0, ...size }) as DOMRect);
+    const pickPoint = vi.fn((nx: number, ny: number, _window?: number) => {
+      const x = Math.round(((nx + 1) / 2) * size.width), y = Math.round(((1 - ny) / 2) * size.height);
+      return new THREE.Vector3(x, y, y / 10);
+    });
     Object.assign(viewer.sceneManager!, { pickPoint });
-    await act(async () => viewer.setActiveTool("measure-distance"));
+    await act(async () => viewer.setActiveTool(tool as never));
     const canvas = el.querySelector<HTMLElement>(".select-none")!;
-    const fire = (type: string, x: number, y: number) =>
-      canvas.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+    const fire = (type: string, x: number, y: number, init: MouseEventInit = {}) =>
+      canvas.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, ...init }));
+    const key = (k: string, type = "keydown", target: EventTarget = window) => {
+      const e = new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true });
+      target.dispatchEvent(e);
+      return e;
+    };
+    const placed = () => viewer.measurementManager!.activeMeasurement?.points.map((p) => [p.x, p.y]) ?? [];
+    return { el, canvas, size, pickPoint, fire, key, placed };
+  }
 
+  it("a click right after a move places the point under the click, not the previous preview", async () => {
+    const { fire, placed } = await measuring();
     await act(async () => fire("mousemove", 20, 20));
     await settle(); // the throttled snap previews (20, 20)
     await act(async () => {
       fire("mousemove", 150, 70); // and in the same tick, before the next frame:
       fire("click", 150, 70);
     });
-    const points = viewer.measurementManager!.activeMeasurement!.points;
-    expect(points.map((p) => [p.x, p.y])).toEqual([[150, 70]]);
+    expect(placed()).toEqual([[150, 70]]);
   });
 
-  it("commits the previewed point when nothing moved since", async () => {
-    const el = await mount(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <>{vp}<Grab /></>}</PanoCloudViewer>);
-    await act(async () => loads[0].resolve());
-    await settle();
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
-    const pickPoint = vi.fn((nx: number, ny: number) => at(Math.round((nx + 1) * 100), Math.round((1 - ny) * 50)));
-    Object.assign(viewer.sceneManager!, { pickPoint });
-    await act(async () => viewer.setActiveTool("measure-distance"));
-    const canvas = el.querySelector<HTMLElement>(".select-none")!;
-    await act(async () => canvas.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 40, clientY: 30 })));
+  it("a click with nothing moved since commits the preview without picking again", async () => {
+    const { fire, pickPoint, placed } = await measuring();
+    await act(async () => fire("mousemove", 40, 30));
     await settle();
     const picks = pickPoint.mock.calls.length;
-    await act(async () => canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 40, clientY: 30 })));
-    expect(pickPoint.mock.calls.length, "no second pick").toBe(picks);
-    expect(viewer.measurementManager!.activeMeasurement!.points.map((p) => [p.x, p.y])).toEqual([[40, 30]]);
+    let picksAtCommit = -1;
+    const add = viewer.measurementManager!.addPoint.bind(viewer.measurementManager!);
+    vi.spyOn(viewer.measurementManager!, "addPoint").mockImplementation((p) => ((picksAtCommit = pickPoint.mock.calls.length), add(p)));
+    await act(async () => fire("click", 40, 30));
+    expect(picksAtCommit, "no second pick before committing").toBe(picks);
+    expect(placed()).toEqual([[40, 30]]);
+  });
+
+  it("arrow keys nudge the cursor, small mouse jitter keeps the nudge, Enter places the nudged point", async () => {
+    const { fire, key, placed } = await measuring("measure-profile");
+    await act(async () => fire("mousemove", 40, 30));
+    await settle();
+    await act(async () => { key("ArrowRight"); key("ArrowRight"); key("ArrowRight"); key("ArrowUp"); });
+    await settle();
+    await act(async () => fire("mousemove", 41, 31)); // the hand on the mouse
+    await settle();
+    await act(async () => { key("Enter"); });
+    expect(placed()).toEqual([[43, 29]]);
+    await act(async () => fire("mousemove", 60, 30)); // a real move takes over
+    await settle();
+    await act(async () => { key("Enter"); });
+    expect(placed()).toEqual([[43, 29], [60, 30]]);
+  });
+
+  it("a nudge after the canvas resized picks where the cursor is on the new canvas", async () => {
+    const { fire, key, size, pickPoint } = await measuring();
+    await act(async () => fire("mousemove", 40, 30));
+    await settle();
+    Object.assign(size, { width: 400, height: 200 });
+    await act(async () => { key("ArrowRight"); });
+    await settle();
+    const [nx, ny] = pickPoint.mock.calls[pickPoint.mock.calls.length - 1];
+    expect(((nx + 1) / 2) * 400).toBeCloseTo(41);
+    expect(((1 - ny) / 2) * 200).toBeCloseTo(30);
+  });
+
+  it("leaves keys alone that a focused control already handled", async () => {
+    const { el, fire, key, pickPoint } = await measuring();
+    await act(async () => fire("mousemove", 40, 30));
+    await settle();
+    const control = document.createElement("button");
+    control.addEventListener("keydown", (e) => e.preventDefault()); // a Radix tab / slider
+    el.appendChild(control);
+    const picks = pickPoint.mock.calls.length;
+    await act(async () => { key("ArrowRight", "keydown", control); key("Alt", "keydown", control); });
+    await settle();
+    expect(pickPoint.mock.calls.length).toBe(picks);
+  });
+
+  it("Alt is precision mode only over the canvas, and ends when the window loses focus", async () => {
+    const { fire, key, pickPoint } = await measuring();
+    expect(key("Alt").defaultPrevented, "Alt off the canvas stays the browser's").toBe(false);
+    key("Alt", "keyup");
+    await act(async () => fire("mousemove", 40, 30));
+    await settle();
+    let e!: KeyboardEvent;
+    await act(async () => { e = key("Alt"); });
+    await settle();
+    expect(e.defaultPrevented).toBe(true);
+    expect(pickPoint.mock.calls[pickPoint.mock.calls.length - 1][2]).toBe(5);
+    await act(async () => { window.dispatchEvent(new Event("blur")); });
+    await settle();
+    expect(pickPoint.mock.calls[pickPoint.mock.calls.length - 1][2]).toBe(63);
+  });
+
+  it("a double-click with Alt aims at the point under the cursor", async () => {
+    const { fire, pickPoint } = await measuring();
+    await act(async () => fire("dblclick", 40, 30, { altKey: true }));
+    expect(pickPoint.mock.calls[pickPoint.mock.calls.length - 1][2]).toBe(5);
+  });
+
+  it("feeds the loupe the point a click places, and the readout shows it", async () => {
+    const { el, fire, key } = await measuring("measure-height");
+    const setSnap = vi.spyOn(FakeMagnifier.prototype, "setSnap");
+    await act(async () => fire("mousemove", 40, 30));
+    await settle();
+    expect(setSnap).toHaveBeenLastCalledWith(new THREE.Vector3(40, 30, 3), "point", false, expect.any(String));
+    await act(async () => { key("Enter"); });
+    await act(async () => fire("mousemove", 90, 80));
+    await settle();
+    const readout = el.querySelector("[data-pcv-loupe-readout]")!;
+    expect(readout.textContent).toContain(`${en.viewport.loupeHeight} 8.00 m`);
+    expect(readout.textContent).toContain(`${en.viewport.loupeHeightDiff} 5.00 m`); // |Δz|, not the 3D distance
   });
 });

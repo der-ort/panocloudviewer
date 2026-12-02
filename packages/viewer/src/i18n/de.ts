@@ -190,10 +190,11 @@ export const de = createLocale(en, {
     exitFullscreen: "Vollbild beenden",
     loupeHeight: "Höhe",
     loupeDistance: "Abstand",
+    loupeHeightDiff: "Höhendifferenz",
     loupeNoPoint: "Kein Punkt",
     loupePlane: "Kein Scanpunkt: Ebene",
     loupePrecise: "Präzise",
-    loupePreciseHint: "Alt: präzise",
+    loupePreciseHint: "Alt: präzise · Pfeiltasten: verschieben · Enter: setzen",
   },
   renderingSettings: {
     title: "Rendereinstellungen",

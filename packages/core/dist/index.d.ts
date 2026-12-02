@@ -1331,6 +1331,8 @@ declare class MagnifierRenderer {
     private _placeMarkers;
     /** Render the inset. Register as a SceneManager post-render callback. */
     render(): void;
+    /** Put the point sizes back and show the hidden objects again; a second call is a no-op. */
+    private _restore;
     dispose(): void;
 }
 
