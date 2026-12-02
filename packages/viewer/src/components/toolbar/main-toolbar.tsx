@@ -8,6 +8,7 @@ import { useLocale } from "../../i18n/locale-context";
 import { ViewControls } from "./view-controls";
 import { DisplayControls, ViewModeControls } from "./display-controls";
 import { ExportTools } from "./export-tools";
+import { FullscreenIcon, useFullscreen } from "../fullscreen";
 
 interface ToolbarSectionProps {
   label?: string;
@@ -38,6 +39,8 @@ interface MainToolbarProps {
 export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: MainToolbarProps) {
   const { uiMode } = useViewer();
   const t = useLocale().toolbar;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
 
   const isPro = uiMode === "professional";
 
@@ -69,6 +72,14 @@ export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: Main
           the sidebar's "Layers" tab) */}
       <ToolbarSection>
         {isPro && <ExportTools />}
+        {fs?.show && (
+          <ToolbarIconBtn
+            icon={<FullscreenIcon full={fs.full} size={14} />}
+            active={fs.full}
+            onClick={fs.toggle}
+            title={fs.full ? tv.exitFullscreen : tv.fullscreen}
+          />
+        )}
       </ToolbarSection>
     </div>
   );
@@ -90,6 +101,7 @@ export function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarI
       onClick={onClick}
       className={cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active
           ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/60"

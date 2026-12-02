@@ -183,6 +183,11 @@ export const de = createLocale(en, {
     statusPts: (m: number) => `${n(m)} Mio. Pkt.`,
     statusBudget: (m: number) => `Budget: ${n(m)} Mio.`,
     statusFps: (fps: number) => `${fps} fps`,
+    loadErrorTitle: "Der Scan konnte nicht geladen werden",
+    loadErrorBody: "Vielleicht ist die Verbindung abgebrochen oder die Dateien sind nicht erreichbar. Erneut versuchen; wenn es weiter scheitert, die Seite neu laden.",
+    loadErrorRetry: "Erneut versuchen",
+    fullscreen: "Vollbild",
+    exitFullscreen: "Vollbild beenden",
   },
   renderingSettings: {
     title: "Rendereinstellungen",
@@ -289,9 +294,15 @@ export const de = createLocale(en, {
     navigation: "Navigation",
     projection: "Projektion",
   },
+  storeys: {
+    group: "Geschosse",
+    jump: (index: number, name?: string) => (name ? `Geschoss ${index}: ${name}` : `Geschoss ${index}`),
+    whole: "Ganzes Gebäude",
+  },
   uiModes: {
     professional: "Professionell",
     lite: "Lite",
+    view: "Ansicht",
     modeLabel: "Modus",
   },
   clipToolbar: {

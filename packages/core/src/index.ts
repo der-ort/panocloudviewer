@@ -43,11 +43,20 @@ export type {
   DisplayPreset,
   DisplaySettings,
   ViewerConfig,
+  ViewerView,
   Theme,
   UiMode,
   PanoEngine,
 } from "./types";
 export { DISPLAY_PRESETS } from "./types";
+
+// ─── Runtime-loaded assets (panorama engines, mp4 muxer) ─────────────────────
+export { ASSET_PATHS, assetUrl, setAssetBase } from "./assets";
+export type { AssetName } from "./assets";
+
+// ─── Storeys ─────────────────────────────────────────────────────────────────
+export { CUT_BELOW, DEFAULT_OFFSET_ABOVE, STOREY_CUT_NAME, cutRange, cutToStorey, validateStoreys } from "./storeys";
+export type { Storey, StoreysConfig, StoreysResult } from "./storeys";
 
 // ─── Formatting helpers ───────────────────────────────────────────────────────
 export {

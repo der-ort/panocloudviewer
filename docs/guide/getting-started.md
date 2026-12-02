@@ -121,7 +121,7 @@ interface PanoCloudViewerProps {
   /** Data source — S3 / local, or Electron */
   source: PointCloudSource;
 
-  /** Initial theme. Default: 'dark' */
+  /** Theme; wins on mount over the in-viewer toggle's stored choice and is followed when it changes. Omitted: the stored choice, else 'dark' */
   theme?: 'light' | 'dark';
 
   /** Extra CSS class applied to the root element */
@@ -130,8 +130,8 @@ interface PanoCloudViewerProps {
   /** UI language (import `de` or `en`, or supply your own). Default: German — numbers as `1.234,56`, coordinates `X: 1,23; Y: 4,56` */
   locale?: ViewerLocale;
 
-  /** UI complexity: 'professional' (default, full toolset) or 'lite' */
-  uiMode?: 'professional' | 'lite';
+  /** UI complexity: 'professional' (default, full toolset), 'lite', or 'view' (viewport, markers, settings, fullscreen — no tools) */
+  uiMode?: 'professional' | 'lite' | 'view';
 
   /** 360° panorama engine. Default: 'photo-sphere-viewer' */
   panoEngine?: 'photo-sphere-viewer' | 'pannellum';
@@ -141,6 +141,25 @@ interface PanoCloudViewerProps {
 
   /** Scale factor for the UI chrome only (not the canvas). Default: 1 */
   uiScale?: number;
+
+  /** Where the camera opens (cloud coordinates, Z up); the auto-frame does not override it */
+  initialView?: { position: [number, number, number]; target: [number, number, number]; up?: [number, number, number] };
+
+  /** The scan's storeys: the layouts show a storey rail that cuts the cloud to one of them */
+  storeys?: { storeys: { index: number; elevation: number; name?: string }[]; offsetAbove?: number };
+
+  /** What the fullscreen button fullscreens. Default: 'viewer' (the .pcv root) */
+  fullscreenTarget?: 'viewer' | 'document';
+  onFullscreenChange?: (full: boolean) => void;
+
+  /** The scan failed to load (the viewport also shows an error with a retry) */
+  onLoadError?: (error: unknown) => void;
+
+  /** Measurements created, renamed or removed */
+  onMeasurementChange?: (measurements: Measurement[]) => void;
+
+  /** Serve the panorama engines and mp4-muxer from here instead of jsDelivr, e.g. '/vendor' */
+  assetBase?: string;
 
   /**
    * Custom UI render prop. When provided, replaces the default WorkspaceLayout.

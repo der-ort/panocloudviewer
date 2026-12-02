@@ -452,10 +452,13 @@ var PointCloudLoader = class _PointCloudLoader {
    *                    {@link PointCloudLoader.calcOptimalBudget} — no fixed cap.
    *
    * Frames the camera on the scan unless the camera moved while it loaded
-   * (see {@link keptView}). Resets point size and colour to the defaults;
-   * apply a saved display state after the promise resolves.
+   * (see {@link keptView}), or `options.keepView` says the current view is
+   * the one to keep (a host's opening view, set before the call — e.g. on a
+   * retry, where the camera already sits there and so does not "move").
+   * Resets point size and colour to the defaults; apply a saved display state
+   * after the promise resolves.
    */
-  async load(metadataPath = "metadata.json", pointBudget) {
+  async load(metadataPath = "metadata.json", pointBudget, options) {
     const camera = this.sceneManager.camera;
     const target = this.sceneManager.controls.target;
     const before = { position: camera.position.clone(), target: target.clone() };
@@ -519,7 +522,7 @@ var PointCloudLoader = class _PointCloudLoader {
       worldBox.setFromObject(pointCloud);
     }
     this.worldBox = worldBox.clone();
-    this.keptView = camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
+    this.keptView = !!options?.keepView || camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
     if (!worldBox.isEmpty()) {
       if (!this.keptView) this.sceneManager.fitToBox(worldBox);
       const zMin = worldBox.min.z;
@@ -1313,7 +1316,24 @@ var MeasurementManager = class {
   group;
   measurements = /* @__PURE__ */ new Map();
   _displaySettings = DISPLAY_PRESETS.standard;
+  /**
+   * One listener, assigned. Kept for hosts that set it; the viewer itself and
+   * anything else that should not be overwritten use {@link addChangeListener}.
+   */
   onChange;
+  listeners = /* @__PURE__ */ new Set();
+  /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+  addChangeListener(listener) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+  emit() {
+    const list = this.getAll();
+    this.onChange?.(list);
+    for (const listener of this.listeners) listener(list);
+  }
   // Active drawing state
   activeMeasurement = null;
   /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
@@ -1430,7 +1450,7 @@ var MeasurementManager = class {
     m.value = this.compute(m);
     const objects = this.buildObjects(m);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
   // ─── Snap Preview ───────────────────────────────────────────────────────────
@@ -1628,7 +1648,7 @@ var MeasurementManager = class {
     };
     const objects = this.buildVolumeBoxObjects(m, box);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
   buildVolumeBoxObjects(m, box) {
@@ -1988,14 +2008,14 @@ var MeasurementManager = class {
     const entry = this.measurements.get(id);
     if (!entry) return;
     entry.data.label = name;
-    this.onChange?.(this.getAll());
+    this.emit();
   }
   remove(id) {
     const entry = this.measurements.get(id);
     if (!entry) return;
     this._disposeObjects(entry.objects);
     this.measurements.delete(id);
-    this.onChange?.(this.getAll());
+    this.emit();
   }
   clearAll() {
     for (const id of this.measurements.keys()) this.remove(id);
@@ -2009,6 +2029,7 @@ var MeasurementManager = class {
    */
   dispose() {
     this.onChange = void 0;
+    this.listeners.clear();
     this.clearAll();
     this.clearPreview();
     this.clearSnap();
@@ -2019,6 +2040,39 @@ var MeasurementManager = class {
     this.scene.remove(this.group);
   }
 };
+
+// src/assets.ts
+var PANNELLUM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build";
+var PSV = "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5";
+var CDN = {
+  pannellumJs: `${PANNELLUM}/pannellum.js`,
+  pannellumCss: `${PANNELLUM}/pannellum.css`,
+  /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+  psvEsm: `${PSV}/+esm`,
+  psvCss: `${PSV}/index.css`,
+  mp4Muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm"
+};
+var ASSET_PATHS = {
+  pannellumJs: "pannellum/pannellum.js",
+  pannellumCss: "pannellum/pannellum.css",
+  psvEsm: "psv/core.mjs",
+  psvCss: "psv/core.css",
+  mp4Muxer: "mp4-muxer.mjs"
+};
+var base = null;
+var warnedEmpty = false;
+function setAssetBase(next) {
+  if (next === "" && !warnedEmpty) {
+    warnedEmpty = true;
+    console.warn("[pano-cloud-viewer] assetBase is empty: loading the panorama engines from the CDN");
+  }
+  base = next ? next.replace(/\/+$/, "") : null;
+}
+function assetUrl(name) {
+  return base === null ? CDN[name] : `${base}/${ASSET_PATHS[name]}`;
+}
+
+// src/core/export-manager.ts
 var VIEW_DIRECTIONS = {
   top: { pos: new THREE5.Vector3(0, 0, 1), up: new THREE5.Vector3(0, 1, 0) },
   front: { pos: new THREE5.Vector3(0, -1, 0), up: new THREE5.Vector3(0, 0, 1) },
@@ -2030,7 +2084,7 @@ var _muxerPromise = null;
 function loadMp4Muxer() {
   if (!_muxerPromise) {
     const runtimeImport = new Function("u", "return import(u)");
-    _muxerPromise = runtimeImport("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }
@@ -3713,7 +3767,51 @@ function createAdapter(source) {
       return new S3SourceAdapter(source.basePath);
   }
 }
+var DEFAULT_OFFSET_ABOVE = 1;
+var CUT_BELOW = 0.3;
+var STOREY_CUT_NAME = "storey-cut";
+function cutRange(elevation, offsetAbove) {
+  return [elevation - CUT_BELOW, elevation + Math.max(0, offsetAbove)];
+}
+function cutToStorey(clipManager, worldBox, elevation, offsetAbove = DEFAULT_OFFSET_ABOVE) {
+  for (const entry of clipManager.getBoxes()) if (entry.name === STOREY_CUT_NAME) clipManager.removeBox(entry.id);
+  if (elevation === null) return;
+  const [zMin, zMax] = cutRange(elevation, offsetAbove);
+  clipManager.addBox(
+    new THREE5.Box3(
+      new THREE5.Vector3(worldBox.min.x - 1, worldBox.min.y - 1, zMin),
+      new THREE5.Vector3(worldBox.max.x + 1, worldBox.max.y + 1, zMax)
+    ),
+    STOREY_CUT_NAME
+  );
+  clipManager.setModeAll("outside");
+  clipManager.setEnabled(true);
+}
+function validateStoreys(input) {
+  const issues = [];
+  const doc = input;
+  if (typeof doc !== "object" || doc === null || !Array.isArray(doc.storeys)) {
+    return { ok: false, issues: ["storeys: expected an array"] };
+  }
+  const offsetAbove = doc.offsetAbove === void 0 ? DEFAULT_OFFSET_ABOVE : doc.offsetAbove;
+  if (typeof offsetAbove !== "number" || !(offsetAbove >= 0 && offsetAbove <= 10)) issues.push("offsetAbove: 0 to 10");
+  if (doc.storeys.length < 1 || doc.storeys.length > 60) issues.push("storeys: 1 to 60");
+  const seen = /* @__PURE__ */ new Set();
+  const storeys = doc.storeys.map((s, i) => {
+    const at = `storeys[${i}]`;
+    if (!Number.isInteger(s?.index) || s.index < -20 || s.index > 200) issues.push(`${at}.index: an integer from -20 to 200`);
+    else if (seen.has(s.index)) issues.push(`${at}.index: ${s.index} is used twice`);
+    seen.add(s?.index);
+    if (typeof s?.elevation !== "number" || !Number.isFinite(s.elevation)) issues.push(`${at}.elevation: a finite number`);
+    else if (i > 0 && s.elevation <= doc.storeys[i - 1].elevation) issues.push(`${at}.elevation: storeys must rise with their elevation`);
+    if (s?.name === void 0) return { index: s?.index, elevation: s?.elevation };
+    const name = typeof s.name === "string" ? s.name.trim() : "";
+    if (name.length < 1 || name.length > 80) issues.push(`${at}.name: 1 to 80 characters`);
+    return { index: s.index, elevation: s.elevation, name };
+  });
+  return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
+}
 
-export { AxisGizmo, CameraAnimator, ClipManager, DEFAULT_NUMBER_LOCALE, DISPLAY_PRESETS, ElectronSourceAdapter, ExportManager, MagnifierRenderer, MarkerManager, MeasurementManager, PointCloudLoader, PresentationManager, S3SourceAdapter, SceneManager, captureScene, createAdapter, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber };
+export { ASSET_PATHS, AxisGizmo, CUT_BELOW, CameraAnimator, ClipManager, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, ElectronSourceAdapter, ExportManager, MagnifierRenderer, MarkerManager, MeasurementManager, PointCloudLoader, PresentationManager, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, assetUrl, captureScene, createAdapter, cutRange, cutToStorey, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, parseNumber, setAssetBase, validateStoreys };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

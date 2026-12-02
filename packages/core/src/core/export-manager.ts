@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { SceneManager } from "./scene-manager";
 import type { ExportOptions, ExportView } from "../types";
+import { assetUrl } from "../assets";
 
 const VIEW_DIRECTIONS: Record<Exclude<ExportView, "current">, { pos: THREE.Vector3; up: THREE.Vector3 }> = {
   top:    { pos: new THREE.Vector3(0, 0, 1),  up: new THREE.Vector3(0, 1, 0) },
@@ -10,7 +11,7 @@ const VIEW_DIRECTIONS: Record<Exclude<ExportView, "current">, { pos: THREE.Vecto
   custom: { pos: new THREE.Vector3(0, 0, 1),  up: new THREE.Vector3(0, 1, 0) },
 };
 
-/** Lazy-loaded mp4 muxer (from CDN, like the pano engines) — keeps it out of the bundle. */
+/** Lazy-loaded mp4 muxer (from CDN or the asset base, like the pano engines) — keeps it out of the bundle. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _muxerPromise: Promise<any> | null = null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,7 +19,7 @@ function loadMp4Muxer(): Promise<any> {
   if (!_muxerPromise) {
     // `new Function` keeps esbuild/webpack from trying to resolve the https URL.
     const runtimeImport = new Function("u", "return import(u)") as (u: string) => Promise<unknown>;
-    _muxerPromise = runtimeImport("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }

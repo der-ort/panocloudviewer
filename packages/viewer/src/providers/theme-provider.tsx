@@ -19,17 +19,25 @@ export function useTheme() {
 }
 
 interface ThemeProviderProps {
+  /** Used when nothing is stored: the person's last in-viewer choice wins over it. */
   defaultTheme?: Theme;
+  /**
+   * The host's theme: wins over the stored choice on mount, and the viewer
+   * follows when it changes. The in-viewer toggle still works in between.
+   */
+  theme?: Theme;
   storageKey?: string;
   children: ReactNode;
 }
 
 export function ThemeProvider({
   defaultTheme = "dark",
+  theme: hostTheme,
   storageKey = "pcv-theme",
   children,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(() => {
+    if (hostTheme) return hostTheme;
     if (typeof window === "undefined") return defaultTheme;
     return (localStorage.getItem(storageKey) as Theme) ?? defaultTheme;
   });
@@ -39,14 +47,15 @@ export function ThemeProvider({
   // when setState is called with the same primitive value ("system" → "system").
   const [, forceUpdate] = useReducer((n: number) => n + 1, 0);
 
-  // Follow the `defaultTheme` prop when an embedding site CHANGES it after mount
-  // (controlled theme), so hosts can drive dark/light from their own toggle.
-  // Skip the first run so the initial localStorage-persisted choice is respected.
+  // Follow the host's theme (or `defaultTheme`) when the embedding site CHANGES
+  // it after mount, so hosts can drive dark/light from their own toggle. The
+  // first run is skipped: the initial state above already chose.
+  const followed = hostTheme ?? defaultTheme;
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) { firstRun.current = false; return; }
-    setThemeState(defaultTheme);
-  }, [defaultTheme]);
+    setThemeState(followed);
+  }, [followed]);
 
   const resolvedTheme: "dark" | "light" = theme === "system"
     ? (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")

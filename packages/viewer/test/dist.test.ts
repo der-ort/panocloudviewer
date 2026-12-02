@@ -24,9 +24,9 @@ describe("viewer dist", () => {
     expect(dist).toContain("text-xs");
   });
 
-  it("declares no font size below 11px", () => {
+  it("declares no font size below 12px", () => {
     const small = [...dist.matchAll(/text-\[(\d+(?:\.\d+)?)(px|rem)\]/g)]
-      .filter((m) => (m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1])) < 11)
+      .filter((m) => (m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1])) < 12)
       .map((m) => m[0]);
     expect(small).toEqual([]);
   });

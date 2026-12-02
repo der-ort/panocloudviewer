@@ -182,6 +182,11 @@ export const en: ViewerLocale = {
     statusPts: (m) => `${n(m)}M pts`,
     statusBudget: (m) => `Budget: ${n(m)}M`,
     statusFps: (fps) => `${fps} fps`,
+    loadErrorTitle: "The scan could not be loaded",
+    loadErrorBody: "The connection may have dropped or the files may be unavailable. Try again; if it keeps failing, reload the page.",
+    loadErrorRetry: "Try again",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
   },
   renderingSettings: {
     title: "Rendering Settings",
@@ -288,9 +293,15 @@ export const en: ViewerLocale = {
     navigation: "Navigation",
     projection: "Projection",
   },
+  storeys: {
+    group: "Storeys",
+    jump: (index, name) => (name ? `Storey ${index}: ${name}` : `Storey ${index}`),
+    whole: "Whole building",
+  },
   uiModes: {
     professional: "Professional",
     lite: "Lite",
+    view: "View",
     modeLabel: "Mode",
   },
   clipToolbar: {

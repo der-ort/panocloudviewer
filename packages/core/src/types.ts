@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import type { StoreysConfig } from "./storeys";
 
 // ── Source adapters ──────────────────────────────────────────
 
@@ -98,7 +99,13 @@ export interface ExportOptions {
 
 export type Theme = "dark" | "light" | "system";
 
-export type UiMode = "professional" | "lite";
+/**
+ * - `"professional"`: the full toolset.
+ * - `"lite"`: nav modes, basic measurements, panorama/theme toggles.
+ * - `"view"`: look and adjust, don't measure — the viewport, panorama markers,
+ *   display settings and fullscreen; no measure, clip or export (`ViewLayout`).
+ */
+export type UiMode = "professional" | "lite" | "view";
 
 /**
  * Which 360° panorama viewer engine renders the equirectangular overlay when a
@@ -110,18 +117,34 @@ export type UiMode = "professional" | "lite";
  */
 export type PanoEngine = "pannellum" | "photo-sphere-viewer";
 
+/** A camera pose in the cloud's own coordinates (Z up). */
+export interface ViewerView {
+  position: [number, number, number];
+  target: [number, number, number];
+  /** Default `[0, 0, 1]`. */
+  up?: [number, number, number];
+}
+
 export interface ViewerConfig {
   source: PointCloudSource;
   theme?: Theme;
   /** Initial point budget (default: 2_000_000) */
   pointBudget?: number;
-  /** Enable panorama sidebar (default: true) */
+  /**
+   * Panorama features (default true). `<PanoCloudViewer panoramas={false}>`
+   * sets this and has the DataProvider skip cameras.json, so no marker, tab
+   * or toggle appears; with your own providers pass `enablePanoramas={false}`
+   * to `<DataProvider>`.
+   */
   enablePanoramas?: boolean;
   /** Custom class name for the root element */
   className?: string;
   /** Called when a camera marker is selected */
   onCameraSelect?: (camera: CameraData) => void;
-  /** Called when a measurement is created/updated */
+  /**
+   * Measurements were created, renamed or removed: the whole list. Read at
+   * mount (the Viewport subscribes with `MeasurementManager.addChangeListener`).
+   */
   onMeasurementChange?: (measurements: Measurement[]) => void;
   /** Display settings overrides (marker/measurement sizing) */
   displaySettings?: Partial<DisplaySettings>;
@@ -129,6 +152,7 @@ export interface ViewerConfig {
    * UI complexity mode.
    * - "professional" (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
    * - "lite": beginner set — nav modes, basic measurements (point/distance/height), panorama/minimap/theme toggles only.
+   * - "view": the viewport with panorama markers, display settings and fullscreen; no measure, clip or export.
    */
   uiMode?: UiMode;
   /**
@@ -138,6 +162,22 @@ export interface ViewerConfig {
   panoEngine?: PanoEngine;
   /** Show the Pannellum / PSV switch in the panorama header (default false: a developer tool). */
   showPanoEngineSwitch?: boolean;
+  /**
+   * Where the camera opens. Applied while the scan loads, so neither the load's
+   * fit nor the auto-frame flight moves away from it. Read once, at mount.
+   */
+  initialView?: ViewerView;
+  /**
+   * The scan's storeys: the layouts show a rail that cuts the cloud to one of
+   * them (`cutToStorey`). Checked with `validateStoreys`; invalid storeys show
+   * no rail and a console warning.
+   */
+  storeys?: StoreysConfig;
+  /**
+   * The scan failed to load (network, a missing `metadata.json`, a bad file).
+   * The Viewport also shows a localised error with a retry button.
+   */
+  onLoadError?: (error: unknown) => void;
 }
 
 export type ActiveTool =

@@ -113,7 +113,7 @@ Themes declare a `.pcv` block for light mode and a `.pcv.dark` block for dark mo
 }
 ```
 
-`ThemeProvider` applies both the `dark` class and a `data-theme` attribute to the viewer's `.pcv` root when the theme switches, and persists the choice to `localStorage` under the `pcv-theme` key. It supports `"dark"`, `"light"`, and `"system"` (follows the OS preference). Pass an initial theme to `<PanoCloudViewer>` (`"light" | "dark"`) or call `setTheme()` / `toggleTheme()` from `useTheme()`:
+`ThemeProvider` applies both the `dark` class and a `data-theme` attribute to the viewer's `.pcv` root when the theme switches, and persists the choice to `localStorage` under the `pcv-theme` key. It supports `"dark"`, `"light"`, and `"system"` (follows the OS preference). Pass a theme to `<PanoCloudViewer>` (`"light" | "dark"`) — it wins on mount over the stored choice and is followed when it changes — or call `setTheme()` / `toggleTheme()` from `useTheme()`:
 
 ```tsx
 <PanoCloudViewer source={source} theme="dark" />

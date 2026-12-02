@@ -179,6 +179,13 @@ export interface ViewerLocale {
     statusPts: (millions: number) => string;
     statusBudget: (millions: number) => string;
     statusFps: (fps: number) => string;
+    /** Shown over the canvas when the scan does not load; the button loads it again. */
+    loadErrorTitle: string;
+    loadErrorBody: string;
+    loadErrorRetry: string;
+    /** The fullscreen toggle's label and tooltip, off and on. */
+    fullscreen: string;
+    exitFullscreen: string;
   };
   renderingSettings: {
     title: string;
@@ -309,12 +316,23 @@ export interface ViewerLocale {
     outlinesOff: string;
     resetRotation: string;
   };
+  /** The storey rail (`storeys` prop). */
+  storeys: {
+    /** The rail's group label. */
+    group: string;
+    /** A storey button's label; `name` is undefined when the storey has none. */
+    jump: (index: number, name?: string) => string;
+    /** The button that takes the cut away. */
+    whole: string;
+  };
   /** UI mode labels and related toolbar strings */
   uiModes: {
     /** Label for the "professional" mode */
     professional: string;
     /** Label for the "lite" mode */
     lite: string;
+    /** Label for the "view" mode */
+    view: string;
     /** Generic label for the mode selector */
     modeLabel: string;
   };

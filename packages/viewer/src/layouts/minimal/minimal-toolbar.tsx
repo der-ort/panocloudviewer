@@ -17,6 +17,7 @@ import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { MinimalSettingsPopover } from "./minimal-settings-popover";
+import { FullscreenIcon, useFullscreen } from "../../components/fullscreen";
 import type { ActiveTool } from "@der-ort/pano-cloud-viewer-core";
 
 function GlassButton({
@@ -39,6 +40,7 @@ function GlassButton({
       onClick={onClick}
       className={cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active
           ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))] shadow-[0_0_12px_hsl(var(--brand)/0.3)]"
           : "text-muted-foreground hover:text-foreground hover:bg-muted",
@@ -67,6 +69,8 @@ export function MinimalToolbar() {
   } = useViewer();
   const t = useLocale().toolbar;
   const tRail = useLocale().toolRail;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -167,6 +171,14 @@ export function MinimalToolbar() {
 
           <Separator />
 
+          {fs?.show && (
+            <GlassButton
+              icon={<FullscreenIcon full={fs.full} />}
+              title={fs.full ? tv.exitFullscreen : tv.fullscreen}
+              active={fs.full}
+              onClick={fs.toggle}
+            />
+          )}
           <GlassButton
             icon={<Settings size={16} />}
             title={t.settings}

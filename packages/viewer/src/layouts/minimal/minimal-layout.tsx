@@ -3,6 +3,7 @@
 import React from "react";
 import { pcvChromeScaleStyle as chromeScale } from "../../lib/utils";
 import { MinimalToolbar } from "./minimal-toolbar";
+import { StoreyRail } from "../../components/storey-rail";
 
 interface MinimalLayoutProps {
   viewport: React.ReactNode;
@@ -15,6 +16,9 @@ export function MinimalLayout({ viewport }: MinimalLayoutProps) {
       {/* Chrome (toolbar + its settings popover) scales; the viewport above does not. */}
       <div style={chromeScale}>
         <MinimalToolbar />
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 z-30">
+          <StoreyRail />
+        </div>
       </div>
     </div>
   );

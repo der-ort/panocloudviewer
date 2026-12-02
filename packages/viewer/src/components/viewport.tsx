@@ -73,6 +73,10 @@ export function Viewport({ className }: ViewportProps) {
   // same budget would most likely lose it again.
   const [contextLost, setContextLost] = useState(false);
   const [recovering, setRecovering] = useState(false);
+  // The scan did not load (network, a missing metadata.json, a bad file). The
+  // overlay's retry runs the load again; `config.onLoadError` hears it too.
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const retryLoadRef = useRef<(() => void) | null>(null);
 
   // Clip-box cursor-drop state: current draft box + pointer-down screen pos
   // (used to distinguish a placement click from an orbit drag).
@@ -141,7 +145,10 @@ export function Viewport({ className }: ViewportProps) {
     const loader = new PointCloudLoader(sm, adapter);
     const measureMgr = new MeasurementManager(sm.scene);
     measureMgr.numberLocale = numberLocale;
-    measureMgr.onChange = (list) => setMeasurementList(list);
+    // Listeners, not `onChange`: a host that assigns `onChange` itself must
+    // not silence the panels (or the host's own `onMeasurementChange`).
+    measureMgr.addChangeListener((list) => setMeasurementList(list));
+    measureMgr.addChangeListener((list) => config.onMeasurementChange?.(list));
 
     const markerMgr = new MarkerManager(sm.scene);
     const anim = new CameraAnimator(sm.camera, sm.controls);
@@ -233,33 +240,52 @@ export function Viewport({ className }: ViewportProps) {
     // "Gebäude einpassen" button and the view presets.
     let frameTimer: number | undefined;
     let disposed = false;
-    loader.load("metadata.json", config.pointBudget).then(() => {
-      // Unmounted while loading: the cloud arrived into a disposed scene.
-      if (disposed) { loader.clear(); return; }
-      setPointBudget(loader.appliedBudget);
-      // Boxes added while the scan loaded (a restored scene) reach the cloud too.
-      clipMgr.applyAll();
-      const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
-      setLoaded(true);
-      if (loader.keptView) return;
-      const started = performance.now();
-      const frame = () => {
-        if (loader.coreBox.isEmpty()) {
-          if (loader.loadedPointCount < 300_000 && performance.now() - started < 4000) {
-            frameTimer = window.setTimeout(frame, 250);
-            return;
+    const load = () => {
+      // The host's opening view: set on every load (a retry too) and kept by
+      // the load (`keepView` → `keptView`), so the auto-frame below stays out.
+      const view = config.initialView;
+      if (view) {
+        sm.camera.position.set(...view.position);
+        sm.camera.up.set(...(view.up ?? [0, 0, 1]));
+        sm.controls.target.set(...view.target);
+        sm.controls.update();
+      }
+      loader.load("metadata.json", config.pointBudget, { keepView: !!view }).then(() => {
+        // Unmounted while loading: the cloud arrived into a disposed scene.
+        if (disposed) { loader.clear(); return; }
+        setPointBudget(loader.appliedBudget);
+        // Boxes added while the scan loaded (a restored scene) reach the cloud too.
+        clipMgr.applyAll();
+        const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
+        setLoaded(true);
+        if (loader.keptView) return;
+        const started = performance.now();
+        const frame = () => {
+          if (loader.coreBox.isEmpty()) {
+            if (loader.loadedPointCount < 300_000 && performance.now() - started < 4000) {
+              frameTimer = window.setTimeout(frame, 250);
+              return;
+            }
+            const box = loader.computeCoreBox();
+            if (!box) return;
+            loader.setCoreBox(box);
           }
-          const box = loader.computeCoreBox();
-          if (!box) return;
-          loader.setCoreBox(box);
-        }
-        const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
-        if (moved) return;
-        const { position, target } = sm.fitParams(loader.coreBox);
-        anim.flyTo({ position, target, up: new THREE.Vector3(0, 0, 1), duration: 500 });
-      };
-      frame();
-    }).catch(console.error);
+          const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
+          if (moved) return;
+          const { position, target } = sm.fitParams(loader.coreBox);
+          anim.flyTo({ position, target, up: new THREE.Vector3(0, 0, 1), duration: 500 });
+        };
+        frame();
+      }).catch((err: unknown) => {
+        if (disposed) return;
+        // The overlay below offers the retry; the host hears it too.
+        console.error(err);
+        setLoadError(err);
+        config.onLoadError?.(err);
+      });
+    };
+    retryLoadRef.current = () => { setLoadError(null); load(); };
+    load();
 
     return () => {
       disposed = true;
@@ -318,12 +344,15 @@ export function Viewport({ className }: ViewportProps) {
       loader.setPointSize(pointSize);
       setPointBudget(budget);
       setContextLost(false);
+      // The scan is back: whatever failed before (a first load) is over.
+      setLoadError(null);
+      setLoaded(true);
     } catch (err) {
       console.error(err);
     } finally {
       setRecovering(false);
     }
-  }, [pointBudget, colorMode, pointSize, setPointBudget]);
+  }, [pointBudget, colorMode, pointSize, setPointBudget, setLoaded]);
 
   // Rebuild markers when cameras load.
   useEffect(() => {
@@ -813,6 +842,22 @@ export function Viewport({ className }: ViewportProps) {
           {activeTool === "measure-profile" && t.hintProfile}
           {activeTool === "measure-volume" && (volumeDragRef.current?.phase === "height" ? t.hintVolumeHeight : t.hintVolumeFootprint)}
           {activeTool === "section-box" && t.hintSectionBox}
+        </div>
+      )}
+
+      {loadError != null && !contextLost && (
+        <div
+          data-pcv-load-error
+          role="alert"
+          className="absolute inset-0 z-10 flex items-center justify-center p-4 bg-[hsl(var(--background)/0.85)]"
+        >
+          <div className="max-w-sm rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-center text-[hsl(var(--card-foreground))] shadow-lg">
+            <p className="text-sm font-medium">{t.loadErrorTitle}</p>
+            <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">{t.loadErrorBody}</p>
+            <Button className="mt-3" size="sm" onClick={() => retryLoadRef.current?.()}>
+              {t.loadErrorRetry}
+            </Button>
+          </div>
         </div>
       )}
 

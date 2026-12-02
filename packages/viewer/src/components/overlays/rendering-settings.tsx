@@ -274,7 +274,7 @@ export function RenderingSettings({ open, onClose }: RenderingSettingsProps) {
           <button onClick={toggleTheme}
             className="w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors">
             {resolvedTheme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
-            <span className="text-[11px]">{resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark}</span>
+            <span className="text-xs">{resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark}</span>
           </button>
         </Section>
       </div>

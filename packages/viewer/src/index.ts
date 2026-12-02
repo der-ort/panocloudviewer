@@ -6,6 +6,8 @@ export * from "@der-ort/pano-cloud-viewer-core";
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export { PanoCloudViewer, usePcvRoot } from "./components/pano-cloud-viewer";
+export { useFullscreen } from "./components/fullscreen";
+export type { FullscreenState, FullscreenTarget } from "./components/fullscreen";
 export type { PanoCloudViewerProps } from "./components/pano-cloud-viewer";
 
 // ─── Version / build identity ─────────────────────────────────────────────────
@@ -19,9 +21,10 @@ export { DataProvider, useData } from "./providers/data-provider";
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 export { WorkspaceLayout } from "./components/workspace-layout";
+export { StoreyRail } from "./components/storey-rail";
 
 // ─── Layouts ─────────────────────────────────────────────────────────────────
-export { MinimalLayout, WorkstationLayout, FloatingPalette, CollapsibleSidebar } from "./layouts";
+export { MinimalLayout, ViewLayout, WorkstationLayout, FloatingPalette, CollapsibleSidebar } from "./layouts";
 
 // ─── Viewport ─────────────────────────────────────────────────────────────────
 export { Viewport } from "./components/viewport";
@@ -66,6 +69,8 @@ export type { DraggableState, UseDraggableOptions } from "./hooks/use-draggable"
 // ─── Utils ────────────────────────────────────────────────────────────────────
 // Formatting helpers come from the core wildcard above; cn() is UI-only.
 export { cn } from "./lib/utils";
+export { applyScene } from "./lib/apply-scene";
+export type { SceneTarget, SceneState } from "./lib/apply-scene";
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 export { LocaleProvider, useLocale } from "./i18n/locale-context";

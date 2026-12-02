@@ -49,13 +49,23 @@ The component fills its container — give the container an explicit size.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `source` | `PointCloudSource` | required | Data source (S3, Electron, or local) |
-| `theme` | `"dark" \| "light"` | `"dark"` | Initial color theme |
+| `theme` | `"dark" \| "light"` | stored choice, else `"dark"` | Colour theme. When given it wins on mount over the in-viewer toggle's stored choice (`localStorage["pcv-theme"]`), and the viewer follows when it changes. |
 | `className` | `string` | `undefined` | Extra CSS class on the root `<div>` |
 | `locale` | `ViewerLocale` | `de` | UI language / string overrides. German is the default. Numbers are written with `Intl.NumberFormat` in the locale's `numberLocale` (`"de-DE"`: `1.234,56 m`; `"en-US"`: `1,234.56 m`), and coordinates separate their axes with `;` (`X: 1,23; Y: 4,56; Z: 7,89`) because the comma is the German decimal separator. |
-| `uiMode` | `UiMode` (`"professional" \| "lite"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles). |
+| `uiMode` | `UiMode` (`"professional" \| "lite" \| "view"`) | `"professional"` | UI complexity. `"professional"` = full toolset; `"lite"` = beginner set (nav modes, basic measurements, panorama/minimap/theme toggles); `"view"` = `ViewLayout` (viewport, panorama markers, display settings, fullscreen — no measure, clip or export) when no `children` are given. |
 | `panoEngine` | `PanoEngine` (`"photo-sphere-viewer" \| "pannellum"`) | `"photo-sphere-viewer"` | Which 360° engine renders the panorama overlay. Both load lazily from CDN. Switchable at runtime via `useViewer().setPanoEngine`. |
 | `showPanoEngineSwitch` | `boolean` | `false` | Show the Pannellum / PSV switch in the panorama header. A developer tool: keep it off for customers. |
 | `uiScale` | `number` | `1` | Scales the UI **chrome only** (toolbars, tool-rail, sidebar, floating palettes, dialogs) via a `--pcv-scale` CSS variable + `zoom`. The 3D viewport/canvas stays at full resolution. Use e.g. `1.25` to enlarge controls on large displays. |
+| `initialView` | `ViewerView` (`{ position: [x,y,z]; target: [x,y,z]; up?: [x,y,z] }`) | `undefined` | Where the camera opens, in the cloud's own coordinates (Z up; `up` defaults to `[0,0,1]`). Set before each load (a retry after a failed load too) and kept by it (`loader.load(path, budget, { keepView: true })`), so neither the load's fit nor the auto-frame flight overrides it. Read once, at mount. |
+| `storeys` | `StoreysConfig` (`{ storeys: { index: number; elevation: number; name?: string }[]; offsetAbove?: number }`) | `undefined` | The scan's storeys (`elevation` = finished-floor z in the cloud's own coordinates). The packaged layouts show a storey rail at the start edge; a storey cuts the cloud from 0.3 m (`CUT_BELOW`) under its floor to `offsetAbove` (default 1 m) over it with a clip box named `"storey-cut"`, the whole-building button removes that box only, and the camera does not move. Validated with `validateStoreys` (the platform's `storeys.json` rules: 1–60 storeys, integer index −20…200 used once, elevations rising, name 1–80 chars, `offsetAbove` 0–10); invalid storeys show no rail and a console warning. The rail's buttons are 44 px; a storey is shown pressed only while its `"storey-cut"` box exists, so a scene restore (`applyScene`, which clears the boxes) releases it. Compared by value: an inline literal does not re-cut on re-render. **Caveat:** the cut sets every clip box to "keep inside" — potree has one clip mode for all boxes. |
+| `storeyActions` | `ReactNode` | `undefined` | Extra actions at the end of the storey rail, e.g. the host's own "edit storeys" button. With these the rail shows even without storeys. |
+| `panoramas` | `boolean` | `true` | Panorama features. `false` reads no `cameras.json`, so no marker, panorama tab or marker toggle appears (a tier without panoramas). Sets `ViewerConfig.enablePanoramas`; with your own providers pass `enablePanoramas={false}` to `<DataProvider>`. |
+| `fullscreenTarget` | `"viewer" \| "document"` | `"viewer"` | What the fullscreen button (WorkspaceLayout's toolbar, MinimalLayout's bar) puts in fullscreen: the `.pcv` root — where the viewer's own dialogs portal, so they stay visible — or the whole page, for a host whose dialogs portal to `<body>`. The root also fills the window while on, so where the browser has no fullscreen (iPhone) or refuses it, filling the window remains. Esc ends it. `useFullscreen()` returns `{ full, toggle }` (null outside `<PanoCloudViewer>`) for a custom button. |
+| `showFullscreen` | `boolean` | `true` | Draw the fullscreen toggle in WorkspaceLayout, MinimalLayout and ViewLayout. A host with its own button passes `false`; `useFullscreen()` still works. |
+| `onFullscreenChange` | `(full: boolean) => void` | `undefined` | Called when fullscreen turns on or off, Esc included (also in the fill-the-window fallback, where the viewer listens for Esc itself). With `fullscreenTarget="document"`, unmounting the viewer leaves fullscreen. |
+| `onLoadError` | `(error: unknown) => void` | `undefined` | The scan failed to load (network, a missing `metadata.json`, a bad file). The viewport shows a localised error with a "Try again" button either way (`[data-pcv-load-error]`, `role="alert"`, strings `viewport.loadErrorTitle/Body/Retry`); this is for the host's own reporting. |
+| `assetBase` | `string` | jsDelivr | Serve the panorama engines and the MP4 muxer from the host — an absolute URL or a root-relative path, e.g. `"/vendor"` (`""` warns once and keeps the CDN) — in this layout (`ASSET_PATHS`): `pannellum/pannellum.js`, `pannellum/pannellum.css`, `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with three inlined — what jsDelivr's `+esm` serves), `psv/core.css`, `mp4-muxer.mjs`. Module-wide; without `<PanoCloudViewer>` call `setAssetBase(base)` from the package. Set it before the first panorama opens. |
+| `onMeasurementChange` | `(measurements: Measurement[]) => void` | `undefined` | Measurements were created, renamed or removed: the whole list. Several parties can listen at once (this, the panels, `measurementManager.addChangeListener`); a host that still assigns `measurementManager.onChange` silences none of them. |
 | `components` | `Partial<ViewerComponents>` | `undefined` | Override any of the default shadcn-style UI primitives (Dialog, Button, …). Shallow-merged over the built-in defaults. |
 | `children` | `(viewport: ReactNode) => ReactNode` | `undefined` | Custom UI render prop — replaces default `WorkspaceLayout`. Receives the Suspense-wrapped `<Viewport>` element. |
 
@@ -109,10 +119,16 @@ interface ViewerConfig {
   panoEngine?: PanoEngine;
   /** Show the Pannellum / PSV switch in the panorama header (default false). */
   showPanoEngineSwitch?: boolean;
+  /** Camera pose at mount; the auto-frame keeps out of it */
+  initialView?: ViewerView;
+  /** Storeys for the storey rail */
+  storeys?: StoreysConfig;
+  /** The scan failed to load; the viewport also shows an error with a retry */
+  onLoadError?: (error: unknown) => void;
 }
 ```
 
-> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine` and `showPanoEngineSwitch` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
+> **Note:** `<PanoCloudViewer>` only forwards `source`, `uiMode`, `panoEngine`, `showPanoEngineSwitch`, `initialView`, `storeys`, `onLoadError` and `onMeasurementChange` into the `ViewerConfig` it builds. The remaining fields (`pointBudget`, `showMinimap`, `onCameraSelect`, `displaySettings`, …) are honoured when you construct a `ViewerConfig` yourself and pass it to `<ViewerProvider>`.
 
 ---
 
@@ -135,6 +151,63 @@ import { WorkspaceLayout } from '@der-ort/pano-cloud-viewer';
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `className` | `string` | `undefined` | Extra CSS class on the root flex container |
+
+### `<ViewLayout>`
+
+`uiMode="view"`: look and adjust, don't measure. The bare viewport with a cluster at the top end — panorama marker toggle, the Settings panel (`RenderingSettings`), fullscreen — and the storey rail when `storeys` are given. No measure, clip or export tools. `<PanoCloudViewer uiMode="view">` renders it when no `children` are given; with children, use it yourself:
+
+```tsx
+import { ViewLayout } from '@der-ort/pano-cloud-viewer';
+
+<PanoCloudViewer source={source} uiMode="view">
+  {(viewport) => <ViewLayout viewport={viewport} />}
+</PanoCloudViewer>
+```
+
+### `<StoreyRail>`
+
+The storey rail the packaged layouts draw at their start edge; use it in your own layout the same way. Reads `config.storeys` and the `storeyActions` of `<PanoCloudViewer>`; renders nothing before the scan has loaded, or without valid storeys and actions.
+
+```tsx
+import { StoreyRail } from '@der-ort/pano-cloud-viewer';
+
+<PanoCloudViewer source={source} storeys={storeys} storeyActions={<MyEditButton />}>
+  {(viewport) => (
+    <div className="relative w-full h-full">
+      {viewport}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2"><StoreyRail /></div>
+    </div>
+  )}
+</PanoCloudViewer>
+```
+
+| Prop | Type | Description |
+|---|---|---|
+| `className` | `string` | Extra class on the rail. |
+
+One 44 px button per storey (top storey on top), one for the whole building, then the host's actions. A storey calls `cutToStorey`; it shows pressed only while its `"storey-cut"` box exists.
+
+### `useFullscreen()`
+
+```tsx
+import { useFullscreen } from '@der-ort/pano-cloud-viewer';
+
+function MyFullscreenButton() {
+  const fs = useFullscreen(); // null outside <PanoCloudViewer>
+  if (!fs) return null;
+  return <button aria-pressed={fs.full} onClick={fs.toggle}>Fullscreen</button>;
+}
+```
+
+`FullscreenState`:
+
+| Field | Type | Description |
+|---|---|---|
+| `full` | `boolean` | Fullscreen (or filling the window, where the browser has none) is on. |
+| `toggle` | `() => void` | Turns it on (fullscreening `fullscreenTarget`) or off. |
+| `show` | `boolean` | The `showFullscreen` prop: whether the packaged layouts draw their own toggle. |
+
+`FullscreenTarget` is `"viewer" | "document"`.
 
 ### `<MinimalLayout>`
 
@@ -756,6 +829,7 @@ Interactive 3D measurement tool.
 |---|---|---|
 | `activeMeasurement` | `Measurement \| null` | In-progress measurement, if any |
 | `onChange` | `(measurements: Measurement[]) => void` | Called after any mutation |
+| `addChangeListener` | `(listener) => () => void` | Hear every change beside `onChange`; returns the unsubscribe. The Viewport feeds the panels and `onMeasurementChange` this way, so a host that assigns `onChange` silences neither. |
 
 ### `MinimapRenderer`
 
@@ -804,6 +878,30 @@ captureScene(
 ): Omit<ViewerScene, "id" | "createdAt">
 ```
 Assembles a `ViewerScene` payload from current viewer state. Pass the result to `presentationManager.addScene()`.
+
+**`applyScene()` — the inverse:**
+```typescript
+import { applyScene, useViewer } from '@der-ort/pano-cloud-viewer';
+
+const viewer = useViewer();
+await applyScene(viewer, scene); // scene: { camera, clipBoxes, colorMode, pointSize, pointBudget }
+```
+Flies the camera to the scene (its `up` included), replaces every clip box with the scene's, and sets colour mode, point size and budget on the loader and in the viewer state. The Scenes panel's restore button runs the same function. Call it once `useViewer().loaded` is true.
+
+### Storeys (core)
+
+```typescript
+import { cutToStorey, cutRange, validateStoreys, CUT_BELOW, DEFAULT_OFFSET_ABOVE, STOREY_CUT_NAME } from '@der-ort/pano-cloud-viewer';
+
+cutToStorey(clipManager, loader.worldBox, elevation, offsetAbove); // elevation null removes the cut
+cutRange(elevation, offsetAbove);   // [elevation - CUT_BELOW, elevation + max(0, offsetAbove)]
+validateStoreys(value);             // { ok: true, value } | { ok: false, issues: string[] }
+```
+
+- `cutToStorey(clipManager, worldBox, elevation | null, offsetAbove = 1)`: removes only the box named `STOREY_CUT_NAME` (`"storey-cut"`), then — unless `elevation` is null — adds a box over `worldBox` padded 1 m in x/y and `cutRange` in z, sets every box to `"outside"` (potree has one clip mode for all boxes) and enables clipping. The camera does not move.
+- `CUT_BELOW` = 0.3 m, `DEFAULT_OFFSET_ABOVE` = 1 m.
+- `validateStoreys`: the platform's `storeys.json` rules — 1–60 storeys, integer `index` −20…200 used once, finite `elevation` rising storey by storey, optional `name` 1–80 characters after trimming, `offsetAbove` 0–10 (missing → 1; `null` is an error).
+- Types: `Storey`, `StoreysConfig`, `StoreysResult`.
 
 ### `AxisWidget`
 

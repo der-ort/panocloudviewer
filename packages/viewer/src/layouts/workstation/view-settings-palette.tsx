@@ -4,6 +4,7 @@ import React from "react";
 import { Eye, Camera, Map, Orbit, Rotate3d, Box, Square } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { FloatingPalette } from "./floating-palette";
 
@@ -33,12 +34,13 @@ function ModeBtn({ icon, label, active, onClick }: { icon: React.ReactNode; labe
 
 export function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale().toolbar;
   const tp = useLocale().palettes;
 
   return (
     <FloatingPalette title={tp.view} icon={<Eye size={12} />} defaultCollapsed>
-      <ToggleRow icon={<Camera size={13} />} label={t.panoramas} active={showMarkers} onClick={() => setShowMarkers(!showMarkers)} />
+      {hasPanoramas && <ToggleRow icon={<Camera size={13} />} label={t.panoramas} active={showMarkers} onClick={() => setShowMarkers(!showMarkers)} />}
 
       <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1">{tp.navigation}</p>
       <div className="flex gap-1">

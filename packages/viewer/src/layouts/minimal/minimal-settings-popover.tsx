@@ -4,6 +4,7 @@ import React from "react";
 import { Camera, Ruler } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
+import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { ToggleRow } from "../../ui/toggle-row";
 import { PCV_VERSION, PCV_BUILD } from "../../version";
@@ -21,6 +22,7 @@ const COLOR_MODES: { value: ColorMode; label: "colorRgb" | "colorElevation" | "c
 ];
 
 export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps) {
+  const hasPanoramas = useData().cameras.length > 0;
   const {
     showMarkers,
     setShowMarkers,
@@ -50,12 +52,14 @@ export function MinimalSettingsPopover({ onClose }: MinimalSettingsPopoverProps)
         </p>
 
         <div className="space-y-0.5">
-          <ToggleRow
-            icon={<Camera size={14} />}
-            label={t.panoramas}
-            active={showMarkers}
-            onToggle={() => setShowMarkers(!showMarkers)}
-          />
+          {hasPanoramas && (
+            <ToggleRow
+              icon={<Camera size={14} />}
+              label={t.panoramas}
+              active={showMarkers}
+              onToggle={() => setShowMarkers(!showMarkers)}
+            />
+          )}
           <ToggleRow
             icon={<Ruler size={14} />}
             label={locale.sidebar.tabMeasurements}

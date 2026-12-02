@@ -3,7 +3,7 @@
 var THREE5 = require('three');
 var OrbitControls_js = require('three/examples/jsm/controls/OrbitControls.js');
 var ViewHelper_js = require('three/examples/jsm/helpers/ViewHelper.js');
-var React26 = require('react');
+var React29 = require('react');
 var jsxRuntime = require('react/jsx-runtime');
 var clsx = require('clsx');
 var tailwindMerge = require('tailwind-merge');
@@ -39,7 +39,7 @@ function _interopNamespace(e) {
 }
 
 var THREE5__namespace = /*#__PURE__*/_interopNamespace(THREE5);
-var React26__default = /*#__PURE__*/_interopDefault(React26);
+var React29__default = /*#__PURE__*/_interopDefault(React29);
 var SliderPrimitive__namespace = /*#__PURE__*/_interopNamespace(SliderPrimitive);
 var DialogPrimitive__namespace = /*#__PURE__*/_interopNamespace(DialogPrimitive);
 var TabsPrimitive__namespace = /*#__PURE__*/_interopNamespace(TabsPrimitive);
@@ -179,10 +179,20 @@ function newellVector(pts) {
   });
   return n3;
 }
+function setAssetBase(next) {
+  if (next === "" && !warnedEmpty) {
+    warnedEmpty = true;
+    console.warn("[pano-cloud-viewer] assetBase is empty: loading the panorama engines from the CDN");
+  }
+  base = next ? next.replace(/\/+$/, "") : null;
+}
+function assetUrl(name) {
+  return base === null ? CDN[name] : `${base}/${exports.ASSET_PATHS[name]}`;
+}
 function loadMp4Muxer() {
   if (!_muxerPromise) {
     const runtimeImport2 = new Function("u", "return import(u)");
-    _muxerPromise = runtimeImport2("https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm");
+    _muxerPromise = runtimeImport2(assetUrl("mp4Muxer"));
   }
   return _muxerPromise;
 }
@@ -239,7 +249,48 @@ function createAdapter(source) {
       return new exports.S3SourceAdapter(source.basePath);
   }
 }
-exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0;
+function cutRange(elevation, offsetAbove) {
+  return [elevation - exports.CUT_BELOW, elevation + Math.max(0, offsetAbove)];
+}
+function cutToStorey(clipManager, worldBox, elevation, offsetAbove = exports.DEFAULT_OFFSET_ABOVE) {
+  for (const entry of clipManager.getBoxes()) if (entry.name === exports.STOREY_CUT_NAME) clipManager.removeBox(entry.id);
+  if (elevation === null) return;
+  const [zMin, zMax] = cutRange(elevation, offsetAbove);
+  clipManager.addBox(
+    new THREE5__namespace.Box3(
+      new THREE5__namespace.Vector3(worldBox.min.x - 1, worldBox.min.y - 1, zMin),
+      new THREE5__namespace.Vector3(worldBox.max.x + 1, worldBox.max.y + 1, zMax)
+    ),
+    exports.STOREY_CUT_NAME
+  );
+  clipManager.setModeAll("outside");
+  clipManager.setEnabled(true);
+}
+function validateStoreys(input) {
+  const issues = [];
+  const doc = input;
+  if (typeof doc !== "object" || doc === null || !Array.isArray(doc.storeys)) {
+    return { ok: false, issues: ["storeys: expected an array"] };
+  }
+  const offsetAbove = doc.offsetAbove === void 0 ? exports.DEFAULT_OFFSET_ABOVE : doc.offsetAbove;
+  if (typeof offsetAbove !== "number" || !(offsetAbove >= 0 && offsetAbove <= 10)) issues.push("offsetAbove: 0 to 10");
+  if (doc.storeys.length < 1 || doc.storeys.length > 60) issues.push("storeys: 1 to 60");
+  const seen = /* @__PURE__ */ new Set();
+  const storeys = doc.storeys.map((s, i) => {
+    const at = `storeys[${i}]`;
+    if (!Number.isInteger(s?.index) || s.index < -20 || s.index > 200) issues.push(`${at}.index: an integer from -20 to 200`);
+    else if (seen.has(s.index)) issues.push(`${at}.index: ${s.index} is used twice`);
+    seen.add(s?.index);
+    if (typeof s?.elevation !== "number" || !Number.isFinite(s.elevation)) issues.push(`${at}.elevation: a finite number`);
+    else if (i > 0 && s.elevation <= doc.storeys[i - 1].elevation) issues.push(`${at}.elevation: storeys must rise with their elevation`);
+    if (s?.name === void 0) return { index: s?.index, elevation: s?.elevation };
+    const name = typeof s.name === "string" ? s.name.trim() : "";
+    if (name.length < 1 || name.length > 80) issues.push(`${at}.name: 1 to 80 characters`);
+    return { index: s.index, elevation: s.elevation, name };
+  });
+  return issues.length ? { ok: false, issues } : { ok: true, value: { storeys, offsetAbove } };
+}
+exports.SceneManager = void 0; exports.PointCloudLoader = void 0; var EASINGS; exports.CameraAnimator = void 0; exports.DISPLAY_PRESETS = void 0; var MARKER_COLOR_DEFAULT, MARKER_COLOR_HOVER, MARKER_COLOR_SELECTED, PIN_SCREEN_FRACTION, GHOST_OPACITY_FACTOR, MAX_LABELS, MIN_PICK_RADIUS_PX; exports.MarkerManager = void 0; exports.DEFAULT_NUMBER_LOCALE = void 0; var formatters, _idCounter, COLORS, FLOOR_NZ; exports.MeasurementManager = void 0; var PANNELLUM, PSV, CDN; exports.ASSET_PATHS = void 0; var base, warnedEmpty, VIEW_DIRECTIONS, _muxerPromise; exports.ExportManager = void 0; var ARROW_PX, AXIS_COLOR, HANDLE_HOVER_COLOR, HANDLE_DRAG_COLOR, FaceHandleController, RING_RADIUS_PX, RING_COLOR, RING_HOVER_COLOR, RING_DRAG_COLOR, RotationRingController, _nextId; exports.ClipManager = void 0; exports.AxisGizmo = void 0; var AXIS_DIR; exports.MagnifierRenderer = void 0; var MAX_SCENES, _nextId2; exports.PresentationManager = void 0; exports.S3SourceAdapter = void 0; exports.ElectronSourceAdapter = void 0; exports.DEFAULT_OFFSET_ABOVE = void 0; exports.CUT_BELOW = void 0; exports.STOREY_CUT_NAME = void 0;
 var init_dist = __esm({
   "../core/dist/index.js"() {
     exports.SceneManager = class _SceneManager {
@@ -691,10 +742,13 @@ var init_dist = __esm({
        *                    {@link PointCloudLoader.calcOptimalBudget} — no fixed cap.
        *
        * Frames the camera on the scan unless the camera moved while it loaded
-       * (see {@link keptView}). Resets point size and colour to the defaults;
-       * apply a saved display state after the promise resolves.
+       * (see {@link keptView}), or `options.keepView` says the current view is
+       * the one to keep (a host's opening view, set before the call — e.g. on a
+       * retry, where the camera already sits there and so does not "move").
+       * Resets point size and colour to the defaults; apply a saved display state
+       * after the promise resolves.
        */
-      async load(metadataPath = "metadata.json", pointBudget) {
+      async load(metadataPath = "metadata.json", pointBudget, options) {
         const camera = this.sceneManager.camera;
         const target = this.sceneManager.controls.target;
         const before = { position: camera.position.clone(), target: target.clone() };
@@ -758,7 +812,7 @@ var init_dist = __esm({
           worldBox.setFromObject(pointCloud);
         }
         this.worldBox = worldBox.clone();
-        this.keptView = camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
+        this.keptView = !!options?.keepView || camera.position.distanceTo(before.position) > 1e-3 || target.distanceTo(before.target) > 1e-3;
         if (!worldBox.isEmpty()) {
           if (!this.keptView) this.sceneManager.fitToBox(worldBox);
           const zMin = worldBox.min.z;
@@ -1422,7 +1476,24 @@ var init_dist = __esm({
       group;
       measurements = /* @__PURE__ */ new Map();
       _displaySettings = exports.DISPLAY_PRESETS.standard;
+      /**
+       * One listener, assigned. Kept for hosts that set it; the viewer itself and
+       * anything else that should not be overwritten use {@link addChangeListener}.
+       */
       onChange;
+      listeners = /* @__PURE__ */ new Set();
+      /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+      addChangeListener(listener) {
+        this.listeners.add(listener);
+        return () => {
+          this.listeners.delete(listener);
+        };
+      }
+      emit() {
+        const list = this.getAll();
+        this.onChange?.(list);
+        for (const listener of this.listeners) listener(list);
+      }
       // Active drawing state
       activeMeasurement = null;
       /** BCP 47 language the labels write numbers in (the viewer sets it from its locale). */
@@ -1539,7 +1610,7 @@ var init_dist = __esm({
         m.value = this.compute(m);
         const objects = this.buildObjects(m);
         this.measurements.set(m.id, { data: m, objects });
-        this.onChange?.(this.getAll());
+        this.emit();
         return m;
       }
       // ─── Snap Preview ───────────────────────────────────────────────────────────
@@ -1737,7 +1808,7 @@ var init_dist = __esm({
         };
         const objects = this.buildVolumeBoxObjects(m, box);
         this.measurements.set(m.id, { data: m, objects });
-        this.onChange?.(this.getAll());
+        this.emit();
         return m;
       }
       buildVolumeBoxObjects(m, box) {
@@ -2097,14 +2168,14 @@ var init_dist = __esm({
         const entry = this.measurements.get(id);
         if (!entry) return;
         entry.data.label = name;
-        this.onChange?.(this.getAll());
+        this.emit();
       }
       remove(id) {
         const entry = this.measurements.get(id);
         if (!entry) return;
         this._disposeObjects(entry.objects);
         this.measurements.delete(id);
-        this.onChange?.(this.getAll());
+        this.emit();
       }
       clearAll() {
         for (const id of this.measurements.keys()) this.remove(id);
@@ -2118,6 +2189,7 @@ var init_dist = __esm({
        */
       dispose() {
         this.onChange = void 0;
+        this.listeners.clear();
         this.clearAll();
         this.clearPreview();
         this.clearSnap();
@@ -2128,6 +2200,25 @@ var init_dist = __esm({
         this.scene.remove(this.group);
       }
     };
+    PANNELLUM = "https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build";
+    PSV = "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5";
+    CDN = {
+      pannellumJs: `${PANNELLUM}/pannellum.js`,
+      pannellumCss: `${PANNELLUM}/pannellum.css`,
+      /** jsDelivr's `+esm` build inlines PSV's own three, so it never meets the viewer's. */
+      psvEsm: `${PSV}/+esm`,
+      psvCss: `${PSV}/index.css`,
+      mp4Muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm"
+    };
+    exports.ASSET_PATHS = {
+      pannellumJs: "pannellum/pannellum.js",
+      pannellumCss: "pannellum/pannellum.css",
+      psvEsm: "psv/core.mjs",
+      psvCss: "psv/core.css",
+      mp4Muxer: "mp4-muxer.mjs"
+    };
+    base = null;
+    warnedEmpty = false;
     VIEW_DIRECTIONS = {
       top: { pos: new THREE5__namespace.Vector3(0, 0, 1), up: new THREE5__namespace.Vector3(0, 1, 0) },
       front: { pos: new THREE5__namespace.Vector3(0, -1, 0), up: new THREE5__namespace.Vector3(0, 0, 1) },
@@ -3754,71 +3845,74 @@ var init_dist = __esm({
         return win.electronFS.readdir(this.basePath + path);
       }
     };
+    exports.DEFAULT_OFFSET_ABOVE = 1;
+    exports.CUT_BELOW = 0.3;
+    exports.STOREY_CUT_NAME = "storey-cut";
   }
 });
 function useViewer() {
-  const ctx = React26.useContext(ViewerContext);
+  const ctx = React29.useContext(ViewerContext);
   if (!ctx) throw new Error("useViewer must be used inside <ViewerProvider>");
   return ctx;
 }
 function useFps() {
   const { subscribeFps, getFps } = useViewer();
-  return React26.useSyncExternalStore(subscribeFps, getFps, getFps);
+  return React29.useSyncExternalStore(subscribeFps, getFps, getFps);
 }
 function ViewerProvider({ config, children }) {
-  const [sceneManager, _setSceneManager] = React26.useState(null);
-  const [loader, _setLoader] = React26.useState(null);
-  const [measurementManager, _setMeasurementManager] = React26.useState(null);
-  const [markerManager, _setMarkerManager] = React26.useState(null);
-  const [cameraAnimator, _setCameraAnimator] = React26.useState(null);
-  const [exporter, _setExporter] = React26.useState(null);
-  const [clipManager, _setClipManager] = React26.useState(null);
-  const [loaded, setLoaded] = React26.useState(false);
-  const [activeTool, setActiveTool] = React26.useState("none");
-  const [pointBudget, setPointBudget] = React26.useState(config.pointBudget ?? 2e6);
-  const [pointSize, setPointSize] = React26.useState(0.1);
-  const fpsRef = React26.useRef(0);
-  const fpsListeners = React26.useRef(/* @__PURE__ */ new Set());
-  const setFps = React26.useCallback((v) => {
+  const [sceneManager, _setSceneManager] = React29.useState(null);
+  const [loader, _setLoader] = React29.useState(null);
+  const [measurementManager, _setMeasurementManager] = React29.useState(null);
+  const [markerManager, _setMarkerManager] = React29.useState(null);
+  const [cameraAnimator, _setCameraAnimator] = React29.useState(null);
+  const [exporter, _setExporter] = React29.useState(null);
+  const [clipManager, _setClipManager] = React29.useState(null);
+  const [loaded, setLoaded] = React29.useState(false);
+  const [activeTool, setActiveTool] = React29.useState("none");
+  const [pointBudget, setPointBudget] = React29.useState(config.pointBudget ?? 2e6);
+  const [pointSize, setPointSize] = React29.useState(0.1);
+  const fpsRef = React29.useRef(0);
+  const fpsListeners = React29.useRef(/* @__PURE__ */ new Set());
+  const setFps = React29.useCallback((v) => {
     fpsRef.current = v;
     fpsListeners.current.forEach((l) => l());
   }, []);
-  const subscribeFps = React26.useCallback((cb) => {
+  const subscribeFps = React29.useCallback((cb) => {
     fpsListeners.current.add(cb);
     return () => {
       fpsListeners.current.delete(cb);
     };
   }, []);
-  const getFps = React26.useCallback(() => fpsRef.current, []);
-  const [measurementList, setMeasurementList] = React26.useState([]);
-  const [showMarkers, setShowMarkers] = React26.useState(true);
-  const [showMeasurements, setShowMeasurements] = React26.useState(true);
-  const [showMagnifier, setShowMagnifier] = React26.useState(false);
-  const [selectedCamera, setSelectedCamera] = React26.useState(null);
-  const [clipBoxEntries, setClipBoxEntries] = React26.useState([]);
-  const [selectedClipBoxId, setSelectedClipBoxId] = React26.useState(null);
-  const [colorMode, setColorMode] = React26.useState("rgb");
-  const [navigationMode, _setNavigationMode] = React26.useState("orbit");
-  const [projection, _setProjection] = React26.useState("perspective");
-  const [displaySettings, setDisplaySettings] = React26.useState(() => ({
+  const getFps = React29.useCallback(() => fpsRef.current, []);
+  const [measurementList, setMeasurementList] = React29.useState([]);
+  const [showMarkers, setShowMarkers] = React29.useState(true);
+  const [showMeasurements, setShowMeasurements] = React29.useState(true);
+  const [showMagnifier, setShowMagnifier] = React29.useState(false);
+  const [selectedCamera, setSelectedCamera] = React29.useState(null);
+  const [clipBoxEntries, setClipBoxEntries] = React29.useState([]);
+  const [selectedClipBoxId, setSelectedClipBoxId] = React29.useState(null);
+  const [colorMode, setColorMode] = React29.useState("rgb");
+  const [navigationMode, _setNavigationMode] = React29.useState("orbit");
+  const [projection, _setProjection] = React29.useState("perspective");
+  const [displaySettings, setDisplaySettings] = React29.useState(() => ({
     ...exports.DISPLAY_PRESETS.standard,
     ...config.displaySettings
   }));
-  const setNavigationMode = React26.useCallback((mode) => {
+  const setNavigationMode = React29.useCallback((mode) => {
     _setNavigationMode(mode);
   }, []);
-  const setProjection = React26.useCallback((mode) => {
+  const setProjection = React29.useCallback((mode) => {
     _setProjection(mode);
   }, []);
-  const setSceneManager = React26.useCallback((sm) => _setSceneManager(sm), []);
-  const setLoader = React26.useCallback((l) => _setLoader(l), []);
-  const setMeasurementManager = React26.useCallback((m) => _setMeasurementManager(m), []);
-  const setMarkerManager = React26.useCallback((m) => _setMarkerManager(m), []);
-  const setCameraAnimator = React26.useCallback((a) => _setCameraAnimator(a), []);
-  const setExporter = React26.useCallback((e) => _setExporter(e), []);
-  const setClipManager = React26.useCallback((c) => _setClipManager(c), []);
+  const setSceneManager = React29.useCallback((sm) => _setSceneManager(sm), []);
+  const setLoader = React29.useCallback((l) => _setLoader(l), []);
+  const setMeasurementManager = React29.useCallback((m) => _setMeasurementManager(m), []);
+  const setMarkerManager = React29.useCallback((m) => _setMarkerManager(m), []);
+  const setCameraAnimator = React29.useCallback((a) => _setCameraAnimator(a), []);
+  const setExporter = React29.useCallback((e) => _setExporter(e), []);
+  const setClipManager = React29.useCallback((c) => _setClipManager(c), []);
   const uiMode = config.uiMode ?? "professional";
-  const [panoEngine, setPanoEngine] = React26.useState(config.panoEngine ?? "photo-sphere-viewer");
+  const [panoEngine, setPanoEngine] = React29.useState(config.panoEngine ?? "photo-sphere-viewer");
   const value = {
     sceneManager,
     loader,
@@ -3879,28 +3973,28 @@ var init_viewer_provider = __esm({
   "src/providers/viewer-provider.tsx"() {
     "use client";
     init_dist();
-    ViewerContext = React26.createContext(null);
+    ViewerContext = React29.createContext(null);
   }
 });
 function useData() {
-  const ctx = React26.useContext(DataContext);
+  const ctx = React29.useContext(DataContext);
   if (!ctx) throw new Error("useData must be used inside <DataProvider>");
   return ctx;
 }
-function DataProvider({ adapter, children }) {
-  const [cameras, setCameras] = React26.useState([]);
-  const [metadata, setMetadata] = React26.useState(null);
-  const [loading, setLoading] = React26.useState(true);
-  const [error, setError] = React26.useState(null);
-  const [rev, setRev] = React26.useState(0);
-  React26.useEffect(() => {
+function DataProvider({ adapter, enablePanoramas = true, children }) {
+  const [cameras, setCameras] = React29.useState([]);
+  const [metadata, setMetadata] = React29.useState(null);
+  const [loading, setLoading] = React29.useState(true);
+  const [error, setError] = React29.useState(null);
+  const [rev, setRev] = React29.useState(0);
+  React29.useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
     const load = async () => {
       try {
         const [cams, meta] = await Promise.allSettled([
-          adapter.fetchJson("cameras.json"),
+          enablePanoramas ? adapter.fetchJson("cameras.json") : Promise.resolve([]),
           adapter.fetchJson("metadata.json")
         ]);
         if (cancelled) return;
@@ -3923,7 +4017,7 @@ function DataProvider({ adapter, children }) {
     return () => {
       cancelled = true;
     };
-  }, [adapter, rev]);
+  }, [adapter, rev, enablePanoramas]);
   const reload = () => setRev((r) => r + 1);
   return /* @__PURE__ */ jsxRuntime.jsx(DataContext.Provider, { value: { cameras, metadata, loading, error, reload }, children });
 }
@@ -3931,17 +4025,17 @@ var DataContext;
 var init_data_provider = __esm({
   "src/providers/data-provider.tsx"() {
     "use client";
-    DataContext = React26.createContext(null);
+    DataContext = React29.createContext(null);
   }
 });
 
 // src/i18n/types.ts
-function createLocale(base, overrides) {
-  return deepMerge(base, overrides);
+function createLocale(base2, overrides) {
+  return deepMerge(base2, overrides);
 }
-function deepMerge(base, overrides) {
-  if (typeof base !== "object" || base === null) return overrides ?? base;
-  const result = { ...base };
+function deepMerge(base2, overrides) {
+  if (typeof base2 !== "object" || base2 === null) return overrides ?? base2;
+  const result = { ...base2 };
   for (const key of Object.keys(overrides)) {
     const val = overrides[key];
     result[key] = val !== void 0 && typeof val === "object" && !Array.isArray(val) ? deepMerge(result[key], val) : val;
@@ -4136,7 +4230,12 @@ var init_en = __esm({
         contextLostReload: "Lower detail and reload",
         statusPts: (m) => `${n(m)}M pts`,
         statusBudget: (m) => `Budget: ${n(m)}M`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        loadErrorTitle: "The scan could not be loaded",
+        loadErrorBody: "The connection may have dropped or the files may be unavailable. Try again; if it keeps failing, reload the page.",
+        loadErrorRetry: "Try again",
+        fullscreen: "Fullscreen",
+        exitFullscreen: "Exit fullscreen"
       },
       renderingSettings: {
         title: "Rendering Settings",
@@ -4242,9 +4341,15 @@ var init_en = __esm({
         navigation: "Navigation",
         projection: "Projection"
       },
+      storeys: {
+        group: "Storeys",
+        jump: (index, name) => name ? `Storey ${index}: ${name}` : `Storey ${index}`,
+        whole: "Whole building"
+      },
       uiModes: {
         professional: "Professional",
         lite: "Lite",
+        view: "View",
         modeLabel: "Mode"
       },
       clipToolbar: {
@@ -4455,7 +4560,12 @@ var init_de = __esm({
         contextLostReload: "Detail verringern und neu laden",
         statusPts: (m) => `${n2(m)} Mio. Pkt.`,
         statusBudget: (m) => `Budget: ${n2(m)} Mio.`,
-        statusFps: (fps) => `${fps} fps`
+        statusFps: (fps) => `${fps} fps`,
+        loadErrorTitle: "Der Scan konnte nicht geladen werden",
+        loadErrorBody: "Vielleicht ist die Verbindung abgebrochen oder die Dateien sind nicht erreichbar. Erneut versuchen; wenn es weiter scheitert, die Seite neu laden.",
+        loadErrorRetry: "Erneut versuchen",
+        fullscreen: "Vollbild",
+        exitFullscreen: "Vollbild beenden"
       },
       renderingSettings: {
         title: "Rendereinstellungen",
@@ -4561,9 +4671,15 @@ var init_de = __esm({
         navigation: "Navigation",
         projection: "Projektion"
       },
+      storeys: {
+        group: "Geschosse",
+        jump: (index, name) => name ? `Geschoss ${index}: ${name}` : `Geschoss ${index}`,
+        whole: "Ganzes Geb\xE4ude"
+      },
       uiModes: {
         professional: "Professionell",
         lite: "Lite",
+        view: "Ansicht",
         modeLabel: "Modus"
       },
       clipToolbar: {
@@ -4589,7 +4705,7 @@ var init_de = __esm({
   }
 });
 function useLocale() {
-  return React26.useContext(LocaleContext);
+  return React29.useContext(LocaleContext);
 }
 function LocaleProvider({ locale = exports.de, children }) {
   return /* @__PURE__ */ jsxRuntime.jsx(LocaleContext.Provider, { value: locale, children });
@@ -4599,7 +4715,7 @@ var init_locale_context = __esm({
   "src/i18n/locale-context.tsx"() {
     "use client";
     init_de();
-    LocaleContext = React26.createContext(exports.de);
+    LocaleContext = React29.createContext(exports.de);
   }
 });
 function cn(...inputs) {
@@ -4645,7 +4761,7 @@ var init_button = __esm({
         }
       }
     );
-    exports.Button = React26__default.default.forwardRef(
+    exports.Button = React29__default.default.forwardRef(
       ({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
         "button",
         {
@@ -4659,11 +4775,11 @@ var init_button = __esm({
   }
 });
 function useSnapThrottle(pick) {
-  const rafRef = React26.useRef(null);
-  const ndcRef = React26.useRef(null);
-  const pickRef = React26.useRef(pick);
+  const rafRef = React29.useRef(null);
+  const ndcRef = React29.useRef(null);
+  const pickRef = React29.useRef(pick);
   pickRef.current = pick;
-  const scheduleSnap = React26.useCallback((nx, ny) => {
+  const scheduleSnap = React29.useCallback((nx, ny) => {
     ndcRef.current = { nx, ny };
     if (rafRef.current == null) {
       rafRef.current = requestAnimationFrame(() => {
@@ -4673,18 +4789,18 @@ function useSnapThrottle(pick) {
       });
     }
   }, []);
-  const resnap = React26.useCallback(() => {
+  const resnap = React29.useCallback(() => {
     const p = ndcRef.current;
     if (p) scheduleSnap(p.nx, p.ny);
   }, [scheduleSnap]);
-  const cancelSnap = React26.useCallback(() => {
+  const cancelSnap = React29.useCallback(() => {
     ndcRef.current = null;
     if (rafRef.current != null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
   }, []);
-  React26.useEffect(() => cancelSnap, [cancelSnap]);
+  React29.useEffect(() => cancelSnap, [cancelSnap]);
   return { scheduleSnap, cancelSnap, resnap };
 }
 var init_use_snap_throttle = __esm({
@@ -4699,8 +4815,8 @@ __export(viewport_exports, {
   Viewport: () => Viewport
 });
 function Viewport({ className }) {
-  const containerRef = React26.useRef(null);
-  const initialized = React26.useRef(false);
+  const containerRef = React29.useRef(null);
+  const initialized = React29.useRef(false);
   const t = useLocale().viewport;
   const numberLocale = useLocale().numberLocale;
   const {
@@ -4733,8 +4849,8 @@ function Viewport({ className }) {
     displaySettings
   } = useViewer();
   const { cameras, metadata } = useData();
-  const metaZRef = React26.useRef(null);
-  React26.useEffect(() => {
+  const metaZRef = React29.useRef(null);
+  React29.useEffect(() => {
     if (metadata) {
       metaZRef.current = {
         min: metadata.boundingBox.min[2],
@@ -4742,24 +4858,26 @@ function Viewport({ className }) {
       };
     }
   }, [metadata]);
-  const smRef = React26.useRef(null);
-  const loaderRef = React26.useRef(null);
-  const markerRef = React26.useRef(null);
-  const measureRef = React26.useRef(null);
-  React26.useEffect(() => {
+  const smRef = React29.useRef(null);
+  const loaderRef = React29.useRef(null);
+  const markerRef = React29.useRef(null);
+  const measureRef = React29.useRef(null);
+  React29.useEffect(() => {
     measureRef.current?.setNumberLocale(numberLocale);
   }, [numberLocale]);
-  const clipRef = React26.useRef(null);
-  const animRef = React26.useRef(null);
-  const axisRef = React26.useRef(null);
-  const magRef = React26.useRef(null);
-  const [contextLost, setContextLost] = React26.useState(false);
-  const [recovering, setRecovering] = React26.useState(false);
-  const clipDraftRef = React26.useRef(null);
-  const clipDownRef = React26.useRef(null);
-  const measureDownRef = React26.useRef(null);
-  const volumeDragRef = React26.useRef(null);
-  const worldUnitsPerPixel = React26.useCallback(() => {
+  const clipRef = React29.useRef(null);
+  const animRef = React29.useRef(null);
+  const axisRef = React29.useRef(null);
+  const magRef = React29.useRef(null);
+  const [contextLost, setContextLost] = React29.useState(false);
+  const [recovering, setRecovering] = React29.useState(false);
+  const [loadError, setLoadError] = React29.useState(null);
+  const retryLoadRef = React29.useRef(null);
+  const clipDraftRef = React29.useRef(null);
+  const clipDownRef = React29.useRef(null);
+  const measureDownRef = React29.useRef(null);
+  const volumeDragRef = React29.useRef(null);
+  const worldUnitsPerPixel = React29.useCallback(() => {
     const sm = smRef.current;
     if (!sm || !containerRef.current) return 0.05;
     const cam = sm.camera;
@@ -4767,7 +4885,7 @@ function Viewport({ className }) {
     const vfov = THREE5__namespace.MathUtils.degToRad(cam.fov || 60);
     return 2 * dist * Math.tan(vfov / 2) / Math.max(containerRef.current.clientHeight, 1);
   }, []);
-  const footprintSlab = React26.useCallback((a, b, baseZ) => {
+  const footprintSlab = React29.useCallback((a, b, baseZ) => {
     const diag = Math.hypot(b.x - a.x, b.y - a.y);
     const sliver = Math.max(0.5, diag * 0.05);
     return new THREE5__namespace.Box3(
@@ -4775,7 +4893,7 @@ function Viewport({ className }) {
       new THREE5__namespace.Vector3(Math.max(a.x, b.x), Math.max(a.y, b.y), baseZ + sliver)
     );
   }, []);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (!containerRef.current || initialized.current) return;
     initialized.current = true;
     const adapter = createAdapter(config.source);
@@ -4791,7 +4909,8 @@ function Viewport({ className }) {
     const loader = new exports.PointCloudLoader(sm, adapter);
     const measureMgr = new exports.MeasurementManager(sm.scene);
     measureMgr.numberLocale = numberLocale;
-    measureMgr.onChange = (list) => setMeasurementList(list);
+    measureMgr.addChangeListener((list) => setMeasurementList(list));
+    measureMgr.addChangeListener((list) => config.onMeasurementChange?.(list));
     const markerMgr = new exports.MarkerManager(sm.scene);
     const anim = new exports.CameraAnimator(sm.camera, sm.controls);
     const exporter = new exports.ExportManager(sm);
@@ -4853,34 +4972,53 @@ function Viewport({ className }) {
     sm.start();
     let frameTimer;
     let disposed = false;
-    loader.load("metadata.json", config.pointBudget).then(() => {
-      if (disposed) {
-        loader.clear();
-        return;
+    const load = () => {
+      const view = config.initialView;
+      if (view) {
+        sm.camera.position.set(...view.position);
+        sm.camera.up.set(...view.up ?? [0, 0, 1]);
+        sm.controls.target.set(...view.target);
+        sm.controls.update();
       }
-      setPointBudget(loader.appliedBudget);
-      clipMgr.applyAll();
-      const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
-      setLoaded(true);
-      if (loader.keptView) return;
-      const started = performance.now();
-      const frame = () => {
-        if (loader.coreBox.isEmpty()) {
-          if (loader.loadedPointCount < 3e5 && performance.now() - started < 4e3) {
-            frameTimer = window.setTimeout(frame, 250);
-            return;
-          }
-          const box = loader.computeCoreBox();
-          if (!box) return;
-          loader.setCoreBox(box);
+      loader.load("metadata.json", config.pointBudget, { keepView: !!view }).then(() => {
+        if (disposed) {
+          loader.clear();
+          return;
         }
-        const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
-        if (moved) return;
-        const { position, target } = sm.fitParams(loader.coreBox);
-        anim.flyTo({ position, target, up: new THREE5__namespace.Vector3(0, 0, 1), duration: 500 });
-      };
-      frame();
-    }).catch(console.error);
+        setPointBudget(loader.appliedBudget);
+        clipMgr.applyAll();
+        const opened = { position: sm.camera.position.clone(), target: sm.controls.target.clone() };
+        setLoaded(true);
+        if (loader.keptView) return;
+        const started = performance.now();
+        const frame = () => {
+          if (loader.coreBox.isEmpty()) {
+            if (loader.loadedPointCount < 3e5 && performance.now() - started < 4e3) {
+              frameTimer = window.setTimeout(frame, 250);
+              return;
+            }
+            const box = loader.computeCoreBox();
+            if (!box) return;
+            loader.setCoreBox(box);
+          }
+          const moved = sm.camera.position.distanceTo(opened.position) > 1e-3 || sm.controls.target.distanceTo(opened.target) > 1e-3;
+          if (moved) return;
+          const { position, target } = sm.fitParams(loader.coreBox);
+          anim.flyTo({ position, target, up: new THREE5__namespace.Vector3(0, 0, 1), duration: 500 });
+        };
+        frame();
+      }).catch((err) => {
+        if (disposed) return;
+        console.error(err);
+        setLoadError(err);
+        config.onLoadError?.(err);
+      });
+    };
+    retryLoadRef.current = () => {
+      setLoadError(null);
+      load();
+    };
+    load();
     return () => {
       disposed = true;
       setLoaded(false);
@@ -4900,7 +5038,7 @@ function Viewport({ className }) {
       initialized.current = false;
     };
   }, []);
-  const recover = React26.useCallback(async () => {
+  const recover = React29.useCallback(async () => {
     const sm = smRef.current;
     const loader = loaderRef.current;
     if (!sm || !loader) return;
@@ -4923,32 +5061,34 @@ function Viewport({ className }) {
       loader.setPointSize(pointSize);
       setPointBudget(budget);
       setContextLost(false);
+      setLoadError(null);
+      setLoaded(true);
     } catch (err) {
       console.error(err);
     } finally {
       setRecovering(false);
     }
-  }, [pointBudget, colorMode, pointSize, setPointBudget]);
-  React26.useEffect(() => {
+  }, [pointBudget, colorMode, pointSize, setPointBudget, setLoaded]);
+  React29.useEffect(() => {
     if (markerRef.current && cameras.length > 0) {
       const wb = loaderRef.current?.worldBox;
       markerRef.current.build(cameras, wb && !wb.isEmpty() ? wb : void 0);
       markerRef.current.setVisible(showMarkers);
     }
   }, [cameras, showMarkers]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     markerRef.current?.setVisible(showMarkers);
   }, [showMarkers]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     measureRef.current?.setVisible(showMeasurements);
   }, [showMeasurements]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     const mm = markerRef.current;
     const cm = clipRef.current;
     if (!mm) return;
     mm.applyClipFilter(cm ? (p) => cm.isPointVisible(p) : null);
   }, [clipBoxEntries]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     lastSnapRef.current = null;
     const mm = measureRef.current;
     const m = mm?.activeMeasurement;
@@ -4970,20 +5110,20 @@ function Viewport({ className }) {
       clipRef.current?.setDraft(null);
     }
   }, [activeTool]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     magRef.current?.setEnabled(showMagnifier && activeTool.startsWith("measure-"));
   }, [showMagnifier, activeTool]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     smRef.current?.setNavigationMode(navigationMode);
   }, [navigationMode]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     smRef.current?.setProjection(projection);
   }, [projection]);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     measureRef.current?.applyDisplaySettings(displaySettings);
     markerRef.current?.applyDisplaySettings(displaySettings);
   }, [displaySettings]);
-  const projectToPlaneZ = React26.useCallback((nx, ny, planeZ) => {
+  const projectToPlaneZ = React29.useCallback((nx, ny, planeZ) => {
     const sm = smRef.current;
     if (!sm) return null;
     const raycaster = new THREE5__namespace.Raycaster();
@@ -4992,7 +5132,7 @@ function Viewport({ className }) {
     const hit = new THREE5__namespace.Vector3();
     return raycaster.ray.intersectPlane(plane, hit) ? hit : null;
   }, []);
-  const pickVisiblePoint = React26.useCallback((nx, ny) => {
+  const pickVisiblePoint = React29.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
     const picked = sm.pickPoint(nx, ny);
@@ -5001,20 +5141,20 @@ function Viewport({ className }) {
     }
     return projectToPlaneZ(nx, ny, sm.controls.target.z);
   }, [projectToPlaneZ]);
-  const lastSnapRef = React26.useRef(null);
+  const lastSnapRef = React29.useRef(null);
   const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
     const hit = pickVisiblePoint(nx, ny);
     lastSnapRef.current = hit;
     if (hit) measureRef.current?.updateSnap(hit);
     else measureRef.current?.clearSnap();
   });
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     const controls = smRef.current?.controls;
     if (!controls || !activeTool.startsWith("measure-")) return;
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
-  const buildClipDraftAt = React26.useCallback((nx, ny) => {
+  const buildClipDraftAt = React29.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
     const zMid = metaZRef.current ? (metaZRef.current.min + metaZRef.current.max) / 2 : sm.controls.target.z;
@@ -5040,7 +5180,7 @@ function Viewport({ className }) {
       ny: -((e.clientY - rect.top) / rect.height) * 2 + 1
     };
   };
-  const handleDblClick = React26.useCallback((e) => {
+  const handleDblClick = React29.useCallback((e) => {
     const sm = smRef.current;
     const anim = animRef.current;
     if (!sm || !anim) return;
@@ -5049,7 +5189,7 @@ function Viewport({ className }) {
     if (!hit) return;
     anim.flyTo({ position: sm.camera.position.clone(), target: hit, duration: 600 });
   }, [projectToPlaneZ]);
-  const handleMouseDown = React26.useCallback((e) => {
+  const handleMouseDown = React29.useCallback((e) => {
     const sm = smRef.current;
     if (!sm) return;
     measureDownRef.current = { x: e.clientX, y: e.clientY };
@@ -5096,7 +5236,7 @@ function Viewport({ className }) {
     if (activeTool !== "section-box" || e.button !== 0) return;
     clipDownRef.current = { x: e.clientX, y: e.clientY };
   }, [activeTool, pickVisiblePoint]);
-  const handleMouseMove = React26.useCallback((e) => {
+  const handleMouseMove = React29.useCallback((e) => {
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
       fh.onPointerMove(e.clientX, e.clientY);
@@ -5121,14 +5261,14 @@ function Viewport({ className }) {
       } else if (vd.phase === "height" && vd.footprintBox && vd.startClientY !== void 0) {
         const deltaY = vd.startClientY - e.clientY;
         const extent = Math.max(0.1, Math.abs(deltaY) * worldUnitsPerPixel());
-        const base = vd.baseZ ?? vd.footprintBox.min.z;
+        const base2 = vd.baseZ ?? vd.footprintBox.min.z;
         const box = vd.footprintBox.clone();
         if (deltaY >= 0) {
-          box.min.z = base;
-          box.max.z = base + extent;
+          box.min.z = base2;
+          box.max.z = base2 + extent;
         } else {
-          box.min.z = base - extent;
-          box.max.z = base;
+          box.min.z = base2 - extent;
+          box.max.z = base2;
         }
         vd.footprintBox.copy(box);
         measureRef.current?.setVolumeDraft(box);
@@ -5156,7 +5296,7 @@ function Viewport({ className }) {
       markerRef.current.setHovered(markerRef.current.pick(nx, ny, smRef.current.getActiveCamera()));
     }
   }, [activeTool, showMarkers, scheduleSnap, buildClipDraftAt, footprintSlab, worldUnitsPerPixel]);
-  const handleMouseUp = React26.useCallback((e) => {
+  const handleMouseUp = React29.useCallback((e) => {
     const sm = smRef.current;
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
@@ -5175,8 +5315,8 @@ function Viewport({ className }) {
       const { nx, ny } = getNDC(e);
       const endWorld = projectToPlaneZ(nx, ny, vdUp.planeZ);
       if (endWorld) {
-        const base = vdUp.baseZ ?? vdUp.planeZ;
-        const box = footprintSlab(vdUp.startWorld, endWorld, base);
+        const base2 = vdUp.baseZ ?? vdUp.planeZ;
+        const box = footprintSlab(vdUp.startWorld, endWorld, base2);
         if (!box.isEmpty()) {
           volumeDragRef.current = {
             phase: "height",
@@ -5184,7 +5324,7 @@ function Viewport({ className }) {
             planeZ: vdUp.planeZ,
             footprintBox: box,
             startClientY: e.clientY,
-            baseZ: base
+            baseZ: base2
           };
           return;
         }
@@ -5212,7 +5352,7 @@ function Viewport({ className }) {
       return;
     }
   }, [activeTool, buildClipDraftAt, footprintSlab]);
-  const handleClick = React26.useCallback((e) => {
+  const handleClick = React29.useCallback((e) => {
     if (axisRef.current?.handleClick(e.clientX, e.clientY)) return;
     if (activeTool === "section-box") return;
     const sm = smRef.current;
@@ -5237,14 +5377,14 @@ function Viewport({ className }) {
       }
     }
   }, [activeTool, cameras, config, pickVisiblePoint, showMarkers]);
-  const handleMouseLeave = React26.useCallback(() => {
+  const handleMouseLeave = React29.useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
     measureRef.current?.clearSnap();
     magRef.current?.clearCursor();
     markerRef.current?.setHovered(-1);
   }, [cancelSnap]);
-  const handleContextMenu = React26.useCallback((e) => {
+  const handleContextMenu = React29.useCallback((e) => {
     e.preventDefault();
     if (volumeDragRef.current) {
       volumeDragRef.current = null;
@@ -5296,6 +5436,19 @@ function Viewport({ className }) {
       activeTool === "measure-volume" && (volumeDragRef.current?.phase === "height" ? t.hintVolumeHeight : t.hintVolumeFootprint),
       activeTool === "section-box" && t.hintSectionBox
     ] }),
+    loadError != null && !contextLost && /* @__PURE__ */ jsxRuntime.jsx(
+      "div",
+      {
+        "data-pcv-load-error": true,
+        role: "alert",
+        className: "absolute inset-0 z-10 flex items-center justify-center p-4 bg-[hsl(var(--background)/0.85)]",
+        children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "max-w-sm rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-center text-[hsl(var(--card-foreground))] shadow-lg", children: [
+          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-sm font-medium", children: t.loadErrorTitle }),
+          /* @__PURE__ */ jsxRuntime.jsx("p", { className: "mt-1 text-xs text-[hsl(var(--muted-foreground))]", children: t.loadErrorBody }),
+          /* @__PURE__ */ jsxRuntime.jsx(exports.Button, { className: "mt-3", size: "sm", onClick: () => retryLoadRef.current?.(), children: t.loadErrorRetry })
+        ] })
+      }
+    ),
     contextLost && /* @__PURE__ */ jsxRuntime.jsx(
       "div",
       {
@@ -5337,32 +5490,35 @@ var init_viewport = __esm({
 
 // src/index.ts
 init_dist();
-var ThemeContext = React26.createContext(null);
+var ThemeContext = React29.createContext(null);
 function useTheme() {
-  const ctx = React26.useContext(ThemeContext);
+  const ctx = React29.useContext(ThemeContext);
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 }
 function ThemeProvider({
   defaultTheme = "dark",
+  theme: hostTheme,
   storageKey = "pcv-theme",
   children
 }) {
-  const [theme, setThemeState] = React26.useState(() => {
+  const [theme, setThemeState] = React29.useState(() => {
+    if (hostTheme) return hostTheme;
     if (typeof window === "undefined") return defaultTheme;
     return localStorage.getItem(storageKey) ?? defaultTheme;
   });
-  const [, forceUpdate] = React26.useReducer((n3) => n3 + 1, 0);
-  const firstRun = React26.useRef(true);
-  React26.useEffect(() => {
+  const [, forceUpdate] = React29.useReducer((n3) => n3 + 1, 0);
+  const followed = hostTheme ?? defaultTheme;
+  const firstRun = React29.useRef(true);
+  React29.useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
       return;
     }
-    setThemeState(defaultTheme);
-  }, [defaultTheme]);
+    setThemeState(followed);
+  }, [followed]);
   const resolvedTheme = theme === "system" ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : theme;
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", forceUpdate);
@@ -5387,10 +5543,10 @@ init_viewer_provider();
 init_data_provider();
 init_locale_context();
 function useIsMobile(breakpointPx = 768) {
-  const [isMobile, setIsMobile] = React26.useState(
+  const [isMobile, setIsMobile] = React29.useState(
     () => typeof window !== "undefined" ? window.innerWidth < breakpointPx : false
   );
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
     const update = () => setIsMobile(mq.matches);
     update();
@@ -5417,7 +5573,7 @@ var PRESET_DIRS = {
 };
 function useNavigationActions() {
   const { sceneManager, cameraAnimator, loader, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
-  const flyToFrame = React26.useCallback((dir) => {
+  const flyToFrame = React29.useCallback((dir) => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (box.isEmpty()) return;
@@ -5432,8 +5588,8 @@ function useNavigationActions() {
       sceneManager.controls.update();
     }
   }, [sceneManager, loader, cameraAnimator]);
-  const fitToView = React26.useCallback(() => flyToFrame(), [flyToFrame]);
-  const flyToView = React26.useCallback((preset) => {
+  const fitToView = React29.useCallback(() => flyToFrame(), [flyToFrame]);
+  const flyToView = React29.useCallback((preset) => {
     const d = PRESET_DIRS[preset];
     flyToFrame(new THREE5__namespace.Vector3(d[0], d[1], d[2]));
   }, [flyToFrame]);
@@ -5634,7 +5790,7 @@ function DisplayControls() {
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [quality, setQuality] = React26.useState("balanced");
+  const [quality, setQuality] = React29.useState("balanced");
   const isPro = uiMode === "professional";
   const handleBudget = (e) => {
     const val = Number(e.target.value);
@@ -5728,27 +5884,27 @@ function ExportTools() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
   const pcvRoot = usePcvRoot();
-  const [open, setOpen] = React26.useState(false);
-  const [view, setView] = React26.useState("current");
-  const [scale, setScale] = React26.useState(2);
-  const [bg, setBg] = React26.useState("white");
-  const [fmt, setFmt] = React26.useState("png");
-  const [exporting, setExporting] = React26.useState(false);
-  const btnRef = React26.useRef(null);
-  const popoverRef = React26.useRef(null);
-  const [pos, setPos] = React26.useState({ top: 0, right: 0 });
-  React26.useEffect(() => {
+  const [open, setOpen] = React29.useState(false);
+  const [view, setView] = React29.useState("current");
+  const [scale, setScale] = React29.useState(2);
+  const [bg, setBg] = React29.useState("white");
+  const [fmt, setFmt] = React29.useState("png");
+  const [exporting, setExporting] = React29.useState(false);
+  const btnRef = React29.useRef(null);
+  const popoverRef = React29.useRef(null);
+  const [pos, setPos] = React29.useState({ top: 0, right: 0 });
+  React29.useEffect(() => {
     if (open && btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
       setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
     }
   }, [open]);
-  const handleClickOutside = React26.useCallback((e) => {
+  const handleClickOutside = React29.useCallback((e) => {
     if (popoverRef.current && !popoverRef.current.contains(e.target) && btnRef.current && !btnRef.current.contains(e.target)) {
       setOpen(false);
     }
   }, []);
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (open) {
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -5856,6 +6012,63 @@ function ExportTools() {
     )
   ] });
 }
+var FullscreenContext = React29.createContext(null);
+var FullscreenProvider = FullscreenContext.Provider;
+function useFullscreen() {
+  return React29.useContext(FullscreenContext);
+}
+function useFullscreenState(root, target, onChange, show = true) {
+  const [full, setFull] = React29.useState(false);
+  React29.useEffect(() => {
+    const follow = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", follow);
+    return () => document.removeEventListener("fullscreenchange", follow);
+  }, []);
+  React29.useEffect(() => {
+    if (!full) return;
+    const esc = (e) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [full]);
+  const fullRef = React29.useRef(full);
+  fullRef.current = full;
+  React29.useEffect(() => () => {
+    if (target === "document" && fullRef.current && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {
+      });
+    }
+  }, [target]);
+  const changed = React29.useRef(onChange);
+  changed.current = onChange;
+  const first = React29.useRef(true);
+  React29.useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    changed.current?.(full);
+  }, [full]);
+  const toggle = React29.useCallback(() => {
+    if (full) {
+      setFull(false);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {
+      });
+    } else {
+      setFull(true);
+      const el = target === "document" ? document.documentElement : root.current;
+      void el?.requestFullscreen?.()?.catch(() => {
+      });
+    }
+  }, [full, target, root]);
+  return { full, toggle, show };
+}
+function FullscreenIcon({ full, size = 16 }) {
+  return full ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Minimize2, { size, "aria-hidden": true }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Maximize2, { size, "aria-hidden": true });
+}
 function ToolbarSection({ label, children, className }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn("flex items-center gap-0.5 px-2 border-r border-[hsl(var(--toolbar-border))] last:border-r-0", className), children: [
     children,
@@ -5865,6 +6078,8 @@ function ToolbarSection({ label, children, className }) {
 function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
   const { uiMode } = useViewer();
   const t = useLocale().toolbar;
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
   const isPro = uiMode === "professional";
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center h-10 px-2 gap-0 select-none overflow-x-auto", children: [
     /* @__PURE__ */ jsxRuntime.jsxs(ToolbarSection, { children: [
@@ -5884,7 +6099,18 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
       )
     ] }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex-1" }),
-    /* @__PURE__ */ jsxRuntime.jsx(ToolbarSection, { children: isPro && /* @__PURE__ */ jsxRuntime.jsx(ExportTools, {}) })
+    /* @__PURE__ */ jsxRuntime.jsxs(ToolbarSection, { children: [
+      isPro && /* @__PURE__ */ jsxRuntime.jsx(ExportTools, {}),
+      fs?.show && /* @__PURE__ */ jsxRuntime.jsx(
+        ToolbarIconBtn,
+        {
+          icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full, size: 14 }),
+          active: fs.full,
+          onClick: fs.toggle,
+          title: fs.full ? tv.exitFullscreen : tv.fullscreen
+        }
+      )
+    ] })
   ] });
 }
 function ToolbarIconBtn({ icon, label, active, onClick, title }) {
@@ -5896,6 +6122,7 @@ function ToolbarIconBtn({ icon, label, active, onClick, title }) {
       onClick,
       className: cn(
         "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
       ),
       children: [
@@ -6076,7 +6303,7 @@ var CLASS_DEFS = [
 function ClassificationPanel() {
   const { loader } = useViewer();
   const t = useLocale().classificationPanel;
-  const [visible, setVisible] = React26.useState(
+  const [visible, setVisible] = React29.useState(
     Object.fromEntries(CLASS_DEFS.map((c) => [c.code, true]))
   );
   const toggle = (code) => {
@@ -6086,9 +6313,9 @@ function ClassificationPanel() {
       if (cloud?.material) {
         const mat = cloud.material;
         if (mat.classification) {
-          const THREE4 = window.THREE;
+          const THREE6 = window.THREE;
           const hexColor = CLASS_DEFS.find((c) => c.code === code)?.color ?? "#ffffff";
-          mat.classification[code] = { visible: next[code], color: THREE4 ? new THREE4.Color(hexColor) : hexColor };
+          mat.classification[code] = { visible: next[code], color: THREE6 ? new THREE6.Color(hexColor) : hexColor };
         }
       }
       return next;
@@ -6204,7 +6431,7 @@ function LayersPanel() {
   ] });
 }
 function ClassificationSection() {
-  const [open, setOpen] = React26__default.default.useState(false);
+  const [open, setOpen] = React29__default.default.useState(false);
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mt-1 border-t border-border pt-1", children: [
     /* @__PURE__ */ jsxRuntime.jsxs(
@@ -6234,9 +6461,9 @@ function PanoPanel() {
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [query, setQuery] = React26.useState("");
-  const [selected, setSelected] = React26.useState(null);
-  const filtered = React26.useMemo(() => {
+  const [query, setQuery] = React29.useState("");
+  const [selected, setSelected] = React29.useState(null);
+  const filtered = React29.useMemo(() => {
     const q = query.toLowerCase();
     return cameras.filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.index).includes(q));
   }, [cameras, query]);
@@ -6353,45 +6580,45 @@ function useClipActions() {
   const boxes = clipBoxEntries;
   const hasClipBox = boxes.length > 0;
   const clipMode = boxes.find((b) => b.visible)?.mode ?? "outside";
-  const addBox = React26.useCallback(() => {
+  const addBox = React29.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearAll = React26.useCallback(() => {
+  const clearAll = React29.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleMode = React26.useCallback(() => {
+  const toggleMode = React29.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     clipManager?.setModeAll(next);
   }, [clipManager, clipMode]);
-  const setEnabled = React26.useCallback((enabled) => {
+  const setEnabled = React29.useCallback((enabled) => {
     clipManager?.setEnabled(enabled);
   }, [clipManager]);
   const isEnabled = clipManager?.isEnabled() ?? true;
   const outlinesVisible = clipManager?.areOutlinesVisible() ?? true;
-  const setOutlinesVisible = React26.useCallback((visible) => {
+  const setOutlinesVisible = React29.useCallback((visible) => {
     clipManager?.setOutlinesVisible(visible);
   }, [clipManager]);
-  const selectBox = React26.useCallback((id) => {
+  const selectBox = React29.useCallback((id) => {
     clipManager?.selectBox(id);
   }, [clipManager]);
-  const resetRotation = React26.useCallback((id) => {
+  const resetRotation = React29.useCallback((id) => {
     clipManager?.resetRotation(id);
   }, [clipManager]);
-  const setTransformMode = React26.useCallback((_mode) => {
+  const setTransformMode = React29.useCallback((_mode) => {
     if (!clipManager) return;
     if (!clipManager.getSelectedId() && boxes[0]) clipManager.selectBox(boxes[0].id);
   }, [clipManager, boxes]);
-  const removeBox = React26.useCallback((id) => {
+  const removeBox = React29.useCallback((id) => {
     clipManager?.removeBox(id);
   }, [clipManager]);
-  const setBoxVisible = React26.useCallback((id, visible) => {
+  const setBoxVisible = React29.useCallback((id, visible) => {
     clipManager?.setBoxVisible(id, visible);
   }, [clipManager]);
-  const setModeAll = React26.useCallback((mode) => {
+  const setModeAll = React29.useCallback((mode) => {
     clipManager?.setModeAll(mode);
   }, [clipManager]);
   return {
@@ -6420,9 +6647,9 @@ init_locale_context();
 function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } = useClipActions();
   const t = useLocale().clipToolbar;
-  const [enabled, setEnabledLocal] = React26__default.default.useState(isEnabled);
-  const [outlines, setOutlinesLocal] = React26__default.default.useState(outlinesVisible);
-  React26__default.default.useEffect(() => {
+  const [enabled, setEnabledLocal] = React29__default.default.useState(isEnabled);
+  const [outlines, setOutlinesLocal] = React29__default.default.useState(outlinesVisible);
+  React29__default.default.useEffect(() => {
     setEnabledLocal(isEnabled);
     setOutlinesLocal(outlinesVisible);
   }, [isEnabled, outlinesVisible, boxes]);
@@ -6444,7 +6671,7 @@ function ClipToolbar() {
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Plus, { size: 12 }),
-              /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[11px]", children: t.addBox })
+              /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs", children: t.addBox })
             ]
           }
         ),
@@ -6461,7 +6688,7 @@ function ClipToolbar() {
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "h-px bg-muted mx-1 mb-1.5" }),
-    !hasBoxes && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "px-1 text-[11px] text-muted-foreground", children: t.empty }),
+    !hasBoxes && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "px-1 text-xs text-muted-foreground", children: t.empty }),
     hasBoxes && /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
       /* @__PURE__ */ jsxRuntime.jsx("div", { className: "px-1 mb-1.5", children: /* @__PURE__ */ jsxRuntime.jsxs(
         "button",
@@ -6657,10 +6884,10 @@ function InlineEdit({
   inputClassName,
   title
 }) {
-  const [editing, setEditing] = React26.useState(false);
-  const [draft, setDraft] = React26.useState(value);
-  const inputRef = React26.useRef(null);
-  React26.useEffect(() => {
+  const [editing, setEditing] = React29.useState(false);
+  const [draft, setDraft] = React29.useState(value);
+  const inputRef = React29.useRef(null);
+  React29.useEffect(() => {
     if (editing) inputRef.current?.select();
   }, [editing]);
   const begin = () => {
@@ -6813,47 +7040,81 @@ init_utils();
 init_viewer_provider();
 init_locale_context();
 init_dist();
+function flyToScene({ sceneManager, cameraAnimator }, camera, duration, easing) {
+  if (!sceneManager) return Promise.resolve();
+  const position = new THREE5__namespace.Vector3(...camera.position);
+  const target = new THREE5__namespace.Vector3(...camera.target);
+  const up = camera.up ? new THREE5__namespace.Vector3(...camera.up) : new THREE5__namespace.Vector3(0, 0, 1);
+  if (cameraAnimator) return cameraAnimator.flyTo({ position, target, up, duration, easing });
+  sceneManager.camera.position.copy(position);
+  sceneManager.controls.target.copy(target);
+  sceneManager.camera.up.copy(up);
+  sceneManager.controls.update();
+  return Promise.resolve();
+}
+async function applyScene(viewer, scene) {
+  const { sceneManager, clipManager, loader } = viewer;
+  if (!sceneManager) return;
+  await flyToScene(viewer, scene.camera, 600, "smooth");
+  if (clipManager) {
+    clipManager.clear();
+    for (const cb of scene.clipBoxes) {
+      const entry = clipManager.addBox(new THREE5__namespace.Box3(new THREE5__namespace.Vector3(...cb.min), new THREE5__namespace.Vector3(...cb.max)), cb.name);
+      if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
+      if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
+    }
+  }
+  if (scene.colorMode && loader) {
+    const mode = scene.colorMode;
+    await loader.setColorMode(mode);
+    viewer.setColorMode(mode);
+  }
+  if (scene.pointSize) {
+    loader?.setPointSize(scene.pointSize);
+    viewer.setPointSize(scene.pointSize);
+  }
+  if (scene.pointBudget) {
+    loader?.setPointBudget(scene.pointBudget);
+    viewer.setPointBudget(scene.pointBudget);
+  }
+}
 function ScenesPanel() {
+  const viewer = useViewer();
   const {
     sceneManager,
     cameraAnimator,
-    clipManager,
-    loader,
     exporter,
     clipBoxEntries,
     colorMode,
     pointSize,
     pointBudget,
-    setColorMode,
-    setPointSize,
-    setPointBudget,
     config
-  } = useViewer();
+  } = viewer;
   const t = useLocale().scenesPanel;
   const lang = useLocale().numberLocale;
-  const [scenes, setScenes] = React26.useState([]);
-  const [newName, setNewName] = React26.useState("");
-  const pmRef = React26.useRef(null);
-  const fileInputRef = React26.useRef(null);
-  const [showAnim, setShowAnim] = React26.useState(false);
-  const [flySec, setFlySec] = React26.useState(2);
-  const [staySec, setStaySec] = React26.useState(1);
-  const [easing, setEasing] = React26.useState("smooth");
-  const [recBg, setRecBg] = React26.useState("current");
-  const [loop, setLoop] = React26.useState(false);
-  const [playing, setPlaying] = React26.useState(false);
-  const [recording, setRecording] = React26.useState(false);
-  const [recPct, setRecPct] = React26.useState(0);
-  const stopRef = React26.useRef(false);
-  const dwellTimer = React26.useRef(null);
-  React26.useEffect(() => {
+  const [scenes, setScenes] = React29.useState([]);
+  const [newName, setNewName] = React29.useState("");
+  const pmRef = React29.useRef(null);
+  const fileInputRef = React29.useRef(null);
+  const [showAnim, setShowAnim] = React29.useState(false);
+  const [flySec, setFlySec] = React29.useState(2);
+  const [staySec, setStaySec] = React29.useState(1);
+  const [easing, setEasing] = React29.useState("smooth");
+  const [recBg, setRecBg] = React29.useState("current");
+  const [loop, setLoop] = React29.useState(false);
+  const [playing, setPlaying] = React29.useState(false);
+  const [recording, setRecording] = React29.useState(false);
+  const [recPct, setRecPct] = React29.useState(0);
+  const stopRef = React29.useRef(false);
+  const dwellTimer = React29.useRef(null);
+  React29.useEffect(() => {
     const key = config.source.type === "s3" ? config.source.baseUrl : config.source.type === "electron" ? config.source.basePath : "local";
     const pm = new exports.PresentationManager(key);
     pm.onChange = (s) => setScenes(s);
     pmRef.current = pm;
     setScenes(pm.getScenes());
   }, [config.source]);
-  React26.useEffect(() => () => {
+  React29.useEffect(() => () => {
     stopRef.current = true;
     if (dwellTimer.current != null) clearTimeout(dwellTimer.current);
     cameraAnimator?.cancel();
@@ -6874,49 +7135,7 @@ function ScenesPanel() {
     pmRef.current.addScene(scene);
     setNewName("");
   };
-  const flyToScene = (scene, durationMs, ease) => {
-    if (!sceneManager) return Promise.resolve();
-    const pos = new THREE5__namespace.Vector3(...scene.camera.position);
-    const target = new THREE5__namespace.Vector3(...scene.camera.target);
-    const up = scene.camera.up ? new THREE5__namespace.Vector3(...scene.camera.up) : new THREE5__namespace.Vector3(0, 0, 1);
-    if (cameraAnimator) {
-      return cameraAnimator.flyTo({ position: pos, target, up, duration: durationMs, easing: ease });
-    }
-    sceneManager.camera.position.copy(pos);
-    sceneManager.controls.target.copy(target);
-    sceneManager.camera.up.copy(up);
-    sceneManager.controls.update();
-    return Promise.resolve();
-  };
-  const handleRestore = async (scene) => {
-    if (!sceneManager) return;
-    await flyToScene(scene, 600, "smooth");
-    if (clipManager) {
-      clipManager.clear();
-      for (const cb of scene.clipBoxes) {
-        const box = new THREE5__namespace.Box3(
-          new THREE5__namespace.Vector3(...cb.min),
-          new THREE5__namespace.Vector3(...cb.max)
-        );
-        const entry = clipManager.addBox(box, cb.name);
-        if (cb.mode !== entry.mode) clipManager.setBoxMode(entry.id, cb.mode);
-        if (!cb.visible) clipManager.setBoxVisible(entry.id, false);
-      }
-    }
-    if (scene.colorMode && loader) {
-      const cm = scene.colorMode;
-      await loader.setColorMode(cm);
-      setColorMode(cm);
-    }
-    if (scene.pointSize) {
-      loader?.setPointSize(scene.pointSize);
-      setPointSize(scene.pointSize);
-    }
-    if (scene.pointBudget) {
-      loader?.setPointBudget(scene.pointBudget);
-      setPointBudget(scene.pointBudget);
-    }
-  };
+  const handleRestore = (scene) => applyScene(viewer, scene);
   const handleExport = () => {
     if (!pmRef.current) return;
     const json = pmRef.current.exportJSON();
@@ -6948,7 +7167,7 @@ function ScenesPanel() {
   const runOnce = async () => {
     for (const s of scenes) {
       if (stopRef.current) return;
-      await flyToScene(s, flySec * 1e3, easing);
+      await flyToScene(viewer, s.camera, flySec * 1e3, easing);
       if (stopRef.current) return;
       if (staySec > 0) await sleep(staySec * 1e3);
     }
@@ -7106,8 +7325,8 @@ function ScenesPanel() {
               onSave: (name) => pmRef.current?.renameScene(scene.id, name),
               activateOn: "dblclick",
               title: t.doubleClickToRename,
-              displayClassName: "font-mono text-foreground truncate text-[11px] cursor-pointer hover:text-[hsl(var(--brand))] transition-colors",
-              inputClassName: "font-mono text-foreground text-[11px] bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
+              displayClassName: "font-mono text-foreground truncate text-xs cursor-pointer hover:text-[hsl(var(--brand))] transition-colors",
+              inputClassName: "font-mono text-foreground text-xs bg-muted/60 border border-[hsl(var(--border))] rounded px-1 py-0 w-full outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
             }
           ),
           /* @__PURE__ */ jsxRuntime.jsxs("p", { className: "text-xs text-muted-foreground font-mono", children: [
@@ -7271,11 +7490,11 @@ function AnimRow({ label, children }) {
   ] });
 }
 function Sidebar() {
-  const [tab, setTab] = React26.useState("layers");
+  const [tab, setTab] = React29.useState("layers");
   const t = useLocale().sidebar;
   const { uiMode, activeTool } = useViewer();
   const { cameras } = useData();
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (activeTool.startsWith("measure-")) setTab("measurements");
   }, [activeTool]);
   const isPro = uiMode === "professional";
@@ -7322,8 +7541,7 @@ init_locale_context();
 init_utils();
 
 // src/components/overlays/pano-engines/pannellum.ts
-var PANNELLUM_VERSION = "2.5.6";
-var CDN = `https://cdn.jsdelivr.net/npm/pannellum@${PANNELLUM_VERSION}/build`;
+init_dist();
 var pannellumPromise = null;
 function loadPannellum() {
   const w = window;
@@ -7334,13 +7552,13 @@ function loadPannellum() {
       const link = document.createElement("link");
       link.id = "pannellum-css";
       link.rel = "stylesheet";
-      link.href = `${CDN}/pannellum.css`;
+      link.href = assetUrl("pannellumCss");
       document.head.appendChild(link);
     }
     const onLoad = () => resolve(window.pannellum);
     const onError = () => {
       pannellumPromise = null;
-      reject(new Error("Failed to load Pannellum from CDN"));
+      reject(new Error(`Failed to load Pannellum from ${assetUrl("pannellumJs")}`));
     };
     const existing = document.getElementById("pannellum-js");
     if (existing) {
@@ -7354,7 +7572,7 @@ function loadPannellum() {
     }
     const script = document.createElement("script");
     script.id = "pannellum-js";
-    script.src = `${CDN}/pannellum.js`;
+    script.src = assetUrl("pannellumJs");
     script.onload = onLoad;
     script.onerror = onError;
     document.head.appendChild(script);
@@ -7388,13 +7606,11 @@ var initPannellum = async (container, camera) => {
 };
 
 // src/components/overlays/pano-engines/photo-sphere.ts
-var PSV_VERSION = "5";
-var PSV_ESM_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/+esm`;
-var PSV_CSS_URL = `https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@${PSV_VERSION}/index.css`;
+init_dist();
 var runtimeImport = new Function("u", "return import(u)");
 var psvModulePromise = null;
 function loadPsv() {
-  if (!psvModulePromise) psvModulePromise = runtimeImport(PSV_ESM_URL);
+  if (!psvModulePromise) psvModulePromise = runtimeImport(assetUrl("psvEsm"));
   return psvModulePromise;
 }
 var initPhotoSphere = async (container, camera) => {
@@ -7404,7 +7620,7 @@ var initPhotoSphere = async (container, camera) => {
     const link = document.createElement("link");
     link.id = "psv-core-css";
     link.rel = "stylesheet";
-    link.href = PSV_CSS_URL;
+    link.href = assetUrl("psvCss");
     document.head.appendChild(link);
   }
   const mod = await loadPsv();
@@ -7443,9 +7659,9 @@ function PanoViewer() {
   const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine, config } = useViewer();
   const tPano = useLocale().panoViewer;
   const lang = useLocale().numberLocale;
-  const containerRef = React26.useRef(null);
-  const instanceRef = React26.useRef(null);
-  React26.useEffect(() => {
+  const containerRef = React29.useRef(null);
+  const instanceRef = React29.useRef(null);
+  React29.useEffect(() => {
     const container = containerRef.current;
     if (!selectedCamera?.image || !container) return;
     let cancelled = false;
@@ -7474,7 +7690,7 @@ function PanoViewer() {
         selectedCamera.position && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs text-white/50 font-mono hidden sm:block", children: formatCoord(selectedCamera.position.x, selectedCamera.position.y, selectedCamera.position.z, 2, lang) })
       ] }),
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-2", children: [
-        config.showPanoEngineSwitch && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-[11px] font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsxRuntime.jsx(
+        config.showPanoEngineSwitch && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center rounded-md border border-white/15 overflow-hidden text-xs font-mono", children: ["pannellum", "photo-sphere-viewer"].map((eng) => /* @__PURE__ */ jsxRuntime.jsx(
           "button",
           {
             onClick: () => setPanoEngine(eng),
@@ -7508,7 +7724,7 @@ init_data_provider();
 init_viewer_provider();
 function useDisplayActions() {
   const { loader, colorMode, setColorMode, pointBudget, setPointBudget, pointSize, setPointSize } = useViewer();
-  const setQualityPreset = React26.useCallback((preset) => {
+  const setQualityPreset = React29.useCallback((preset) => {
     if (!loader) return;
     switch (preset) {
       case "performance":
@@ -7541,10 +7757,10 @@ init_viewer_provider();
 init_dist();
 function useDisplaySettings() {
   const { displaySettings: settings, setDisplaySettings } = useViewer();
-  const applyPreset = React26.useCallback((preset) => {
+  const applyPreset = React29.useCallback((preset) => {
     setDisplaySettings({ ...exports.DISPLAY_PRESETS[preset] });
   }, [setDisplaySettings]);
-  const updateSetting = React26.useCallback((key, value) => {
+  const updateSetting = React29.useCallback((key, value) => {
     setDisplaySettings({ ...settings, preset: "custom", [key]: value });
   }, [settings, setDisplaySettings]);
   return {
@@ -7558,24 +7774,24 @@ function useDisplaySettings() {
 // src/components/overlays/rendering-settings.tsx
 init_locale_context();
 function useDraggable(options) {
-  const [position, setPosition] = React26.useState({ x: 0, y: 0 });
-  const positionRef = React26.useRef({ x: 0, y: 0 });
-  const boundsRef = React26.useRef(options?.bounds);
+  const [position, setPosition] = React29.useState({ x: 0, y: 0 });
+  const positionRef = React29.useRef({ x: 0, y: 0 });
+  const boundsRef = React29.useRef(options?.bounds);
   boundsRef.current = options?.bounds;
-  const moveRef = React26.useRef(null);
-  const upRef = React26.useRef(null);
-  const endDrag = React26.useCallback(() => {
+  const moveRef = React29.useRef(null);
+  const upRef = React29.useRef(null);
+  const endDrag = React29.useCallback(() => {
     if (moveRef.current) window.removeEventListener("mousemove", moveRef.current);
     if (upRef.current) window.removeEventListener("mouseup", upRef.current);
     moveRef.current = null;
     upRef.current = null;
   }, []);
-  React26.useEffect(() => endDrag, [endDrag]);
-  const reset = React26.useCallback(() => {
+  React29.useEffect(() => endDrag, [endDrag]);
+  const reset = React29.useCallback(() => {
     positionRef.current = { x: 0, y: 0 };
     setPosition({ x: 0, y: 0 });
   }, []);
-  const onDragStart = React26.useCallback(
+  const onDragStart = React29.useCallback(
     (e) => {
       e.preventDefault();
       const startX = e.clientX;
@@ -7631,21 +7847,21 @@ function RenderingSettings({ open, onClose }) {
   const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? void 0 });
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
-  const [rgbGamma, setRgbGamma] = React26.useState(1);
-  const [rgbBrightness, setRgbBrightness] = React26.useState(0);
-  const [rgbContrast, setRgbContrast] = React26.useState(0);
-  const [intensityGamma, setIntensityGamma] = React26.useState(1);
-  const [intensityBrightness, setIntensityBrightness] = React26.useState(0);
-  const [intensityContrast, setIntensityContrast] = React26.useState(0);
-  const [intensityRange, setIntensityRange] = React26.useState([0, 65535]);
-  const [heightMin, setHeightMin] = React26.useState(0);
-  const [heightMax, setHeightMax] = React26.useState(100);
-  const [opacity, setOpacity] = React26.useState(1);
+  const [rgbGamma, setRgbGamma] = React29.useState(1);
+  const [rgbBrightness, setRgbBrightness] = React29.useState(0);
+  const [rgbContrast, setRgbContrast] = React29.useState(0);
+  const [intensityGamma, setIntensityGamma] = React29.useState(1);
+  const [intensityBrightness, setIntensityBrightness] = React29.useState(0);
+  const [intensityContrast, setIntensityContrast] = React29.useState(0);
+  const [intensityRange, setIntensityRange] = React29.useState([0, 65535]);
+  const [heightMin, setHeightMin] = React29.useState(0);
+  const [heightMax, setHeightMax] = React29.useState(100);
+  const [opacity, setOpacity] = React29.useState(1);
   const mat = () => loader?.getPointCloud() ? loader.getPointCloud().material : null;
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (!open) return;
     const m = mat();
     if (!m) return;
@@ -7996,7 +8212,7 @@ function RenderingSettings({ open, onClose }) {
               className: "w-full flex items-center gap-2 px-2 py-1.5 rounded bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors",
               children: [
                 resolvedTheme === "dark" ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Sun, { size: 13 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Moon, { size: 13 }),
-                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-[11px]", children: resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark })
+                /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs", children: resolvedTheme === "dark" ? tb.switchToLight : tb.switchToDark })
               ]
             }
           ) })
@@ -8046,9 +8262,9 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
-  const [text, setText] = React26__default.default.useState(() => fmt(value));
-  const [editing, setEditing] = React26__default.default.useState(false);
-  React26__default.default.useEffect(() => {
+  const [text, setText] = React29__default.default.useState(() => fmt(value));
+  const [editing, setEditing] = React29__default.default.useState(false);
+  React29__default.default.useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing, lang]);
   const clamp = (v) => Math.min(max, Math.max(min, v));
@@ -8108,7 +8324,86 @@ function StatusFps() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("span", { children: t.statusFps(fps) });
 }
-var Viewport2 = React26.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+
+// src/components/storey-rail.tsx
+init_dist();
+init_utils();
+init_viewer_provider();
+init_locale_context();
+var StoreyActionsContext = React29.createContext(null);
+var StoreyActionsProvider = StoreyActionsContext.Provider;
+function StoreyRail({ className }) {
+  const { config, clipManager, loader, loaded, clipBoxEntries } = useViewer();
+  const t = useLocale().storeys;
+  const [picked, setPicked] = React29.useState(null);
+  const active = clipManager?.getBoxes().some((e) => e.name === exports.STOREY_CUT_NAME) ? picked : null;
+  const key = JSON.stringify(config.storeys ?? null);
+  const parsed = React29.useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [key]);
+  const doc = parsed?.ok ? parsed.value : null;
+  React29.useEffect(() => {
+    if (parsed && !parsed.ok) console.warn("[pano-cloud-viewer] storeys ignored:", parsed.issues);
+  }, [parsed]);
+  const cut = (index) => {
+    if (!clipManager || !loader || !doc) return;
+    const storey = index === null ? void 0 : doc.storeys.find((s) => s.index === index);
+    cutToStorey(clipManager, loader.worldBox, storey ? storey.elevation : null, doc.offsetAbove);
+    setPicked(storey ? storey.index : null);
+  };
+  React29.useEffect(() => {
+    if (active !== null) cut(active);
+  }, [doc]);
+  const actions = React29.useContext(StoreyActionsContext);
+  if (!doc && !actions || !clipManager || !loader || !loaded) return null;
+  const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
+  const round = cn(
+    "flex items-center justify-center size-11 rounded-full text-xs font-mono transition-colors",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
+  );
+  const chosen = "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))]";
+  const idle = "text-foreground hover:bg-muted";
+  return /* @__PURE__ */ jsxRuntime.jsxs(
+    "div",
+    {
+      role: "group",
+      "aria-label": t.group,
+      "data-pcv-storeys": true,
+      className: cn(
+        "flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-border shadow-2xl shadow-black/20",
+        "backdrop-blur-xl bg-[hsl(var(--card)/0.72)]",
+        className
+      ),
+      children: [
+        ordered.map((s) => /* @__PURE__ */ jsxRuntime.jsx(
+          "button",
+          {
+            type: "button",
+            className: cn(round, active === s.index ? chosen : idle),
+            "aria-label": t.jump(s.index, s.name),
+            "aria-pressed": active === s.index,
+            title: s.name ?? t.jump(s.index),
+            onClick: () => cut(s.index),
+            children: s.index
+          },
+          s.index
+        )),
+        doc && /* @__PURE__ */ jsxRuntime.jsx(
+          "button",
+          {
+            type: "button",
+            className: cn(round, active === null ? chosen : idle),
+            "aria-label": t.whole,
+            "aria-pressed": active === null,
+            title: t.whole,
+            onClick: () => cut(null),
+            children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Layers, { size: 16, "aria-hidden": true })
+          }
+        ),
+        actions
+      ]
+    }
+  );
+}
+var Viewport2 = React29.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
 function ViewportFallback() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -8132,16 +8427,16 @@ function GlassCard({ children, className }) {
 }
 function WorkspaceLayout({ className }) {
   const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = React26.useState(
+  const [sidebarOpen, setSidebarOpen] = React29.useState(
     () => typeof window === "undefined" || window.innerWidth >= 768
   );
-  const [renderSettingsOpen, setRenderSettingsOpen] = React26.useState(false);
+  const [renderSettingsOpen, setRenderSettingsOpen] = React29.useState(false);
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
   const tSidebar = useLocale().sidebar;
   const isPro = uiMode === "professional";
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (activeTool.startsWith("measure-") && !isMobile) setSidebarOpen(true);
   }, [activeTool, isMobile]);
   return /* @__PURE__ */ jsxRuntime.jsxs(
@@ -8152,7 +8447,7 @@ function WorkspaceLayout({ className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React26.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React29.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
         selectedCamera && /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {}),
         /* @__PURE__ */ jsxRuntime.jsx(RenderingSettings, { open: renderSettingsOpen, onClose: () => setRenderSettingsOpen(false) }),
         /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-30 pointer-events-none max-w-[calc(100vw-1.5rem)]", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-auto max-w-full overflow-hidden", children: /* @__PURE__ */ jsxRuntime.jsx(
@@ -8163,6 +8458,7 @@ function WorkspaceLayout({ className }) {
           }
         ) }) }),
         /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 pointer-events-none max-w-[calc(100vw-1.5rem)]", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-auto max-w-full overflow-x-auto", children: /* @__PURE__ */ jsxRuntime.jsx(ToolRail, {}) }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute left-[calc(0.75rem+env(safe-area-inset-left))] top-1/2 -translate-y-1/2 z-30", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(StoreyRail, {}) }),
         isMobile && sidebarOpen && /* @__PURE__ */ jsxRuntime.jsx(
           "div",
           {
@@ -8217,12 +8513,62 @@ function WorkspaceLayout({ className }) {
   );
 }
 
+// src/layouts/view/view-layout.tsx
+init_utils();
+init_viewer_provider();
+init_data_provider();
+init_locale_context();
+function CornerButton({ label, active, onClick, children }) {
+  return /* @__PURE__ */ jsxRuntime.jsx(
+    "button",
+    {
+      type: "button",
+      title: label,
+      "aria-label": label,
+      "aria-pressed": active,
+      onClick,
+      className: cn(
+        "flex items-center justify-center size-11 rounded-xl border border-border shadow-2xl shadow-black/20",
+        "backdrop-blur-xl bg-[hsl(var(--card)/0.72)] transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
+        active ? "text-[hsl(var(--brand))]" : "text-foreground hover:bg-muted"
+      ),
+      children
+    }
+  );
+}
+function ViewLayout({ viewport }) {
+  const { showMarkers, setShowMarkers } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
+  const t = useLocale();
+  const fs = useFullscreen();
+  const [settingsOpen, setSettingsOpen] = React29.useState(false);
+  return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "relative w-full h-full overflow-hidden", children: [
+    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: viewport }),
+    /* @__PURE__ */ jsxRuntime.jsx(RenderingSettings, { open: settingsOpen, onClose: () => setSettingsOpen(false) }),
+    /* @__PURE__ */ jsxRuntime.jsxs(
+      "div",
+      {
+        "data-pcv-view-corner": true,
+        className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2",
+        style: pcvChromeScaleStyle,
+        children: [
+          hasPanoramas && /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: t.toolbar.togglePanoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers), children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.MapPin, { size: 16, "aria-hidden": true }) }),
+          /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: t.toolbar.settings, active: settingsOpen, onClick: () => setSettingsOpen((o) => !o), children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.SlidersHorizontal, { size: 16, "aria-hidden": true }) }),
+          fs?.show && /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: fs.full ? t.viewport.exitFullscreen : t.viewport.fullscreen, active: fs.full, onClick: fs.toggle, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }) })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute left-[calc(0.75rem+env(safe-area-inset-left))] top-1/2 -translate-y-1/2 z-30", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(StoreyRail, {}) })
+  ] });
+}
+
 // src/ui/index.ts
 init_button();
 
 // src/ui/slider.tsx
 init_utils();
-var Slider2 = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var Slider2 = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SliderPrimitive__namespace.Root,
   {
     ref,
@@ -8244,7 +8590,7 @@ init_utils();
 var Dialog = DialogPrimitive__namespace.Root;
 var DialogTrigger = DialogPrimitive__namespace.Trigger;
 var DialogPortal = DialogPrimitive__namespace.Portal;
-var DialogOverlay = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogOverlay = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Overlay,
   {
     ref,
@@ -8253,7 +8599,7 @@ var DialogOverlay = React26__default.default.forwardRef(({ className, ...props }
   }
 ));
 DialogOverlay.displayName = "DialogOverlay";
-var DialogContent = React26__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
+var DialogContent = React29__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
   const dx = dragOffset?.x ?? 0;
   const dy = dragOffset?.y ?? 0;
   return /* @__PURE__ */ jsxRuntime.jsxs(DialogPortal, { container: container ?? void 0, children: [
@@ -8291,7 +8637,7 @@ var DialogHeader = ({
   }
 );
 DialogHeader.displayName = "DialogHeader";
-var DialogTitle = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogTitle = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Title,
   {
     ref,
@@ -8300,7 +8646,7 @@ var DialogTitle = React26__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 DialogTitle.displayName = "DialogTitle";
-var DialogClose = React26__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogClose = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Close,
   {
     ref,
@@ -8317,7 +8663,7 @@ DialogClose.displayName = "DialogClose";
 // src/ui/tabs.tsx
 init_utils();
 var Tabs = TabsPrimitive__namespace.Root;
-var TabsList = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsList = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.List,
   {
     ref,
@@ -8329,7 +8675,7 @@ var TabsList = React26__default.default.forwardRef(({ className, ...props }, ref
   }
 ));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsTrigger = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Trigger,
   {
     ref,
@@ -8344,7 +8690,7 @@ var TabsTrigger = React26__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsContent = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Content,
   {
     ref,
@@ -8362,7 +8708,7 @@ init_utils();
 var Popover = PopoverPrimitive__namespace.Root;
 var PopoverTrigger = PopoverPrimitive__namespace.Trigger;
 var PopoverAnchor = PopoverPrimitive__namespace.Anchor;
-var PopoverContent = React26__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
+var PopoverContent = React29__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
   PopoverPrimitive__namespace.Content,
   {
     ref,
@@ -8387,7 +8733,7 @@ init_utils();
 var TooltipProvider = TooltipPrimitive__namespace.Provider;
 var Tooltip = TooltipPrimitive__namespace.Root;
 var TooltipTrigger = TooltipPrimitive__namespace.Trigger;
-var TooltipContent = React26__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
+var TooltipContent = React29__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
   TooltipPrimitive__namespace.Content,
   {
     ref,
@@ -8427,7 +8773,7 @@ var toggleVariants = classVarianceAuthority.cva(
     }
   }
 );
-var Toggle = React26__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var Toggle = React29__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TogglePrimitive__namespace.Root,
   {
     ref,
@@ -8442,7 +8788,7 @@ init_utils();
 var Select = SelectPrimitive__namespace.Root;
 var SelectGroup = SelectPrimitive__namespace.Group;
 var SelectValue = SelectPrimitive__namespace.Value;
-var SelectTrigger = React26__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectTrigger = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Trigger,
   {
     ref,
@@ -8462,7 +8808,7 @@ var SelectTrigger = React26__default.default.forwardRef(({ className, children, 
   }
 ));
 SelectTrigger.displayName = "SelectTrigger";
-var SelectScrollUpButton = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollUpButton = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollUpButton,
   {
     ref,
@@ -8475,7 +8821,7 @@ var SelectScrollUpButton = React26__default.default.forwardRef(({ className, ...
   }
 ));
 SelectScrollUpButton.displayName = "SelectScrollUpButton";
-var SelectScrollDownButton = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollDownButton = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollDownButton,
   {
     ref,
@@ -8488,7 +8834,7 @@ var SelectScrollDownButton = React26__default.default.forwardRef(({ className, .
   }
 ));
 SelectScrollDownButton.displayName = "SelectScrollDownButton";
-var SelectContent = React26__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectContent = React29__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Content,
   {
     ref,
@@ -8521,7 +8867,7 @@ var SelectContent = React26__default.default.forwardRef(({ className, children, 
   }
 ) }));
 SelectContent.displayName = "SelectContent";
-var SelectLabel = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectLabel = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Label,
   {
     ref,
@@ -8533,7 +8879,7 @@ var SelectLabel = React26__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 SelectLabel.displayName = "SelectLabel";
-var SelectItem = React26__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectItem = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Item,
   {
     ref,
@@ -8551,7 +8897,7 @@ var SelectItem = React26__default.default.forwardRef(({ className, children, ...
   }
 ));
 SelectItem.displayName = "SelectItem";
-var SelectSeparator = React26__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectSeparator = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Separator,
   {
     ref,
@@ -8590,31 +8936,31 @@ var defaultComponents = {
   SelectItem,
   SelectSeparator
 };
-var ComponentsContext = React26.createContext(defaultComponents);
+var ComponentsContext = React29.createContext(defaultComponents);
 function ComponentsProvider({
   components,
   children
 }) {
-  const merged = React26.useMemo(
+  const merged = React29.useMemo(
     () => components ? { ...defaultComponents, ...components } : defaultComponents,
     [components]
   );
   return /* @__PURE__ */ jsxRuntime.jsx(ComponentsContext.Provider, { value: merged, children });
 }
 function useComponents() {
-  return React26.useContext(ComponentsContext);
+  return React29.useContext(ComponentsContext);
 }
 
 // src/components/pano-cloud-viewer.tsx
 init_dist();
 init_utils();
 init_utils();
-var Viewport4 = React26.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
-var PcvRootContext = React26.createContext(null);
+var Viewport4 = React29.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+var PcvRootContext = React29.createContext(null);
 function usePcvRoot() {
-  return React26.useContext(PcvRootContext);
+  return React29.useContext(PcvRootContext);
 }
-var UiScaleContext = React26.createContext(1);
+var UiScaleContext = React29.createContext(1);
 function ViewportFallback2() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -8627,54 +8973,60 @@ function PanoOverlayBridge() {
   if (!selectedCamera) return null;
   return /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {});
 }
-function PcvRoot({ className, uiScale = 1, children }) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, showFullscreen = true, children }) {
   const { resolvedTheme } = useTheme();
-  const rootRef = React26.useRef(null);
+  const rootRef = React29.useRef(null);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange, showFullscreen);
   const rootStyle = { "--pcv-scale": uiScale };
-  return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(
+  return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenProvider, { value: fullscreen, children: /* @__PURE__ */ jsxRuntime.jsx(
     "div",
     {
       ref: rootRef,
-      className: cn("pcv", resolvedTheme, "w-full h-full", className),
+      className: cn("pcv", resolvedTheme, "w-full h-full", className, fullscreen.full && "fixed inset-0 z-50"),
       "data-theme": resolvedTheme,
+      "data-pcv-fullscreen": fullscreen.full || void 0,
       style: rootStyle,
       children
     }
-  ) }) });
+  ) }) }) });
 }
-function useAutoUiScale(explicit) {
-  const [auto, setAuto] = React26.useState(1);
-  React26.useEffect(() => {
-    if (explicit !== void 0 || typeof window === "undefined") return;
-    const update = () => {
-      const dpr = window.devicePixelRatio || 1;
-      setAuto(dpr >= 2 ? 1.25 : dpr >= 1.5 ? 1.15 : 1);
-    };
-    update();
-    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [explicit, auto]);
-  return explicit ?? auto;
-}
-function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale, children, components }) {
-  const effectiveUiScale = useAutoUiScale(uiScale);
-  const adapter = React26.useMemo(() => createAdapter(source), [source]);
-  const config = React26.useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
-    [source, uiMode, panoEngine, showPanoEngineSwitch]
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }) {
+  if (assetBase !== void 0) setAssetBase(assetBase);
+  const storeysKey = JSON.stringify(storeys ?? null);
+  const stableStoreys = React29.useMemo(() => storeys, [storeysKey]);
+  const onLoadErrorRef = React29.useRef(onLoadError);
+  onLoadErrorRef.current = onLoadError;
+  const onMeasurementChangeRef = React29.useRef(onMeasurementChange);
+  onMeasurementChangeRef.current = onMeasurementChange;
+  const adapter = React29.useMemo(() => createAdapter(source), [source]);
+  const config = React29.useMemo(
+    () => ({
+      source,
+      uiMode,
+      panoEngine,
+      showPanoEngineSwitch,
+      initialView,
+      storeys: stableStoreys,
+      enablePanoramas: panoramas,
+      onLoadError: (e) => onLoadErrorRef.current?.(e),
+      onMeasurementChange: (list) => onMeasurementChangeRef.current?.(list)
+    }),
+    // initialView is read once, at mount: a new literal each render must not
+    // rebuild the config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, uiMode, panoEngine, showPanoEngineSwitch, stableStoreys, panoramas]
   );
-  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { defaultTheme: theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale: effectiveUiScale, children: children ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
-    children(
-      /* @__PURE__ */ jsxRuntime.jsx(React26.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
+  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, enablePanoramas: panoramas, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(StoreyActionsProvider, { value: storeyActions, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+    (children ?? ((vp) => /* @__PURE__ */ jsxRuntime.jsx(ViewLayout, { viewport: vp })))(
+      /* @__PURE__ */ jsxRuntime.jsx(React29.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
     ),
     /* @__PURE__ */ jsxRuntime.jsx(PanoOverlayBridge, {})
-  ] }) : /* @__PURE__ */ jsxRuntime.jsx(WorkspaceLayout, {}) }) }) }) }) }) });
+  ] }) : /* @__PURE__ */ jsxRuntime.jsx(WorkspaceLayout, {}) }) }) }) }) }) }) });
 }
 
 // src/version.ts
-var PCV_VERSION = "0.3.0" ;
-var PCV_BUILD = "7b1c772 \xB7 2026-11-30 16:05Z" ;
+var PCV_VERSION = "0.4.0" ;
+var PCV_BUILD = "bc5f4ca \xB7 2026-12-02 14:33Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -8692,6 +9044,7 @@ init_locale_context();
 // src/layouts/minimal/minimal-settings-popover.tsx
 init_utils();
 init_viewer_provider();
+init_data_provider();
 init_locale_context();
 var COLOR_MODES3 = [
   { value: "rgb", label: "colorRgb" },
@@ -8700,6 +9053,7 @@ var COLOR_MODES3 = [
   { value: "classification", label: "colorClassification" }
 ];
 function MinimalSettingsPopover({ onClose }) {
+  const hasPanoramas = useData().cameras.length > 0;
   const {
     showMarkers,
     setShowMarkers,
@@ -8725,7 +9079,7 @@ function MinimalSettingsPopover({ onClose }) {
       children: [
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/60 px-1", children: locale.sidebar.tabLayers }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "space-y-0.5", children: [
-          /* @__PURE__ */ jsxRuntime.jsx(
+          hasPanoramas && /* @__PURE__ */ jsxRuntime.jsx(
             ToggleRow,
             {
               icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Camera, { size: 14 }),
@@ -8806,6 +9160,7 @@ function GlassButton({
       onClick,
       className: cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.25)] text-[hsl(var(--brand))] shadow-[0_0_12px_hsl(var(--brand)/0.3)]" : "text-muted-foreground hover:text-foreground hover:bg-muted",
         className
       ),
@@ -8829,14 +9184,16 @@ function MinimalToolbar() {
   } = useViewer();
   const t = useLocale().toolbar;
   const tRail = useLocale().toolRail;
-  const [settingsOpen, setSettingsOpen] = React26.useState(false);
-  const toggleMeasure = React26.useCallback(
+  const tv = useLocale().viewport;
+  const fs = useFullscreen();
+  const [settingsOpen, setSettingsOpen] = React29.useState(false);
+  const toggleMeasure = React29.useCallback(
     (tool) => {
       setActiveTool(activeTool === tool ? "none" : tool);
     },
     [activeTool, setActiveTool]
   );
-  const fitToView = React26.useCallback(() => {
+  const fitToView = React29.useCallback(() => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (!box.isEmpty()) sceneManager.fitToBox(box);
@@ -8939,6 +9296,15 @@ function MinimalToolbar() {
             )
           ] }),
           /* @__PURE__ */ jsxRuntime.jsx(Separator2, {}),
+          fs?.show && /* @__PURE__ */ jsxRuntime.jsx(
+            GlassButton,
+            {
+              icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }),
+              title: fs.full ? tv.exitFullscreen : tv.fullscreen,
+              active: fs.full,
+              onClick: fs.toggle
+            }
+          ),
           /* @__PURE__ */ jsxRuntime.jsx(
             GlassButton,
             {
@@ -8957,7 +9323,10 @@ function MinimalToolbar() {
 function MinimalLayout({ viewport }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "relative w-full h-full overflow-hidden", children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: viewport }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(MinimalToolbar, {}) })
+    /* @__PURE__ */ jsxRuntime.jsxs("div", { style: pcvChromeScaleStyle, children: [
+      /* @__PURE__ */ jsxRuntime.jsx(MinimalToolbar, {}),
+      /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute left-3 top-1/2 -translate-y-1/2 z-30", children: /* @__PURE__ */ jsxRuntime.jsx(StoreyRail, {}) })
+    ] })
   ] });
 }
 
@@ -8970,7 +9339,7 @@ init_locale_context();
 // src/layouts/workstation/collapsible-sidebar.tsx
 init_utils();
 function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60" }) {
-  const [open, setOpen] = React26.useState(defaultOpen);
+  const [open, setOpen] = React29.useState(defaultOpen);
   const isLeft = side === "left";
   const ChevronIcon = open ? isLeft ? lucideReact.ChevronLeft : lucideReact.ChevronRight : isLeft ? lucideReact.ChevronRight : lucideReact.ChevronLeft;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
@@ -9009,7 +9378,7 @@ init_locale_context();
 // src/layouts/workstation/floating-palette.tsx
 init_utils();
 function FloatingPalette({ title, icon, children, defaultCollapsed = false, className }) {
-  const [collapsed, setCollapsed] = React26.useState(defaultCollapsed);
+  const [collapsed, setCollapsed] = React29.useState(defaultCollapsed);
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
     "rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg overflow-hidden",
     "min-w-[220px]",
@@ -9064,22 +9433,22 @@ function ToolsPalette() {
   const locale = useLocale();
   const tRail = locale.toolRail;
   const tp = locale.palettes;
-  const toggle = React26.useCallback((tool) => {
+  const toggle = React29.useCallback((tool) => {
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
   const hasClipBox = clipBoxEntries.length > 0;
   const clipMode = clipBoxEntries[0]?.mode ?? "outside";
-  const addClipBox = React26.useCallback(() => {
+  const addClipBox = React29.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearClipBox = React26.useCallback(() => {
+  const clearClipBox = React29.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleClipMode = React26.useCallback(() => {
+  const toggleClipMode = React29.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     for (const b of clipBoxEntries) clipManager?.setBoxMode(b.id, next);
   }, [clipManager, clipBoxEntries, clipMode]);
@@ -9216,6 +9585,7 @@ function DisplayPalette() {
 // src/layouts/workstation/view-settings-palette.tsx
 init_utils();
 init_viewer_provider();
+init_data_provider();
 init_locale_context();
 function ToggleRow2({ icon, label, active, onClick }) {
   return /* @__PURE__ */ jsxRuntime.jsxs("button", { onClick, className: "flex items-center gap-2 w-full px-1 py-1 rounded text-xs hover:bg-muted/40 transition-colors", children: [
@@ -9235,10 +9605,11 @@ function ModeBtn({ icon, label, active, onClick }) {
 }
 function ViewSettingsPalette() {
   const { showMarkers, setShowMarkers, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
+  const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale().toolbar;
   const tp = useLocale().palettes;
   return /* @__PURE__ */ jsxRuntime.jsxs(FloatingPalette, { title: tp.view, icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Eye, { size: 12 }), defaultCollapsed: true, children: [
-    /* @__PURE__ */ jsxRuntime.jsx(ToggleRow2, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Camera, { size: 13 }), label: t.panoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
+    hasPanoramas && /* @__PURE__ */ jsxRuntime.jsx(ToggleRow2, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Camera, { size: 13 }), label: t.panoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers) }),
     /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono uppercase tracking-widest text-muted-foreground/50 mt-2 mb-1", children: tp.navigation }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
       /* @__PURE__ */ jsxRuntime.jsx(ModeBtn, { icon: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Orbit, { size: 14 }), label: t.navOrbit, active: navigationMode === "orbit", onClick: () => setNavigationMode("orbit") }),
@@ -9267,12 +9638,12 @@ var VIEWS = [
 function ExportPalette() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
-  const [view, setView] = React26.useState("top");
-  const [scale, setScale] = React26.useState(2);
-  const [format, setFormat] = React26.useState("png");
-  const [bg, setBg] = React26.useState("white");
-  const [exporting, setExporting] = React26.useState(false);
-  const doExport = React26.useCallback(async () => {
+  const [view, setView] = React29.useState("top");
+  const [scale, setScale] = React29.useState(2);
+  const [format, setFormat] = React29.useState("png");
+  const [bg, setBg] = React29.useState("white");
+  const [exporting, setExporting] = React29.useState(false);
+  const doExport = React29.useCallback(async () => {
     if (!exporter) return;
     setExporting(true);
     try {
@@ -9592,7 +9963,7 @@ function DisplaySettingsDialog({
   const t = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable();
-  React26.useEffect(() => {
+  React29.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
   const applyPreset = (preset) => {
@@ -9724,25 +10095,25 @@ init_locale_context();
 function useMeasurementActions() {
   const { activeTool, setActiveTool, measurementManager, measurementList, setMeasurementList } = useViewer();
   const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
-  const startTool = React26.useCallback((type) => {
+  const startTool = React29.useCallback((type) => {
     const tool = `measure-${type}`;
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
-  const cancelTool = React26.useCallback(() => {
+  const cancelTool = React29.useCallback(() => {
     setActiveTool("none");
   }, [setActiveTool]);
-  const clearAll = React26.useCallback(() => {
+  const clearAll = React29.useCallback(() => {
     if (!confirmClearAll(measurementManager, confirmQuestion)) return;
     measurementManager?.clearAll();
     setMeasurementList([]);
   }, [measurementManager, setMeasurementList, confirmQuestion]);
-  const remove = React26.useCallback((id) => {
+  const remove = React29.useCallback((id) => {
     measurementManager?.remove(id);
   }, [measurementManager]);
-  const rename = React26.useCallback((id, name) => {
+  const rename = React29.useCallback((id, name) => {
     measurementManager?.rename(id, name);
   }, [measurementManager]);
-  const exportCSV = React26.useCallback(() => {
+  const exportCSV = React29.useCallback(() => {
     exportMeasurementsCSV(measurementList);
   }, [measurementList]);
   return {
@@ -9762,11 +10133,11 @@ init_viewer_provider();
 init_dist();
 function useExportActions() {
   const { exporter } = useViewer();
-  const capture = React26.useCallback(async (options) => {
+  const capture = React29.useCallback(async (options) => {
     if (!exporter) return null;
     return exporter.capture(options);
   }, [exporter]);
-  const download = React26.useCallback((dataUrl, filename) => {
+  const download = React29.useCallback((dataUrl, filename) => {
     exports.ExportManager.download(dataUrl, filename);
   }, []);
   return { capture, download };
@@ -9776,7 +10147,7 @@ function useExportActions() {
 init_viewer_provider();
 function useVisibilityActions() {
   const { showMarkers, setShowMarkers } = useViewer();
-  const toggleMarkers = React26.useCallback(() => {
+  const toggleMarkers = React29.useCallback(() => {
     setShowMarkers(!showMarkers);
   }, [showMarkers, setShowMarkers]);
   return {
@@ -9841,6 +10212,7 @@ exports.SelectTrigger = SelectTrigger;
 exports.SelectValue = SelectValue;
 exports.Sidebar = Sidebar;
 exports.Slider = Slider2;
+exports.StoreyRail = StoreyRail;
 exports.Tabs = Tabs;
 exports.TabsContent = TabsContent;
 exports.TabsList = TabsList;
@@ -9855,14 +10227,19 @@ exports.TooltipContent = TooltipContent;
 exports.TooltipProvider = TooltipProvider;
 exports.TooltipTrigger = TooltipTrigger;
 exports.ViewControls = ViewControls;
+exports.ViewLayout = ViewLayout;
 exports.ViewerProvider = ViewerProvider;
 exports.Viewport = Viewport;
 exports.WorkspaceLayout = WorkspaceLayout;
 exports.WorkstationLayout = WorkstationLayout;
+exports.applyScene = applyScene;
+exports.assetUrl = assetUrl;
 exports.captureScene = captureScene;
 exports.cn = cn;
 exports.createAdapter = createAdapter;
 exports.createLocale = createLocale;
+exports.cutRange = cutRange;
+exports.cutToStorey = cutToStorey;
 exports.defaultComponents = defaultComponents;
 exports.exportMeasurementsCSV = exportMeasurementsCSV;
 exports.formatAngle = formatAngle;
@@ -9872,6 +10249,7 @@ exports.formatLength = formatLength;
 exports.formatNumber = formatNumber;
 exports.formatVolume = formatVolume;
 exports.parseNumber = parseNumber;
+exports.setAssetBase = setAssetBase;
 exports.toggleVariants = toggleVariants;
 exports.useClipActions = useClipActions;
 exports.useComponents = useComponents;
@@ -9881,6 +10259,7 @@ exports.useDisplaySettings = useDisplaySettings;
 exports.useDraggable = useDraggable;
 exports.useExportActions = useExportActions;
 exports.useFps = useFps;
+exports.useFullscreen = useFullscreen;
 exports.useLocale = useLocale;
 exports.useMeasurementActions = useMeasurementActions;
 exports.useNavigationActions = useNavigationActions;
@@ -9888,5 +10267,6 @@ exports.usePcvRoot = usePcvRoot;
 exports.useTheme = useTheme;
 exports.useViewer = useViewer;
 exports.useVisibilityActions = useVisibilityActions;
+exports.validateStoreys = validateStoreys;
 //# sourceMappingURL=index.cjs.map
 //# sourceMappingURL=index.cjs.map

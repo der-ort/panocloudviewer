@@ -44,7 +44,24 @@ export class MeasurementManager {
   private group: THREE.Group;
   private measurements: Map<string, { data: Measurement; objects: THREE.Object3D[] }> = new Map();
   private _displaySettings: DisplaySettings = DISPLAY_PRESETS.standard;
+  /**
+   * One listener, assigned. Kept for hosts that set it; the viewer itself and
+   * anything else that should not be overwritten use {@link addChangeListener}.
+   */
   onChange?: (measurements: Measurement[]) => void;
+  private listeners = new Set<(measurements: Measurement[]) => void>();
+
+  /** Hear every change (create, rename, remove), beside `onChange`. Returns the unsubscribe. */
+  addChangeListener(listener: (measurements: Measurement[]) => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+
+  private emit(): void {
+    const list = this.getAll();
+    this.onChange?.(list);
+    for (const listener of this.listeners) listener(list);
+  }
 
   // Active drawing state
   activeMeasurement: Measurement | null = null;
@@ -187,7 +204,7 @@ export class MeasurementManager {
     // Build scene objects
     const objects = this.buildObjects(m);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
 
@@ -405,7 +422,7 @@ export class MeasurementManager {
 
     const objects = this.buildVolumeBoxObjects(m, box);
     this.measurements.set(m.id, { data: m, objects });
-    this.onChange?.(this.getAll());
+    this.emit();
     return m;
   }
 
@@ -785,7 +802,7 @@ export class MeasurementManager {
     const entry = this.measurements.get(id);
     if (!entry) return;
     entry.data.label = name;
-    this.onChange?.(this.getAll());
+    this.emit();
   }
 
   remove(id: string) {
@@ -793,7 +810,7 @@ export class MeasurementManager {
     if (!entry) return;
     this._disposeObjects(entry.objects);
     this.measurements.delete(id);
-    this.onChange?.(this.getAll());
+    this.emit();
   }
 
   clearAll() {
@@ -809,6 +826,7 @@ export class MeasurementManager {
    */
   dispose() {
     this.onChange = undefined;
+    this.listeners.clear();
     this.clearAll();
     this.clearPreview();
     this.clearSnap();

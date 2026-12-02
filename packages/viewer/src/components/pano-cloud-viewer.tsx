@@ -6,10 +6,13 @@ import { ViewerProvider, useViewer } from "../providers/viewer-provider";
 import { DataProvider } from "../providers/data-provider";
 import { LocaleProvider, useLocale } from "../i18n/locale-context";
 import { WorkspaceLayout } from "./workspace-layout";
+import { ViewLayout } from "../layouts/view";
 import { PanoViewer } from "./overlays/pano-viewer";
 import { ComponentsProvider } from "../providers/components-provider";
-import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
-import type { PointCloudSource, UiMode, PanoEngine } from "@der-ort/pano-cloud-viewer-core";
+import { StoreyActionsProvider } from "./storey-rail";
+import { FullscreenProvider, useFullscreenState, type FullscreenTarget } from "./fullscreen";
+import { createAdapter, setAssetBase } from "@der-ort/pano-cloud-viewer-core";
+import type { Measurement, PointCloudSource, UiMode, PanoEngine, StoreysConfig, ViewerView } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerLocale } from "../i18n/types";
 import { cn } from "../lib/utils";
 import type { ViewerComponents } from "../providers/components-provider";
@@ -65,10 +68,11 @@ export interface PanoCloudViewerProps {
   /** Data source: S3 bucket, local path, or Electron IPC */
   source: PointCloudSource;
   /**
-   * Theme. Defaults to "dark". Controllable: an embedding site can change this
-   * prop at runtime (e.g. from its own dark/light toggle) and the viewer follows.
-   * The user's in-viewer toggle still works between prop changes; the initial
-   * value respects any previously persisted choice.
+   * Theme. Controllable: an embedding site can change this prop at runtime
+   * (e.g. from its own dark/light toggle) and the viewer follows. When given it
+   * also wins on mount over the in-viewer toggle's stored choice
+   * (`localStorage["pcv-theme"]`); the toggle still works between prop changes.
+   * Omitted: the stored choice, else "dark".
    */
   theme?: "light" | "dark";
   /** CSS class applied to the root element */
@@ -87,6 +91,9 @@ export interface PanoCloudViewerProps {
    * UI complexity mode.
    * - `"professional"` (default): full toolset — all measurements, clipping, display controls, export, all sidebar tabs.
    * - `"lite"`: beginner set — nav modes, basic measurements, panorama/minimap/theme toggles only.
+   * - `"view"`: look, don't measure — the bare viewport with panorama markers,
+   *   the display settings panel and fullscreen at the top end (`ViewLayout`).
+   *   Applies when no `children` are given; with them, the layout is yours.
    */
   uiMode?: UiMode;
   /**
@@ -112,9 +119,9 @@ export interface PanoCloudViewerProps {
    * Scale factor for the UI chrome (toolbars, tool-rail, sidebar, floating
    * palettes, dialogs / overlay panels, status bar).
    *
-   * Default: **auto from `devicePixelRatio`** — 1 on standard displays, 1.15
-   * at DPR ≥ 1.5, 1.25 at DPR ≥ 2 — so controls stay comfortably sized on
-   * high-DPI screens. Pass an explicit number to override.
+   * Default `1`. (Up to 0.3 it followed `devicePixelRatio` — 1.15 at DPR ≥ 1.5,
+   * 1.25 at DPR ≥ 2 — which left a host's chrome at whatever size the screen
+   * happened to pick; pass that number yourself if you want it.)
    *
    * Only the chrome is scaled — the 3D viewport / canvas stays at native
    * resolution and full size, so the point-cloud view remains crisp and you
@@ -126,6 +133,42 @@ export interface PanoCloudViewerProps {
    * <PanoCloudViewer source={source} uiScale={1.25} />
    */
   uiScale?: number;
+  /**
+   * Where the camera opens, in the cloud's own coordinates (Z up; `up`
+   * defaults to `[0, 0, 1]`). The scan's auto-framing does not override it.
+   * Read once, at mount: to move the camera later, use `useViewer().sceneManager`
+   * or `cameraAnimator`.
+   *
+   * @example
+   * <PanoCloudViewer source={source} initialView={{ position: [12, -40, 18], target: [12, 3, 2] }} />
+   */
+  initialView?: ViewerView;
+  /**
+   * The scan's storeys (`elevation` = finished-floor height in the cloud's own
+   * z). The packaged layouts then show a storey rail at the start edge: a
+   * storey cuts the cloud from `CUT_BELOW` (0.3 m) under its floor to
+   * `offsetAbove` (default 1 m) over it, with a clip box named `"storey-cut"`;
+   * the camera does not move. Validated like the platform's `storeys.json`
+   * (`validateStoreys`); invalid storeys show no rail and a console warning.
+   * Compared by value, so an inline literal is fine.
+   *
+   * The cut sets every clip box to "keep inside": potree has one clip mode for
+   * all boxes, so a box the person set to "keep outside" follows.
+   *
+   * @example
+   * <PanoCloudViewer source={source} storeys={{ storeys: [{ index: 0, elevation: 101.2 }, { index: 1, elevation: 104.5, name: "OG" }] }} />
+   */
+  storeys?: StoreysConfig;
+  /**
+   * Extra actions at the end of the storey rail (e.g. the host's own "edit
+   * storeys" button). The rail shows with these alone when there are no storeys.
+   */
+  storeyActions?: React.ReactNode;
+  /**
+   * Panorama features. `false` reads no cameras.json, so no marker, panorama
+   * tab or marker toggle appears (a tier without panoramas). Default `true`.
+   */
+  panoramas?: boolean;
   /**
    * Custom UI via render prop. Receives the viewport element that must be rendered.
    * When omitted, the default WorkspaceLayout is used.
@@ -151,6 +194,43 @@ export interface PanoCloudViewerProps {
    * <PanoCloudViewer components={{ Button }} ... />
    */
   components?: Partial<ViewerComponents>;
+  /**
+   * What the layouts' fullscreen button puts in fullscreen: `"viewer"`
+   * (default, the `.pcv` root, where the viewer's own dialogs portal) or
+   * `"document"` (the whole page, for a host whose dialogs portal to `<body>`).
+   * The root fills the window while on, also where the browser has no
+   * fullscreen (iPhone). Read the state with `useFullscreen()`.
+   */
+  fullscreenTarget?: FullscreenTarget;
+  /**
+   * The scan failed to load. The viewport shows a localised error with a retry
+   * button either way; this is for the host's own reporting.
+   */
+  onLoadError?: (error: unknown) => void;
+  /**
+   * Serve the panorama engines and the MP4 muxer from here instead of
+   * jsDelivr — an absolute URL or a root-relative path, e.g. `"/vendor"`
+   * (`""` warns and keeps the CDN): `pannellum/pannellum.js`, `pannellum/pannellum.css`,
+   * `psv/core.mjs` (a browser ESM bundle of `@photo-sphere-viewer/core` with
+   * three inlined), `psv/core.css`, `mp4-muxer.mjs` (`ASSET_PATHS`). Omitted:
+   * the CDN. Module-wide, like `setAssetBase()`, which a host without this
+   * component calls itself.
+   */
+  assetBase?: string;
+  /**
+   * Measurements were created, renamed or removed: the whole list. Several
+   * parties can listen at once — this, the viewer's panels, and
+   * `measurementManager.addChangeListener` — and a host that still assigns
+   * `measurementManager.onChange` silences none of them.
+   */
+  onMeasurementChange?: (measurements: Measurement[]) => void;
+  /**
+   * Draw the fullscreen toggle in the packaged layouts. Default `true`; a host
+   * with its own button passes `false` (`useFullscreen()` still works).
+   */
+  showFullscreen?: boolean;
+  /** Called when fullscreen turns on or off, Esc included. */
+  onFullscreenChange?: (full: boolean) => void;
 }
 
 function ViewportFallback() {
@@ -173,6 +253,9 @@ function PanoOverlayBridge() {
 
 interface PcvRootProps {
   className?: string;
+  showFullscreen?: boolean;
+  fullscreenTarget?: FullscreenTarget;
+  onFullscreenChange?: (full: boolean) => void;
   /** Chrome scale factor, published as the `--pcv-scale` CSS custom property. */
   uiScale?: number;
   children: React.ReactNode;
@@ -188,9 +271,10 @@ interface PcvRootProps {
  * Publishes `--pcv-scale` so chrome containers can scale via `zoom` while the
  * viewport stays at native resolution.
  */
-function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, showFullscreen = true, children }: PcvRootProps) {
   const { resolvedTheme } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange, showFullscreen);
 
   // `--pcv-scale` is a custom property; cast the style object since these keys
   // aren't part of React's CSSProperties.
@@ -199,14 +283,17 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
   return (
     <PcvRootContext.Provider value={rootRef}>
       <UiScaleContext.Provider value={uiScale}>
-        <div
-          ref={rootRef}
-          className={cn("pcv", resolvedTheme, "w-full h-full", className)}
-          data-theme={resolvedTheme}
-          style={rootStyle}
-        >
-          {children}
-        </div>
+        <FullscreenProvider value={fullscreen}>
+          <div
+            ref={rootRef}
+            className={cn("pcv", resolvedTheme, "w-full h-full", className, fullscreen.full && "fixed inset-0 z-50")}
+            data-theme={resolvedTheme}
+            data-pcv-fullscreen={fullscreen.full || undefined}
+            style={rootStyle}
+          >
+            {children}
+          </div>
+        </FullscreenProvider>
       </UiScaleContext.Provider>
     </PcvRootContext.Provider>
   );
@@ -226,64 +313,58 @@ function PcvRoot({ className, uiScale = 1, children }: PcvRootProps) {
  * />
  * ```
  */
-/**
- * Chrome scale from `devicePixelRatio` when no explicit `uiScale` prop is
- * given: 1 (standard) / 1.15 (DPR ≥ 1.5) / 1.25 (DPR ≥ 2). SSR-safe: renders
- * at 1 until mounted, then applies the measured value.
- */
-function useAutoUiScale(explicit?: number): number {
-  const [auto, setAuto] = useState(1);
-  useEffect(() => {
-    if (explicit !== undefined || typeof window === "undefined") return;
-    const update = () => {
-      const dpr = window.devicePixelRatio || 1;
-      setAuto(dpr >= 2 ? 1.25 : dpr >= 1.5 ? 1.15 : 1);
-    };
-    update();
-    // Re-evaluate when the window moves to a display with a different DPR.
-    // ponytail: the media query is bound to the DPR at subscribe time; the
-    // effect re-runs when `auto` changes, re-binding for the new DPR. A hop
-    // between two displays that map to the SAME tier keeps the stale query —
-    // harmless (scale is already correct), a reload rebinds.
-    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [explicit, auto]);
-  return explicit ?? auto;
-}
-
-export function PanoCloudViewer({ source, theme = "dark", className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale, children, components }: PanoCloudViewerProps) {
-  const effectiveUiScale = useAutoUiScale(uiScale);
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }: PanoCloudViewerProps) {
+  // Before any child can load an engine: they load on a click, after mount.
+  if (assetBase !== undefined) setAssetBase(assetBase);
+  // The latest callback, behind a stable function: an inline arrow must not
+  // rebuild the config on every render.
+  // Storeys by value: an inline literal must not rebuild the config each render.
+  const storeysKey = JSON.stringify(storeys ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableStoreys = useMemo(() => storeys, [storeysKey]);
+  const onLoadErrorRef = useRef(onLoadError);
+  onLoadErrorRef.current = onLoadError;
+  const onMeasurementChangeRef = useRef(onMeasurementChange);
+  onMeasurementChangeRef.current = onMeasurementChange;
   // Memoize so a parent re-render doesn't hand DataProvider/ViewerProvider new
   // object identities — otherwise DataProvider re-fetches cameras/metadata and
   // managers see a "changed" config on every render. Callers passing an inline
   // `source={{…}}` literal still churn identity; document that in the JSDoc.
   const adapter = useMemo(() => createAdapter(source), [source]);
   const config = useMemo(
-    () => ({ source, uiMode, panoEngine, showPanoEngineSwitch }),
-    [source, uiMode, panoEngine, showPanoEngineSwitch],
+    () => ({
+      source, uiMode, panoEngine, showPanoEngineSwitch, initialView, storeys: stableStoreys, enablePanoramas: panoramas,
+      onLoadError: (e: unknown) => onLoadErrorRef.current?.(e),
+      onMeasurementChange: (list: Measurement[]) => onMeasurementChangeRef.current?.(list),
+    }),
+    // initialView is read once, at mount: a new literal each render must not
+    // rebuild the config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, uiMode, panoEngine, showPanoEngineSwitch, stableStoreys, panoramas],
   );
 
   return (
     <LocaleProvider locale={locale}>
-      <ThemeProvider defaultTheme={theme}>
-        <DataProvider adapter={adapter}>
+      <ThemeProvider theme={theme}>
+        <DataProvider adapter={adapter} enablePanoramas={panoramas}>
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>
-              <PcvRoot className={className} uiScale={effectiveUiScale}>
-                {children ? (
-                  <>
-                    {children(
-                      <Suspense fallback={<ViewportFallback />}>
-                        <Viewport />
-                      </Suspense>
-                    )}
-                    <PanoOverlayBridge />
-                  </>
-                ) : (
-                  <WorkspaceLayout />
-                )}
-              </PcvRoot>
+              <StoreyActionsProvider value={storeyActions}>
+                <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange} showFullscreen={showFullscreen}>
+                  {children || uiMode === "view" ? (
+                    <>
+                      {(children ?? ((vp: React.ReactNode) => <ViewLayout viewport={vp} />))(
+                        <Suspense fallback={<ViewportFallback />}>
+                          <Viewport />
+                        </Suspense>
+                      )}
+                      <PanoOverlayBridge />
+                    </>
+                  ) : (
+                    <WorkspaceLayout />
+                  )}
+                </PcvRoot>
+              </StoreyActionsProvider>
             </ComponentsProvider>
           </ViewerProvider>
         </DataProvider>
