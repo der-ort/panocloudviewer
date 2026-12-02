@@ -8,7 +8,7 @@ import { MinimalLayout } from "../src/layouts";
 import { en } from "../src/i18n/en";
 import { setAssetBase } from "@der-ort/pano-cloud-viewer-core";
 import { initPannellum } from "../src/components/overlays/pano-engines/pannellum";
-import { click, render, SOURCE } from "./render";
+import { click, render, SOURCE, unmount } from "./render";
 
 // The layouts mount the Viewport: give it a core without WebGL.
 vi.mock("@der-ort/pano-cloud-viewer-core", async (importOriginal) => (await import("./fake-core")).fakeCore(importOriginal));
@@ -89,6 +89,40 @@ describe("fullscreen", () => {
   it("German labels", async () => {
     const el = await render(<PanoCloudViewer source={SOURCE}>{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>);
     expect(button(el, "Vollbild")).not.toBeNull();
+  });
+
+  it("showFullscreen={false} draws no toggle in any layout", async () => {
+    for (const ui of [
+      <PanoCloudViewer key="w" source={SOURCE} locale={en} showFullscreen={false} />,
+      <PanoCloudViewer key="m" source={SOURCE} locale={en} showFullscreen={false}>{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>,
+      <PanoCloudViewer key="v" source={SOURCE} locale={en} showFullscreen={false} uiMode="view" />,
+    ]) {
+      const el = await render(ui);
+      expect(button(el, "Fullscreen")).toBeNull();
+    }
+  });
+
+  it("where the browser has no fullscreen, the root fills the window and Esc ends that", async () => {
+    HTMLElement.prototype.requestFullscreen = undefined as never;
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en}>{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>);
+    await click(button(el, "Fullscreen"));
+    expect(root(el).dataset.pcvFullscreen).toBe("true");
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(root(el).dataset.pcvFullscreen).toBeUndefined();
+  });
+
+  it('with target "document", unmounting leaves fullscreen', async () => {
+    HTMLElement.prototype.requestFullscreen = vi.fn(async function (this: Element) {
+      Object.defineProperty(document, "fullscreenElement", { value: this, configurable: true });
+    });
+    const exit = vi.fn(async () => {
+      Object.defineProperty(document, "fullscreenElement", { value: null, configurable: true });
+    });
+    document.exitFullscreen = exit;
+    const el = await render(<PanoCloudViewer source={SOURCE} locale={en} fullscreenTarget="document">{(vp) => <MinimalLayout viewport={vp} />}</PanoCloudViewer>);
+    await click(button(el, "Fullscreen"));
+    await unmount();
+    expect(exit).toHaveBeenCalledOnce();
   });
 });
 

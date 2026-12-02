@@ -170,7 +170,7 @@ export function MinimalToolbar() {
 
           <Separator />
 
-          {fs && (
+          {fs?.show && (
             <GlassButton
               icon={<FullscreenIcon full={fs.full} />}
               title={fs.full ? tv.exitFullscreen : tv.fullscreen}

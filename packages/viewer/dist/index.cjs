@@ -6012,7 +6012,7 @@ var FullscreenProvider = FullscreenContext.Provider;
 function useFullscreen() {
   return React29.useContext(FullscreenContext);
 }
-function useFullscreenState(root, target, onChange) {
+function useFullscreenState(root, target, onChange, show = true) {
   const [full, setFull] = React29.useState(false);
   React29.useEffect(() => {
     const follow = () => {
@@ -6021,6 +6021,22 @@ function useFullscreenState(root, target, onChange) {
     document.addEventListener("fullscreenchange", follow);
     return () => document.removeEventListener("fullscreenchange", follow);
   }, []);
+  React29.useEffect(() => {
+    if (!full) return;
+    const esc = (e) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [full]);
+  const fullRef = React29.useRef(full);
+  fullRef.current = full;
+  React29.useEffect(() => () => {
+    if (target === "document" && fullRef.current && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {
+      });
+    }
+  }, [target]);
   const changed = React29.useRef(onChange);
   changed.current = onChange;
   const first = React29.useRef(true);
@@ -6043,7 +6059,7 @@ function useFullscreenState(root, target, onChange) {
       });
     }
   }, [full, target, root]);
-  return { full, toggle };
+  return { full, toggle, show };
 }
 function FullscreenIcon({ full, size = 16 }) {
   return full ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Minimize2, { size, "aria-hidden": true }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Maximize2, { size, "aria-hidden": true });
@@ -6080,7 +6096,7 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex-1" }),
     /* @__PURE__ */ jsxRuntime.jsxs(ToolbarSection, { children: [
       isPro && /* @__PURE__ */ jsxRuntime.jsx(ExportTools, {}),
-      fs && /* @__PURE__ */ jsxRuntime.jsx(
+      fs?.show && /* @__PURE__ */ jsxRuntime.jsx(
         ToolbarIconBtn,
         {
           icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full, size: 14 }),
@@ -8520,7 +8536,7 @@ function ViewLayout({ viewport }) {
         children: [
           /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: t.toolbar.togglePanoramas, active: showMarkers, onClick: () => setShowMarkers(!showMarkers), children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.MapPin, { size: 16, "aria-hidden": true }) }),
           /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: t.toolbar.settings, active: settingsOpen, onClick: () => setSettingsOpen((o) => !o), children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.SlidersHorizontal, { size: 16, "aria-hidden": true }) }),
-          fs && /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: fs.full ? t.viewport.exitFullscreen : t.viewport.fullscreen, active: fs.full, onClick: fs.toggle, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }) })
+          fs?.show && /* @__PURE__ */ jsxRuntime.jsx(CornerButton, { label: fs.full ? t.viewport.exitFullscreen : t.viewport.fullscreen, active: fs.full, onClick: fs.toggle, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }) })
         ]
       }
     ),
@@ -8938,10 +8954,10 @@ function PanoOverlayBridge() {
   if (!selectedCamera) return null;
   return /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {});
 }
-function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, children }) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, showFullscreen = true, children }) {
   const { resolvedTheme } = useTheme();
   const rootRef = React29.useRef(null);
-  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange, showFullscreen);
   const rootStyle = { "--pcv-scale": uiScale };
   return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenProvider, { value: fullscreen, children: /* @__PURE__ */ jsxRuntime.jsx(
     "div",
@@ -8955,7 +8971,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
     }
   ) }) }) });
 }
-function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }) {
+function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }) {
   if (assetBase !== void 0) setAssetBase(assetBase);
   const onLoadErrorRef = React29.useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
@@ -8978,7 +8994,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [source, uiMode, panoEngine, showPanoEngineSwitch, storeys]
   );
-  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, children: children || uiMode === "view" ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+  return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
     (children ?? ((vp) => /* @__PURE__ */ jsxRuntime.jsx(ViewLayout, { viewport: vp })))(
       /* @__PURE__ */ jsxRuntime.jsx(React29.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
     ),
@@ -8988,7 +9004,7 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
 
 // src/version.ts
 var PCV_VERSION = "0.4.0" ;
-var PCV_BUILD = "8935050 \xB7 2026-12-02 14:24Z" ;
+var PCV_BUILD = "82b0d79 \xB7 2026-12-02 14:26Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9255,7 +9271,7 @@ function MinimalToolbar() {
             )
           ] }),
           /* @__PURE__ */ jsxRuntime.jsx(Separator2, {}),
-          fs && /* @__PURE__ */ jsxRuntime.jsx(
+          fs?.show && /* @__PURE__ */ jsxRuntime.jsx(
             GlassButton,
             {
               icon: /* @__PURE__ */ jsxRuntime.jsx(FullscreenIcon, { full: fs.full }),

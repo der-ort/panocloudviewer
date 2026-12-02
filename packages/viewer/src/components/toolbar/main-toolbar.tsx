@@ -72,7 +72,7 @@ export function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }: Main
           the sidebar's "Layers" tab) */}
       <ToolbarSection>
         {isPro && <ExportTools />}
-        {fs && (
+        {fs?.show && (
           <ToolbarIconBtn
             icon={<FullscreenIcon full={fs.full} size={14} />}
             active={fs.full}

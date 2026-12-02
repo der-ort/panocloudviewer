@@ -1399,6 +1399,8 @@ type FullscreenTarget = "viewer" | "document";
 interface FullscreenState {
     full: boolean;
     toggle: () => void;
+    /** Whether the packaged layouts draw their toggle (`showFullscreen`). */
+    show: boolean;
 }
 /** The viewer's fullscreen state and toggle; null outside `<PanoCloudViewer>`. */
 declare function useFullscreen(): FullscreenState | null;
@@ -2028,6 +2030,11 @@ interface PanoCloudViewerProps {
      * `measurementManager.onChange` silences none of them.
      */
     onMeasurementChange?: (measurements: Measurement[]) => void;
+    /**
+     * Draw the fullscreen toggle in the packaged layouts. Default `true`; a host
+     * with its own button passes `false` (`useFullscreen()` still works).
+     */
+    showFullscreen?: boolean;
     /** Called when fullscreen turns on or off, Esc included. */
     onFullscreenChange?: (full: boolean) => void;
 }
@@ -2045,7 +2052,7 @@ interface PanoCloudViewerProps {
  * />
  * ```
  */
-declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
+declare function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch, uiScale, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }: PanoCloudViewerProps): react_jsx_runtime.JSX.Element;
 
 /** Package version, e.g. "0.1.0". */
 declare const PCV_VERSION: string;

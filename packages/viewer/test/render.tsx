@@ -28,6 +28,19 @@ export async function render(node: React.ReactNode): Promise<HTMLElement> {
   return el;
 }
 
+/** Renders `node` into the last mounted root (a parent re-render). */
+export async function rerender(node: React.ReactNode): Promise<void> {
+  const { root } = mounted[mounted.length - 1];
+  await act(async () => root.render(node));
+}
+
+/** Unmounts the last mounted root. */
+export async function unmount(): Promise<void> {
+  const { root, el } = mounted.pop()!;
+  await act(async () => root.unmount());
+  el.remove();
+}
+
 export async function click(el: Element | null): Promise<void> {
   if (!el) throw new Error("nothing to click");
   await act(async () => (el as HTMLElement).click());

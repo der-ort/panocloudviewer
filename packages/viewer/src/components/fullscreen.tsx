@@ -19,6 +19,8 @@ export type FullscreenTarget = "viewer" | "document";
 export interface FullscreenState {
   full: boolean;
   toggle: () => void;
+  /** Whether the packaged layouts draw their toggle (`showFullscreen`). */
+  show: boolean;
 }
 
 const FullscreenContext = createContext<FullscreenState | null>(null);
@@ -34,6 +36,7 @@ export function useFullscreenState(
   root: React.RefObject<HTMLElement | null>,
   target: FullscreenTarget,
   onChange?: (full: boolean) => void,
+  show = true,
 ): FullscreenState {
   const [full, setFull] = useState(false);
 
@@ -44,6 +47,27 @@ export function useFullscreenState(
     document.addEventListener("fullscreenchange", follow);
     return () => document.removeEventListener("fullscreenchange", follow);
   }, []);
+
+  // Only filling the window (no fullscreen API, or it refused): the browser
+  // does not hear Esc for us then.
+  useEffect(() => {
+    if (!full) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [full]);
+
+  // The page stays fullscreen after the viewer is gone unless we leave it; a
+  // fullscreened root leaves by itself when it is removed.
+  const fullRef = useRef(full);
+  fullRef.current = full;
+  useEffect(() => () => {
+    if (target === "document" && fullRef.current && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  }, [target]);
 
   const changed = useRef(onChange);
   changed.current = onChange;
@@ -64,7 +88,7 @@ export function useFullscreenState(
     }
   }, [full, target, root]);
 
-  return { full, toggle };
+  return { full, toggle, show };
 }
 
 export function FullscreenIcon({ full, size = 16 }: { full: boolean; size?: number }) {

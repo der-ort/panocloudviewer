@@ -55,7 +55,7 @@ export function ViewLayout({ viewport }: { viewport: React.ReactNode }) {
         <CornerButton label={t.toolbar.settings} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
           <SlidersHorizontal size={16} aria-hidden />
         </CornerButton>
-        {fs && (
+        {fs?.show && (
           <CornerButton label={fs.full ? t.viewport.exitFullscreen : t.viewport.fullscreen} active={fs.full} onClick={fs.toggle}>
             <FullscreenIcon full={fs.full} />
           </CornerButton>

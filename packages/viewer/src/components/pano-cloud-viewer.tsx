@@ -212,6 +212,11 @@ export interface PanoCloudViewerProps {
    * `measurementManager.onChange` silences none of them.
    */
   onMeasurementChange?: (measurements: Measurement[]) => void;
+  /**
+   * Draw the fullscreen toggle in the packaged layouts. Default `true`; a host
+   * with its own button passes `false` (`useFullscreen()` still works).
+   */
+  showFullscreen?: boolean;
   /** Called when fullscreen turns on or off, Esc included. */
   onFullscreenChange?: (full: boolean) => void;
 }
@@ -236,6 +241,7 @@ function PanoOverlayBridge() {
 
 interface PcvRootProps {
   className?: string;
+  showFullscreen?: boolean;
   fullscreenTarget?: FullscreenTarget;
   onFullscreenChange?: (full: boolean) => void;
   /** Chrome scale factor, published as the `--pcv-scale` CSS custom property. */
@@ -253,10 +259,10 @@ interface PcvRootProps {
  * Publishes `--pcv-scale` so chrome containers can scale via `zoom` while the
  * viewport stays at native resolution.
  */
-function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, children }: PcvRootProps) {
+function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, showFullscreen = true, children }: PcvRootProps) {
   const { resolvedTheme } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange);
+  const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange, showFullscreen);
 
   // `--pcv-scale` is a custom property; cast the style object since these keys
   // aren't part of React's CSSProperties.
@@ -295,7 +301,7 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
  * />
  * ```
  */
-export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange }: PanoCloudViewerProps) {
+export function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen }: PanoCloudViewerProps) {
   // Before any child can load an engine: they load on a click, after mount.
   if (assetBase !== undefined) setAssetBase(assetBase);
   // The latest callback, behind a stable function: an inline arrow must not
@@ -327,7 +333,7 @@ export function PanoCloudViewer({ source, theme, className, locale, uiMode, pano
         <DataProvider adapter={adapter}>
           <ViewerProvider config={config}>
             <ComponentsProvider components={components}>
-              <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange}>
+              <PcvRoot className={className} uiScale={uiScale} fullscreenTarget={fullscreenTarget} onFullscreenChange={onFullscreenChange} showFullscreen={showFullscreen}>
                 {children || uiMode === "view" ? (
                   <>
                     {(children ?? ((vp: React.ReactNode) => <ViewLayout viewport={vp} />))(
