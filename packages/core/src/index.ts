@@ -15,7 +15,11 @@ export type { RecordOptions } from "./core/export-manager";
 export { ClipManager } from "./core/clip-manager";
 export type { ClipMode, ClipBoxEntry } from "./core/clip-manager";
 export { AxisGizmo } from "./core/axis-gizmo";
-export { MagnifierRenderer } from "./core/magnifier";
+export {
+  MagnifierRenderer, PICK_WINDOW, PRECISE_PICK_WINDOW, pickWindowSize,
+  MAGNIFIER_SIZE, MAGNIFIER_CROP, MAGNIFIER_ZOOM, magnifierCrop, insetRect, projectToInset,
+} from "./core/magnifier";
+export type { SnapKind } from "./core/magnifier";
 export { PresentationManager, captureScene } from "./core/presentation-manager";
 export type { ViewerScene } from "./core/presentation-manager";
 

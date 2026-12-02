@@ -187,6 +187,13 @@ export const en: ViewerLocale = {
     loadErrorRetry: "Try again",
     fullscreen: "Fullscreen",
     exitFullscreen: "Exit fullscreen",
+    loupeHeight: "Height",
+    loupeDistance: "Distance",
+    loupeHeightDiff: "Height difference",
+    loupeNoPoint: "No point",
+    loupePlane: "No scan point: plane",
+    loupePrecise: "Precise",
+    loupePreciseHint: "Alt: precise · Arrow keys: nudge · Enter: place",
   },
   renderingSettings: {
     title: "Rendering Settings",

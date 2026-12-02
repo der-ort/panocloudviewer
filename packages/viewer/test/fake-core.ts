@@ -87,7 +87,7 @@ class FakeAxisGizmo {
   rightOffset = 0;
   onAxisSelect: unknown = null;
   constructor() {
-    return fake("AxisGizmo", this, ["render", "dispose"]);
+    return fake("AxisGizmo", this, ["render", "dispose", "handleClick"]);
   }
 }
 
@@ -103,10 +103,16 @@ class FakeMarkerManager {
   }
 }
 
-class FakeMagnifier {
+/** Always on, so the Viewport's snap → loupe wiring runs; spy on setSnap to see what it is fed. */
+export class FakeMagnifier {
+  rightInset = 0;
   constructor() {
-    return fake("MagnifierRenderer", this, ["render", "dispose", "hideDuringRender", "clearCursor", "setCursor", "setEnabled"]);
+    return fake("MagnifierRenderer", this, ["render", "dispose", "hideDuringRender", "clearCursor", "update", "setEnabled"]);
   }
+  isEnabled() {
+    return true;
+  }
+  setSnap(..._args: unknown[]) {}
 }
 
 export async function fakeCore(importOriginal: () => Promise<Record<string, unknown>>) {

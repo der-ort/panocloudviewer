@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { NavigationMode, CameraProjection } from "../types";
+import { PICK_WINDOW } from "./magnifier";
 
 export interface SceneManagerOptions {
   canvas: HTMLElement;
@@ -504,9 +505,11 @@ export class SceneManager {
   /**
    * Pick a point on the point cloud using potree-core's GPU picker.
    * Returns the world-space position of the closest point under the cursor,
-   * or null if nothing was hit.
+   * or null if nothing was hit. `windowPx` is the pick window's edge in CSS
+   * px: the point nearest the cursor inside it wins (`PRECISE_PICK_WINDOW`
+   * for the point under the cursor).
    */
-  pickPoint(normalizedX: number, normalizedY: number): THREE.Vector3 | null {
+  pickPoint(normalizedX: number, normalizedY: number, windowPx = PICK_WINDOW): THREE.Vector3 | null {
     if (this.pointClouds.length === 0) return null;
     const camera = this.getActiveCamera(); // ortho-aware — the GPU pick must match the displayed projection
     const raycaster = new THREE.Raycaster();
@@ -529,7 +532,7 @@ export class SceneManager {
     // moving it off the cursor (snaps 20+ px away at the left and bottom), and
     // three reads nothing from a window that overhangs (no snap at all at the
     // top and right). Odd size in target pixels; potree-core multiplies by pr.
-    const half = Math.max(0, Math.floor(Math.min(x, w - 1 - x, y, h - 1 - y, (63 * pr - 1) / 2)));
+    const half = Math.max(0, Math.floor(Math.min(x, w - 1 - x, y, h - 1 - y, (windowPx * pr - 1) / 2)));
     for (const pc of this.pointClouds) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const octree = pc as any;

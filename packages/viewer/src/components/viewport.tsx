@@ -14,9 +14,10 @@ import { CameraAnimator } from "@der-ort/pano-cloud-viewer-core";
 import { ExportManager } from "@der-ort/pano-cloud-viewer-core";
 import { ClipManager } from "@der-ort/pano-cloud-viewer-core";
 import { AxisGizmo } from "@der-ort/pano-cloud-viewer-core";
-import { MagnifierRenderer } from "@der-ort/pano-cloud-viewer-core";
+import { MagnifierRenderer, insetRect, pickWindowSize, type SnapKind } from "@der-ort/pano-cloud-viewer-core";
 import { createAdapter } from "@der-ort/pano-cloud-viewer-core";
 import { useSnapThrottle } from "../hooks/use-snap-throttle";
+import { MagnifierReadout, readoutBelow, type LoupeReadout } from "./magnifier-readout";
 import * as THREE from "three";
 
 interface ViewportProps {
@@ -25,6 +26,17 @@ interface ViewportProps {
 
 /** px — a press that travels further is an orbit drag, not a click. */
 const DRAG_THRESHOLD = 5;
+
+/** px — after an arrow-key nudge, smaller mouse moves (a hand resting on the mouse) keep the nudge. */
+const NUDGE_JITTER = 2;
+
+/** Arrow keys nudge the measuring cursor by one screen pixel. */
+const NUDGE: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+};
+
+/** MeasurementManager.updateSnap's crosshair colour before a measurement starts. */
+const SNAP_COLOR = "#DCD546";
 
 export function Viewport({ className }: ViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -223,7 +235,10 @@ export function Viewport({ className }: ViewportProps) {
     const magnifier = new MagnifierRenderer(sm);
     magnifier.hideDuringRender(() => measureMgr.snapIndicator);
     magRef.current = magnifier;
-    const magFrame = () => magnifier.render();
+    const magFrame = () => {
+      magnifier.rightInset = axisGizmo.rightOffset; // keep the inset out from under the sidebar too
+      magnifier.render();
+    };
     sm.addPostRenderCallback(magFrame);
 
     sm.start();
@@ -414,7 +429,9 @@ export function Viewport({ className }: ViewportProps) {
 
   // Magnifier is active only while a measurement tool is selected AND toggled on.
   useEffect(() => {
-    magRef.current?.setEnabled(showMagnifier && activeTool.startsWith("measure-"));
+    const on = showMagnifier && activeTool.startsWith("measure-");
+    magRef.current?.setEnabled(on);
+    if (!on) setLoupe(null);
   }, [showMagnifier, activeTool]);
 
   // Sync navigation mode
@@ -449,26 +466,58 @@ export function Viewport({ className }: ViewportProps) {
   // returns the closest rendered point). Points clipped away by an active
   // section box are rejected so measuring never snaps to hidden geometry; falls
   // back to a ground-plane projection when nothing valid is picked.
-  const pickVisiblePoint = useCallback((nx: number, ny: number): THREE.Vector3 | null => {
+  // `kind` says which: a scan point, the fallback plane, or nothing. Holding
+  // Alt (precision mode) shrinks the pick window to a few pixels, so the point
+  // under the cursor wins rather than the nearest one in 63 px.
+  const preciseRef = useRef(false);
+  const pickSnap = useCallback((nx: number, ny: number): { point: THREE.Vector3 | null; kind: SnapKind } => {
     const sm = smRef.current;
-    if (!sm) return null;
-    const picked = sm.pickPoint(nx, ny);
+    if (!sm) return { point: null, kind: "none" };
+    const picked = sm.pickPoint(nx, ny, pickWindowSize(preciseRef.current));
     if (picked && (!clipRef.current || clipRef.current.isPointVisible(picked))) {
-      return picked;
+      return { point: picked, kind: "point" };
     }
-    return projectToPlaneZ(nx, ny, sm.controls.target.z);
+    const plane = projectToPlaneZ(nx, ny, sm.controls.target.z);
+    return { point: plane, kind: plane ? "plane" : "none" };
   }, [projectToPlaneZ]);
+  const pickVisiblePoint = useCallback((nx: number, ny: number) => pickSnap(nx, ny).point, [pickSnap]);
 
   // Live snap-crosshair preview, throttled to one GPU pick per frame. The last
   // previewed point is kept so a click commits EXACTLY what the crosshair shows
   // (WYSIWYG) instead of re-picking — re-picking could land on a different point.
   const lastSnapRef = useRef<THREE.Vector3 | null>(null);
-  const { scheduleSnap, cancelSnap, resnap } = useSnapThrottle((nx, ny) => {
-    const hit = pickVisiblePoint(nx, ny);
+  // The measuring cursor, canvas CSS px (the arrow keys nudge it away from the
+  // mouse at mx/my); w/h the canvas size it was last measured on. Null off-canvas.
+  const cursorRef = useRef<{ cx: number; cy: number; mx: number; my: number; w: number; h: number } | null>(null);
+  // ponytail: the readout re-renders the Viewport once per snap (≤ 1 per frame,
+  // only while the loupe is on); move it to a store + leaf subscriber if that shows.
+  const [loupe, setLoupe] = useState<LoupeReadout | null>(null);
+  const { scheduleSnap, cancelSnap, resnap, flushSnap } = useSnapThrottle((nx, ny) => {
+    const { point: hit, kind } = pickSnap(nx, ny);
     lastSnapRef.current = hit;
     // No hit: no crosshair either — a stale one showed a point a click would not place.
-    if (hit) measureRef.current?.updateSnap(hit);
-    else measureRef.current?.clearSnap();
+    const mm = measureRef.current;
+    if (hit) mm?.updateSnap(hit);
+    else mm?.clearSnap();
+    // The loupe marks the same point the click will commit.
+    const mag = magRef.current;
+    const c = cursorRef.current;
+    if (!mag?.isEnabled() || !c) return;
+    const m = mm?.activeMeasurement;
+    const last = m?.points[m.points.length - 1];
+    const precise = preciseRef.current;
+    const vertical = m?.type === "height";
+    mag.setSnap(hit, kind, precise, m?.color ?? SNAP_COLOR);
+    const inset = insetRect(c.cx, c.cy, c.w, c.h, mag.rightInset);
+    setLoupe({
+      ...inset,
+      below: readoutBelow(inset.top, c.h),
+      kind,
+      z: hit ? hit.z : null,
+      distance: hit && last ? (vertical ? Math.abs(hit.z - last.z) : hit.distanceTo(last)) : null,
+      vertical,
+      precise,
+    });
   });
 
   // The camera moved under a still cursor (wheel zoom, damping, WASD, a
@@ -481,6 +530,84 @@ export function Viewport({ className }: ViewportProps) {
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
+
+  /** The measuring cursor's NDC on the canvas as it is now (it may have resized since the mouse moved). */
+  const cursorNdc = useCallback((c: NonNullable<typeof cursorRef.current>) => {
+    const r = containerRef.current?.getBoundingClientRect();
+    if (r && r.width > 0 && r.height > 0) { c.w = r.width; c.h = r.height; }
+    c.cx = Math.min(c.w - 1, Math.max(0, c.cx));
+    c.cy = Math.min(c.h - 1, Math.max(0, c.cy));
+    return { nx: (c.cx / c.w) * 2 - 1, ny: -(c.cy / c.h) * 2 + 1 };
+  }, []);
+
+  // Place a measuring point — a click's and Enter's shared path. The preview
+  // may be a frame behind (a move and a click in the same frame, a camera
+  // still settling, an arrow-key nudge): pick now, at the measuring cursor
+  // with the current window, so what is placed is what is under it, and the
+  // loupe shows that point. Volume measures by dragging, not here.
+  const commitPoint = useCallback((nx: number, ny: number) => {
+    const mm = measureRef.current;
+    if (!mm || !activeTool.startsWith("measure-") || activeTool === "measure-volume") return;
+    if (!cursorRef.current) scheduleSnap(nx, ny); // no mousemove came first (touch)
+    flushSnap();
+    const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
+    if (!hit) return;
+    if (!mm.activeMeasurement) mm.start(activeTool.replace("measure-", "") as import("@der-ort/pano-cloud-viewer-core").MeasurementType);
+    mm.addPoint(hit.clone());
+    resnap(); // the readout's distance now runs from this point
+  }, [activeTool, scheduleSnap, flushSnap, pickVisiblePoint, resnap]);
+
+  // While measuring with the cursor over the canvas: Alt toggles precision
+  // mode (and picks again at once), the arrow keys nudge the cursor by one
+  // pixel, Enter places the point. Alt is the free modifier: Shift and Ctrl
+  // turn an OrbitControls drag into a pan, Shift also speeds up the fly keys.
+  // preventDefault keeps Alt from focusing the browser menu and Alt+arrow from
+  // navigating; a key a focused control already handled (a Radix tab, slider,
+  // select) is left alone, and so is Alt off the canvas.
+  useEffect(() => {
+    if (!activeTool.startsWith("measure-")) return;
+    const setPrecise = (on: boolean) => {
+      if (preciseRef.current === on) return;
+      preciseRef.current = on;
+      resnap();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.defaultPrevented || el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? "")) return;
+      const c = cursorRef.current;
+      if (!c) return;
+      if (e.key === "Alt") {
+        e.preventDefault();
+        setPrecise(e.type === "keydown");
+        return;
+      }
+      if (e.type !== "keydown") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const { nx, ny } = cursorNdc(c);
+        commitPoint(nx, ny);
+        return;
+      }
+      const d = NUDGE[e.key];
+      if (!d) return;
+      e.preventDefault();
+      c.cx += d[0];
+      c.cy += d[1];
+      const { nx, ny } = cursorNdc(c);
+      magRef.current?.update(c.cx, c.cy);
+      scheduleSnap(nx, ny);
+    };
+    // A keyup lost to another window would leave precision mode stuck on.
+    const onBlur = () => setPrecise(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [activeTool, resnap, scheduleSnap, cursorNdc, commitPoint]);
 
   // Build a section-box draft centered at the cursor's ground point. The box is
   // kept compact (flat in Z) so all six face handles stay on screen.
@@ -526,7 +653,7 @@ export function Viewport({ className }: ViewportProps) {
     if (!sm || !anim) return;
     const { nx, ny } = getNDC(e);
     // Snap to point cloud first, fall back to plane
-    const hit = sm.pickPoint(nx, ny) ?? projectToPlaneZ(nx, ny, sm.controls.target.z);
+    const hit = sm.pickPoint(nx, ny, pickWindowSize(e.altKey)) ?? projectToPlaneZ(nx, ny, sm.controls.target.z);
     if (!hit) return;
     // Keep camera position fixed — only shift the orbit target
     anim.flyTo({ position: sm.camera.position.clone(), target: hit, duration: 600 });
@@ -656,6 +783,11 @@ export function Viewport({ className }: ViewportProps) {
       const cy = e.clientY - rect.top;
       const nx = (cx / rect.width) * 2 - 1;
       const ny = -(cy / rect.height) * 2 + 1;
+      preciseRef.current = e.altKey;
+      const c = cursorRef.current;
+      const nudged = c && (c.cx !== c.mx || c.cy !== c.my);
+      if (nudged && Math.hypot(cx - c.mx, cy - c.my) < NUDGE_JITTER) return; // keep the nudge
+      cursorRef.current = { cx, cy, mx: cx, my: cy, w: rect.width, h: rect.height };
       scheduleSnap(nx, ny);
       magRef.current?.update(cx, cy); // no-op unless the magnifier is enabled
     }
@@ -758,28 +890,25 @@ export function Viewport({ className }: ViewportProps) {
       }
     }
 
-    // Measurement clicks — commit the point the crosshair is previewing (WYSIWYG);
-    // fall back to a fresh pick when there is no preview (e.g. touch, no mousemove).
-    // Volume uses drag, not clicks.
-    if (activeTool.startsWith("measure-") && activeTool !== "measure-volume" && measureRef.current) {
+    // Measurement clicks — commit the point the crosshair is previewing (WYSIWYG,
+    // see commitPoint). Volume uses drag, not clicks.
+    if (activeTool.startsWith("measure-")) {
       // The click that ends an orbit drag is not a measuring click; it placed a point.
       const down = measureDownRef.current;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > DRAG_THRESHOLD) return;
-      const type = activeTool.replace("measure-", "") as import("@der-ort/pano-cloud-viewer-core").MeasurementType;
-      const hit = lastSnapRef.current ?? pickVisiblePoint(nx, ny);
-      if (hit) {
-        if (!measureRef.current.activeMeasurement) measureRef.current.start(type);
-        measureRef.current.addPoint(hit.clone());
-      }
+      commitPoint(nx, ny);
     }
-  }, [activeTool, cameras, config, pickVisiblePoint, showMarkers]);
+  }, [activeTool, cameras, config, showMarkers, commitPoint]);
 
   // Hide the snap crosshair (and drop any pending pick) when the cursor leaves.
   const handleMouseLeave = useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null; // a later click must not commit a stale preview
+    cursorRef.current = null;
+    preciseRef.current = false;
     measureRef.current?.clearSnap();
     magRef.current?.clearCursor();
+    setLoupe(null);
     markerRef.current?.setHovered(-1);
   }, [cancelSnap]);
 
@@ -830,6 +959,8 @@ export function Viewport({ className }: ViewportProps) {
         }}
       />
 
+
+      <MagnifierReadout readout={loupe} t={t} lang={numberLocale} />
 
       {/* Active tool hint */}
       {activeTool !== "none" && (
