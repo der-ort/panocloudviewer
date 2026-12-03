@@ -53,7 +53,8 @@ export function useFullscreenState(
   useEffect(() => {
     if (!full) return;
     const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+      // defaultPrevented: a tooltip or dialog took this Esc to close itself.
+      if (e.key === "Escape" && !e.defaultPrevented && !document.fullscreenElement) setFull(false);
     };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);

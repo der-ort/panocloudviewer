@@ -4,6 +4,7 @@ import React from "react";
 import { Trash2, Download } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { formatNumber, formatLength, formatArea, formatVolume, formatAngle, formatCoord, exportMeasurementsCSV } from "../../lib/utils";
 import { InlineEdit } from "./inline-edit";
 import { confirmClearAll } from "../../lib/confirm-clear";
@@ -98,14 +99,13 @@ export function MeasurementsPanel() {
               />
               <p className="text-xs font-mono text-[hsl(var(--brand))]">{formatValue(m, lang)}</p>
             </div>
-            <button
+            <IconButton
               onClick={() => del(m.id)}
-              title={t.delete}
-              aria-label={t.delete}
-              className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+              label={t.delete}
+              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all"
             >
               <Trash2 size={11} />
-            </button>
+            </IconButton>
           </div>
         ))}
       </div>

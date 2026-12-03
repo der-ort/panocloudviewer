@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { confirmClearAll } from "../../lib/confirm-clear";
+import { IconButton } from "../../ui/icon-button";
 import type { ActiveTool, MeasurementType } from "@der-ort/pano-cloud-viewer-core";
 
 interface RailBtnProps {
@@ -22,15 +23,14 @@ interface RailBtnProps {
 
 function RailBtn({ icon, title, active, onClick, disabled, compact }: RailBtnProps) {
   return (
-    <button
-      title={title}
-      aria-label={title}
+    <IconButton
+      label={title}
       aria-pressed={active}
       onClick={onClick}
       disabled={disabled}
       className={cn(
         "flex items-center justify-center rounded transition-colors",
-        compact ? "w-7 h-7" : "w-9 h-9",
+        compact ? "w-8 h-8" : "w-9 h-9",
         active
           ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]"
           : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
@@ -38,7 +38,7 @@ function RailBtn({ icon, title, active, onClick, disabled, compact }: RailBtnPro
       )}
     >
       {icon}
-    </button>
+    </IconButton>
   );
 }
 

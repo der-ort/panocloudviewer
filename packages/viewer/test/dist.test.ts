@@ -35,6 +35,24 @@ describe("viewer dist", () => {
     expect(dist).not.toMatch(/(?<![`\w-])font-semibold(?![`\w-])/);
   });
 
+  it("toolbar icon buttons are at least 32 px square", () => {
+    // The functions that draw the toolbars' icon buttons; tooltips.test.tsx
+    // renders the layouts, this holds the floor on what ships.
+    for (const fn of ["ToolbarIconBtn", "RailBtn", "GlassButton", "CornerButton", "iconBtnClass"]) {
+      const fnStart = dist.indexOf(`function ${fn}(`);
+      const start = fnStart > -1 ? fnStart : dist.indexOf(`var ${fn} = `);
+      expect(start, `${fn} not found in dist`).toBeGreaterThan(-1);
+      const body = dist.slice(start, dist.indexOf(fnStart > -1 ? "\n}\n" : ";\n", start));
+      // Tailwind's spacing step is 4 px: 8 = 32 px. The smallest size a branch picks counts.
+      const sizes = (axis: "w" | "h") =>
+        [...body.matchAll(new RegExp(String.raw`(?<![\w-])(?:min-)?(?:${axis}|size)-(\d+(?:\.5)?)(?![\w-])`, "g"))].map((m) => Number(m[1]));
+      for (const axis of ["w", "h"] as const) {
+        expect(sizes(axis).length, `${fn}: no ${axis} size`).toBeGreaterThan(0);
+        expect(Math.min(...sizes(axis)), `${fn}: ${axis}`).toBeGreaterThanOrEqual(8);
+      }
+    }
+  });
+
   it("formats display numbers with Intl, not toFixed", () => {
     expect(dist).toContain("toFixed("); // the CSV export, so the cut below is not vacuous
     const rest = withoutCsvExport(dist);

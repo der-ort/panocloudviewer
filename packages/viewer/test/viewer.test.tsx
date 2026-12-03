@@ -71,7 +71,7 @@ describe("fullscreen", () => {
         <PanoCloudViewer source={SOURCE} locale={en} onFullscreenChange={(f) => changes.push(f)}>{(vp) => layout(vp)}</PanoCloudViewer>,
       );
       const on = button(el, "Fullscreen")!;
-      expect(on.title).toBe("Fullscreen");
+      expect(on.hasAttribute("title"), "named by its tooltip, not a native title").toBe(false);
       await click(on);
       expect(request.mock.contexts[0]).toBe(root(el));
       expect(root(el).dataset.pcvFullscreen).toBe("true");

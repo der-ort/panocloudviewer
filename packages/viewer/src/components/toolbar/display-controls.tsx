@@ -5,6 +5,7 @@ import { useViewer } from "../../providers/viewer-provider";
 import { useData } from "../../providers/data-provider";
 import { useLocale } from "../../i18n/locale-context";
 import { budgetSliderRange, formatNumber } from "../../lib/utils";
+import { IconButton } from "../../ui/icon-button";
 import type { ColorMode } from "@der-ort/pano-cloud-viewer-core";
 import type { CameraProjection, NavigationMode } from "@der-ort/pano-cloud-viewer-core";
 
@@ -115,7 +116,7 @@ const PROJ_MODES: { value: CameraProjection; icon: React.FC<{ className?: string
 ];
 
 const iconBtnClass = (active: boolean) =>
-  `p-1 rounded transition-colors cursor-pointer border ${
+  `flex items-center justify-center min-w-8 min-h-8 p-1 rounded transition-colors cursor-pointer border ${
     active
       ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] border-[hsl(var(--brand)/0.4)]"
       : "text-muted-foreground hover:text-foreground border-transparent hover:border-[hsl(var(--border))]"
@@ -131,28 +132,30 @@ export function ViewModeControls() {
       {/* Navigation mode */}
       <div className="flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5">
         {NAV_MODES.map(nm => (
-          <button
+          <IconButton
             key={nm.value}
             className={iconBtnClass(navigationMode === nm.value)}
-            title={t[nm.titleKey]}
+            label={t[nm.titleKey]}
+            aria-pressed={navigationMode === nm.value}
             onClick={() => setNavigationMode(nm.value)}
           >
             <nm.icon />
-          </button>
+          </IconButton>
         ))}
       </div>
 
       {/* Camera projection */}
       <div className="flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5">
         {PROJ_MODES.map(pm => (
-          <button
+          <IconButton
             key={pm.value}
             className={iconBtnClass(projection === pm.value)}
-            title={t[pm.titleKey]}
+            label={t[pm.titleKey]}
+            aria-pressed={projection === pm.value}
             onClick={() => setProjection(pm.value)}
           >
             <pm.icon />
-          </button>
+          </IconButton>
         ))}
       </div>
     </div>

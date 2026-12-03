@@ -5,6 +5,7 @@ import { Bookmark, Plus, Trash2, Download, Upload, Play, Square, Film, ChevronRi
 import { cn } from "../../lib/utils";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { PresentationManager, captureScene } from "@der-ort/pano-cloud-viewer-core";
 import type { ViewerScene, Easing } from "@der-ort/pano-cloud-viewer-core";
 import { InlineEdit } from "./inline-edit";
@@ -233,14 +234,13 @@ export function ScenesPanel() {
             placeholder={t.namePlaceholder}
             className="flex-1 bg-muted/40 border border-[hsl(var(--border))] rounded px-1.5 py-0.5 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--brand))]"
           />
-          <button
+          <IconButton
             onClick={handleSave}
-            title={t.save}
-            aria-label={t.save}
+            label={t.save}
             className="px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors"
           >
             <Plus size={13} />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -249,12 +249,12 @@ export function ScenesPanel() {
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide">{t.savedScenes}</p>
           <div className="flex gap-1">
-            <button onClick={handleExport} title={t.exportJson} aria-label={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            <IconButton onClick={handleExport} label={t.exportJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Download size={11} />
-            </button>
-            <button onClick={() => fileInputRef.current?.click()} title={t.importJson} aria-label={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
+            </IconButton>
+            <IconButton onClick={() => fileInputRef.current?.click()} label={t.importJson} className="text-muted-foreground hover:text-foreground transition-colors">
               <Upload size={11} />
-            </button>
+            </IconButton>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
           </div>
         </div>
@@ -279,22 +279,20 @@ export function ScenesPanel() {
                   {scene.clipBoxes.length > 0 && ` \u00b7 ${t.clipCount(scene.clipBoxes.length)}`}
                 </p>
               </div>
-              <button
+              <IconButton
                 onClick={() => handleRestore(scene)}
-                title={t.restore}
-                aria-label={t.restore}
+                label={t.restore}
                 className="text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0"
               >
                 <Play size={12} />
-              </button>
-              <button
+              </IconButton>
+              <IconButton
                 onClick={() => pmRef.current?.removeScene(scene.id)}
-                title={t.deleteScene}
-                aria-label={t.deleteScene}
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0"
+                label={t.deleteScene}
+                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0"
               >
                 <Trash2 size={10} />
-              </button>
+              </IconButton>
             </div>
           ))
         )}

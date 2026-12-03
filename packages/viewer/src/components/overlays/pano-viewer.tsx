@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { X, Navigation } from "lucide-react";
 import { useViewer } from "../../providers/viewer-provider";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { formatCoord } from "../../lib/utils";
 import { getPanoEngine, type PanoEngineInstance } from "./pano-engines";
 
@@ -74,14 +75,13 @@ export function PanoViewer() {
               </button>
             ))}
           </div>}
-          <button
+          <IconButton
             onClick={() => setSelectedCamera(null)}
             className="text-white/70 hover:text-white transition-colors p-1"
-            title={tPano.close}
-            aria-label={tPano.close}
+            label={tPano.close}
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
       </div>
 

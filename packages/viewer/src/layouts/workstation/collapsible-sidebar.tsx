@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 
 interface CollapsibleSidebarProps {
   side: "left" | "right";
@@ -13,6 +15,7 @@ interface CollapsibleSidebarProps {
 
 export function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60" }: CollapsibleSidebarProps) {
   const [open, setOpen] = useState(defaultOpen);
+  const t = useLocale().sidebar;
   const isLeft = side === "left";
 
   const ChevronIcon = open ? (isLeft ? ChevronLeft : ChevronRight) : (isLeft ? ChevronRight : ChevronLeft);
@@ -36,8 +39,9 @@ export function CollapsibleSidebar({ side, children, defaultOpen = true, width =
         )}
       </div>
 
-      <button
+      <IconButton
         onClick={() => setOpen(!open)}
+        label={open ? t.collapse : t.expand}
         className={cn(
           "self-center -mx-px z-10",
           "flex items-center justify-center w-5 h-10 rounded-md",
@@ -47,7 +51,7 @@ export function CollapsibleSidebar({ side, children, defaultOpen = true, width =
         )}
       >
         <ChevronIcon size={14} />
-      </button>
+      </IconButton>
     </div>
   );
 }

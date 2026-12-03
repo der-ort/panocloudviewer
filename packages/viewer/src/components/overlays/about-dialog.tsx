@@ -3,6 +3,7 @@
 import React from "react";
 import { X } from "lucide-react";
 import { useLocale } from "../../i18n/locale-context";
+import { IconButton } from "../../ui/icon-button";
 import { useViewer } from "../../providers/viewer-provider";
 import { PCV_VERSION, PCV_BUILD } from "../../version";
 
@@ -22,9 +23,9 @@ export function AboutDialog({ onClose }: AboutDialogProps) {
       >
         <div className="flex items-center justify-between mb-4">
           <span className="font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest">{t.title}</span>
-          <button onClick={onClose} title={t.close} aria-label={t.close} className="text-muted-foreground hover:text-foreground transition-colors">
+          <IconButton onClick={onClose} label={t.close} className="text-muted-foreground hover:text-foreground transition-colors">
             <X size={16} />
-          </button>
+          </IconButton>
         </div>
 
         <div className="mb-4">

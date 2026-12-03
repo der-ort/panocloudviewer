@@ -1886,10 +1886,33 @@ declare const PopoverTrigger: React.ForwardRefExoticComponent<PopoverPrimitive.P
 declare const PopoverAnchor: React.ForwardRefExoticComponent<PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>>;
 declare const PopoverContent: React.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
 
-declare const TooltipProvider: React.FC<TooltipPrimitive.TooltipProviderProps>;
+/**
+ * One at the root (PcvRoot has it): the tooltips share it, so once one is open
+ * the next along a toolbar opens without waiting the delay again.
+ */
+declare function TooltipProvider({ children, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>): react_jsx_runtime.JSX.Element;
 declare const Tooltip: React.FC<TooltipPrimitive.TooltipProps>;
 declare const TooltipTrigger: React.ForwardRefExoticComponent<TooltipPrimitive.TooltipTriggerProps & React.RefAttributes<HTMLButtonElement>>;
 declare const TooltipContent: React.ForwardRefExoticComponent<Omit<TooltipPrimitive.TooltipContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+/**
+ * `<Tip label={name}><button aria-label={name}>…`: its one child is the
+ * trigger. A parent `asChild` trigger's props pass through to it. Outside a
+ * TooltipProvider it brings its own.
+ */
+declare function Tip({ label, children, onFocus, onPointerMove, ...props }: {
+    label: React.ReactNode;
+} & React.ComponentProps<typeof TooltipPrimitive.Trigger>): react_jsx_runtime.JSX.Element;
+
+interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** The button's name: its aria-label and its tooltip. */
+    label: string;
+}
+/**
+ * A button that shows an icon: it names itself in a tooltip on mouse hover and
+ * on keyboard focus (not on touch, not on a focus a script moved), and carries
+ * no native `title`, which a keyboard never sees and would draw a second bubble.
+ */
+declare const IconButton: React.ForwardRefExoticComponent<IconButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
 declare const toggleVariants: (props?: ({
     variant?: "default" | "outline" | null | undefined;
@@ -2372,6 +2395,7 @@ interface ToolbarIconBtnProps {
     label?: string;
     active?: boolean;
     onClick?: () => void;
+    /** The name: aria-label and tooltip. */
     title?: string;
 }
 declare function ToolbarIconBtn({ icon, label, active, onClick, title }: ToolbarIconBtnProps): react_jsx_runtime.JSX.Element;
@@ -2542,4 +2566,4 @@ declare const en: ViewerLocale;
 
 declare const de: ViewerLocale;
 
-export { ASSET_PATHS, AboutDialog, type ActiveTool, type AssetName, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type FullscreenState, type FullscreenTarget, type GeoInfo, type LocalSource, LocaleProvider, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PICK_WINDOW, PRECISE_PICK_WINDOW, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type SnapKind, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, ViewLayout, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, assetUrl, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, insetRect, magnifierCrop, parseNumber, pickWindowSize, projectToInset, setAssetBase, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };
+export { ASSET_PATHS, AboutDialog, type ActiveTool, type AssetName, AxisGizmo, Button, type ButtonProps, CUT_BELOW, CameraAnimator, type CameraData, type CameraPosition, type CameraProjection, type CameraRotation, ClassificationPanel, type ClipBoxEntry, ClipManager, type ClipMode, ClipToolbar, CollapsibleSidebar, type ColorMode, ComponentsProvider, type ComponentsProviderProps, DEFAULT_NUMBER_LOCALE, DEFAULT_OFFSET_ABOVE, DISPLAY_PRESETS, DataProvider, Dialog, DialogClose, DialogContent, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DisplayControls, type DisplayPreset, type DisplaySettings, DisplaySettingsDialog, type DraggableState, type Easing, type ElectronSource, ElectronSourceAdapter, type ExportFormat, ExportManager, type ExportOptions, ExportTools, type ExportView, type FileSourceAdapter, FloatingPalette, type FullscreenState, type FullscreenTarget, type GeoInfo, IconButton, type IconButtonProps, type LocalSource, LocaleProvider, MAGNIFIER_CROP, MAGNIFIER_SIZE, MAGNIFIER_ZOOM, MagnifierRenderer, MainToolbar, MarkerManager, MeasureTools, type Measurement, MeasurementManager, type MeasurementType, MeasurementsPanel, MinimalLayout, type NavigationMode, PCV_BUILD, PCV_VERSION, PCV_VERSION_STRING, PICK_WINDOW, PRECISE_PICK_WINDOW, PanoCloudViewer, type PanoCloudViewerProps, type PanoEngine, PanoPanel, PanoViewer, PointCloudLoader, type PointCloudMetadata, type PointCloudSource, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, PresentationManager, type RecordOptions, RenderingSettings, type S3Source, S3SourceAdapter, STOREY_CUT_NAME, SceneManager, type SceneManagerOptions, ScenePanel, type SceneState, type SceneTarget, ScenesPanel, SectionTools, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Sidebar, Slider, type SliderProps, type SnapKind, type Storey, StoreyRail, type StoreysConfig, type StoreysResult, Tabs, TabsContent, TabsList, TabsTrigger, type Theme, ThemeProvider, Tip, Toggle, type ToggleProps, ToolRail, ToolbarIconBtn, ToolbarSection, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UiMode, type UseDraggableOptions, ViewControls, ViewLayout, type ViewerComponents, type ViewerConfig, type ViewerLocale, ViewerProvider, type ViewerScene, type ViewerView, Viewport, WorkspaceLayout, WorkstationLayout, applyScene, assetUrl, buttonVariants, captureScene, cn, createAdapter, createLocale, cutRange, cutToStorey, de, defaultComponents, en, exportMeasurementsCSV, formatAngle, formatArea, formatCoord, formatLength, formatNumber, formatVolume, insetRect, magnifierCrop, parseNumber, pickWindowSize, projectToInset, setAssetBase, toggleVariants, useClipActions, useComponents, useData, useDisplayActions, useDisplaySettings, useDraggable, useExportActions, useFps, useFullscreen, useLocale, useMeasurementActions, useNavigationActions, usePcvRoot, useTheme, useViewer, useVisibilityActions, validateStoreys };

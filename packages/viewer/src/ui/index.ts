@@ -38,7 +38,11 @@ export {
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
+  Tip,
 } from "./tooltip";
+
+export { IconButton } from "./icon-button";
+export type { IconButtonProps } from "./icon-button";
 
 export { Toggle, toggleVariants } from "./toggle";
 export type { ToggleProps } from "./toggle";

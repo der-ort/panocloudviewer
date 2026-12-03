@@ -1,6 +1,6 @@
 {
   "name": "@der-ort/pano-cloud-viewer",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Modular point cloud viewer with panorama support, measurements, sections, and export",
   "author": "der-ort",
   "license": "MIT",

@@ -3,18 +3,18 @@
 var THREE6 = require('three');
 var OrbitControls_js = require('three/examples/jsm/controls/OrbitControls.js');
 var ViewHelper_js = require('three/examples/jsm/helpers/ViewHelper.js');
-var React29 = require('react');
+var React30 = require('react');
 var jsxRuntime = require('react/jsx-runtime');
 var clsx = require('clsx');
 var tailwindMerge = require('tailwind-merge');
 var classVarianceAuthority = require('class-variance-authority');
 var lucideReact = require('lucide-react');
+var TooltipPrimitive = require('@radix-ui/react-tooltip');
 var reactDom = require('react-dom');
 var SliderPrimitive = require('@radix-ui/react-slider');
 var DialogPrimitive = require('@radix-ui/react-dialog');
 var TabsPrimitive = require('@radix-ui/react-tabs');
 var PopoverPrimitive = require('@radix-ui/react-popover');
-var TooltipPrimitive = require('@radix-ui/react-tooltip');
 var TogglePrimitive = require('@radix-ui/react-toggle');
 var SelectPrimitive = require('@radix-ui/react-select');
 
@@ -39,12 +39,12 @@ function _interopNamespace(e) {
 }
 
 var THREE6__namespace = /*#__PURE__*/_interopNamespace(THREE6);
-var React29__default = /*#__PURE__*/_interopDefault(React29);
+var React30__default = /*#__PURE__*/_interopDefault(React30);
+var TooltipPrimitive__namespace = /*#__PURE__*/_interopNamespace(TooltipPrimitive);
 var SliderPrimitive__namespace = /*#__PURE__*/_interopNamespace(SliderPrimitive);
 var DialogPrimitive__namespace = /*#__PURE__*/_interopNamespace(DialogPrimitive);
 var TabsPrimitive__namespace = /*#__PURE__*/_interopNamespace(TabsPrimitive);
 var PopoverPrimitive__namespace = /*#__PURE__*/_interopNamespace(PopoverPrimitive);
-var TooltipPrimitive__namespace = /*#__PURE__*/_interopNamespace(TooltipPrimitive);
 var TogglePrimitive__namespace = /*#__PURE__*/_interopNamespace(TogglePrimitive);
 var SelectPrimitive__namespace = /*#__PURE__*/_interopNamespace(SelectPrimitive);
 
@@ -3949,68 +3949,68 @@ var init_dist = __esm({
   }
 });
 function useViewer() {
-  const ctx = React29.useContext(ViewerContext);
+  const ctx = React30.useContext(ViewerContext);
   if (!ctx) throw new Error("useViewer must be used inside <ViewerProvider>");
   return ctx;
 }
 function useFps() {
   const { subscribeFps, getFps } = useViewer();
-  return React29.useSyncExternalStore(subscribeFps, getFps, getFps);
+  return React30.useSyncExternalStore(subscribeFps, getFps, getFps);
 }
 function ViewerProvider({ config, children }) {
-  const [sceneManager, _setSceneManager] = React29.useState(null);
-  const [loader, _setLoader] = React29.useState(null);
-  const [measurementManager, _setMeasurementManager] = React29.useState(null);
-  const [markerManager, _setMarkerManager] = React29.useState(null);
-  const [cameraAnimator, _setCameraAnimator] = React29.useState(null);
-  const [exporter, _setExporter] = React29.useState(null);
-  const [clipManager, _setClipManager] = React29.useState(null);
-  const [loaded, setLoaded] = React29.useState(false);
-  const [activeTool, setActiveTool] = React29.useState("none");
-  const [pointBudget, setPointBudget] = React29.useState(config.pointBudget ?? 2e6);
-  const [pointSize, setPointSize] = React29.useState(0.1);
-  const fpsRef = React29.useRef(0);
-  const fpsListeners = React29.useRef(/* @__PURE__ */ new Set());
-  const setFps = React29.useCallback((v) => {
+  const [sceneManager, _setSceneManager] = React30.useState(null);
+  const [loader, _setLoader] = React30.useState(null);
+  const [measurementManager, _setMeasurementManager] = React30.useState(null);
+  const [markerManager, _setMarkerManager] = React30.useState(null);
+  const [cameraAnimator, _setCameraAnimator] = React30.useState(null);
+  const [exporter, _setExporter] = React30.useState(null);
+  const [clipManager, _setClipManager] = React30.useState(null);
+  const [loaded, setLoaded] = React30.useState(false);
+  const [activeTool, setActiveTool] = React30.useState("none");
+  const [pointBudget, setPointBudget] = React30.useState(config.pointBudget ?? 2e6);
+  const [pointSize, setPointSize] = React30.useState(0.1);
+  const fpsRef = React30.useRef(0);
+  const fpsListeners = React30.useRef(/* @__PURE__ */ new Set());
+  const setFps = React30.useCallback((v) => {
     fpsRef.current = v;
     fpsListeners.current.forEach((l) => l());
   }, []);
-  const subscribeFps = React29.useCallback((cb) => {
+  const subscribeFps = React30.useCallback((cb) => {
     fpsListeners.current.add(cb);
     return () => {
       fpsListeners.current.delete(cb);
     };
   }, []);
-  const getFps = React29.useCallback(() => fpsRef.current, []);
-  const [measurementList, setMeasurementList] = React29.useState([]);
-  const [showMarkers, setShowMarkers] = React29.useState(true);
-  const [showMeasurements, setShowMeasurements] = React29.useState(true);
-  const [showMagnifier, setShowMagnifier] = React29.useState(false);
-  const [selectedCamera, setSelectedCamera] = React29.useState(null);
-  const [clipBoxEntries, setClipBoxEntries] = React29.useState([]);
-  const [selectedClipBoxId, setSelectedClipBoxId] = React29.useState(null);
-  const [colorMode, setColorMode] = React29.useState("rgb");
-  const [navigationMode, _setNavigationMode] = React29.useState("orbit");
-  const [projection, _setProjection] = React29.useState("perspective");
-  const [displaySettings, setDisplaySettings] = React29.useState(() => ({
+  const getFps = React30.useCallback(() => fpsRef.current, []);
+  const [measurementList, setMeasurementList] = React30.useState([]);
+  const [showMarkers, setShowMarkers] = React30.useState(true);
+  const [showMeasurements, setShowMeasurements] = React30.useState(true);
+  const [showMagnifier, setShowMagnifier] = React30.useState(false);
+  const [selectedCamera, setSelectedCamera] = React30.useState(null);
+  const [clipBoxEntries, setClipBoxEntries] = React30.useState([]);
+  const [selectedClipBoxId, setSelectedClipBoxId] = React30.useState(null);
+  const [colorMode, setColorMode] = React30.useState("rgb");
+  const [navigationMode, _setNavigationMode] = React30.useState("orbit");
+  const [projection, _setProjection] = React30.useState("perspective");
+  const [displaySettings, setDisplaySettings] = React30.useState(() => ({
     ...exports.DISPLAY_PRESETS.standard,
     ...config.displaySettings
   }));
-  const setNavigationMode = React29.useCallback((mode) => {
+  const setNavigationMode = React30.useCallback((mode) => {
     _setNavigationMode(mode);
   }, []);
-  const setProjection = React29.useCallback((mode) => {
+  const setProjection = React30.useCallback((mode) => {
     _setProjection(mode);
   }, []);
-  const setSceneManager = React29.useCallback((sm) => _setSceneManager(sm), []);
-  const setLoader = React29.useCallback((l) => _setLoader(l), []);
-  const setMeasurementManager = React29.useCallback((m) => _setMeasurementManager(m), []);
-  const setMarkerManager = React29.useCallback((m) => _setMarkerManager(m), []);
-  const setCameraAnimator = React29.useCallback((a) => _setCameraAnimator(a), []);
-  const setExporter = React29.useCallback((e) => _setExporter(e), []);
-  const setClipManager = React29.useCallback((c) => _setClipManager(c), []);
+  const setSceneManager = React30.useCallback((sm) => _setSceneManager(sm), []);
+  const setLoader = React30.useCallback((l) => _setLoader(l), []);
+  const setMeasurementManager = React30.useCallback((m) => _setMeasurementManager(m), []);
+  const setMarkerManager = React30.useCallback((m) => _setMarkerManager(m), []);
+  const setCameraAnimator = React30.useCallback((a) => _setCameraAnimator(a), []);
+  const setExporter = React30.useCallback((e) => _setExporter(e), []);
+  const setClipManager = React30.useCallback((c) => _setClipManager(c), []);
   const uiMode = config.uiMode ?? "professional";
-  const [panoEngine, setPanoEngine] = React29.useState(config.panoEngine ?? "photo-sphere-viewer");
+  const [panoEngine, setPanoEngine] = React30.useState(config.panoEngine ?? "photo-sphere-viewer");
   const value = {
     sceneManager,
     loader,
@@ -4071,21 +4071,21 @@ var init_viewer_provider = __esm({
   "src/providers/viewer-provider.tsx"() {
     "use client";
     init_dist();
-    ViewerContext = React29.createContext(null);
+    ViewerContext = React30.createContext(null);
   }
 });
 function useData() {
-  const ctx = React29.useContext(DataContext);
+  const ctx = React30.useContext(DataContext);
   if (!ctx) throw new Error("useData must be used inside <DataProvider>");
   return ctx;
 }
 function DataProvider({ adapter, enablePanoramas = true, children }) {
-  const [cameras, setCameras] = React29.useState([]);
-  const [metadata, setMetadata] = React29.useState(null);
-  const [loading, setLoading] = React29.useState(true);
-  const [error, setError] = React29.useState(null);
-  const [rev, setRev] = React29.useState(0);
-  React29.useEffect(() => {
+  const [cameras, setCameras] = React30.useState([]);
+  const [metadata, setMetadata] = React30.useState(null);
+  const [loading, setLoading] = React30.useState(true);
+  const [error, setError] = React30.useState(null);
+  const [rev, setRev] = React30.useState(0);
+  React30.useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -4123,7 +4123,7 @@ var DataContext;
 var init_data_provider = __esm({
   "src/providers/data-provider.tsx"() {
     "use client";
-    DataContext = React29.createContext(null);
+    DataContext = React30.createContext(null);
   }
 });
 
@@ -4817,7 +4817,7 @@ var init_de = __esm({
   }
 });
 function useLocale() {
-  return React29.useContext(LocaleContext);
+  return React30.useContext(LocaleContext);
 }
 function LocaleProvider({ locale = exports.de, children }) {
   return /* @__PURE__ */ jsxRuntime.jsx(LocaleContext.Provider, { value: locale, children });
@@ -4827,7 +4827,7 @@ var init_locale_context = __esm({
   "src/i18n/locale-context.tsx"() {
     "use client";
     init_de();
-    LocaleContext = React29.createContext(exports.de);
+    LocaleContext = React30.createContext(exports.de);
   }
 });
 function cn(...inputs) {
@@ -4873,7 +4873,7 @@ var init_button = __esm({
         }
       }
     );
-    exports.Button = React29__default.default.forwardRef(
+    exports.Button = React30__default.default.forwardRef(
       ({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
         "button",
         {
@@ -4887,11 +4887,11 @@ var init_button = __esm({
   }
 });
 function useSnapThrottle(pick) {
-  const rafRef = React29.useRef(null);
-  const ndcRef = React29.useRef(null);
-  const pickRef = React29.useRef(pick);
+  const rafRef = React30.useRef(null);
+  const ndcRef = React30.useRef(null);
+  const pickRef = React30.useRef(pick);
   pickRef.current = pick;
-  const scheduleSnap = React29.useCallback((nx, ny) => {
+  const scheduleSnap = React30.useCallback((nx, ny) => {
     ndcRef.current = { nx, ny };
     if (rafRef.current == null) {
       rafRef.current = requestAnimationFrame(() => {
@@ -4901,25 +4901,25 @@ function useSnapThrottle(pick) {
       });
     }
   }, []);
-  const resnap = React29.useCallback(() => {
+  const resnap = React30.useCallback(() => {
     const p = ndcRef.current;
     if (p) scheduleSnap(p.nx, p.ny);
   }, [scheduleSnap]);
-  const flushSnap = React29.useCallback(() => {
+  const flushSnap = React30.useCallback(() => {
     if (rafRef.current == null) return;
     cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     const p = ndcRef.current;
     if (p) pickRef.current(p.nx, p.ny);
   }, []);
-  const cancelSnap = React29.useCallback(() => {
+  const cancelSnap = React30.useCallback(() => {
     ndcRef.current = null;
     if (rafRef.current != null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
   }, []);
-  React29.useEffect(() => cancelSnap, [cancelSnap]);
+  React30.useEffect(() => cancelSnap, [cancelSnap]);
   return { scheduleSnap, cancelSnap, resnap, flushSnap };
 }
 var init_use_snap_throttle = __esm({
@@ -4979,8 +4979,8 @@ __export(viewport_exports, {
   Viewport: () => Viewport
 });
 function Viewport({ className }) {
-  const containerRef = React29.useRef(null);
-  const initialized = React29.useRef(false);
+  const containerRef = React30.useRef(null);
+  const initialized = React30.useRef(false);
   const t = useLocale().viewport;
   const numberLocale = useLocale().numberLocale;
   const {
@@ -5013,8 +5013,8 @@ function Viewport({ className }) {
     displaySettings
   } = useViewer();
   const { cameras, metadata } = useData();
-  const metaZRef = React29.useRef(null);
-  React29.useEffect(() => {
+  const metaZRef = React30.useRef(null);
+  React30.useEffect(() => {
     if (metadata) {
       metaZRef.current = {
         min: metadata.boundingBox.min[2],
@@ -5022,26 +5022,26 @@ function Viewport({ className }) {
       };
     }
   }, [metadata]);
-  const smRef = React29.useRef(null);
-  const loaderRef = React29.useRef(null);
-  const markerRef = React29.useRef(null);
-  const measureRef = React29.useRef(null);
-  React29.useEffect(() => {
+  const smRef = React30.useRef(null);
+  const loaderRef = React30.useRef(null);
+  const markerRef = React30.useRef(null);
+  const measureRef = React30.useRef(null);
+  React30.useEffect(() => {
     measureRef.current?.setNumberLocale(numberLocale);
   }, [numberLocale]);
-  const clipRef = React29.useRef(null);
-  const animRef = React29.useRef(null);
-  const axisRef = React29.useRef(null);
-  const magRef = React29.useRef(null);
-  const [contextLost, setContextLost] = React29.useState(false);
-  const [recovering, setRecovering] = React29.useState(false);
-  const [loadError, setLoadError] = React29.useState(null);
-  const retryLoadRef = React29.useRef(null);
-  const clipDraftRef = React29.useRef(null);
-  const clipDownRef = React29.useRef(null);
-  const measureDownRef = React29.useRef(null);
-  const volumeDragRef = React29.useRef(null);
-  const worldUnitsPerPixel = React29.useCallback(() => {
+  const clipRef = React30.useRef(null);
+  const animRef = React30.useRef(null);
+  const axisRef = React30.useRef(null);
+  const magRef = React30.useRef(null);
+  const [contextLost, setContextLost] = React30.useState(false);
+  const [recovering, setRecovering] = React30.useState(false);
+  const [loadError, setLoadError] = React30.useState(null);
+  const retryLoadRef = React30.useRef(null);
+  const clipDraftRef = React30.useRef(null);
+  const clipDownRef = React30.useRef(null);
+  const measureDownRef = React30.useRef(null);
+  const volumeDragRef = React30.useRef(null);
+  const worldUnitsPerPixel = React30.useCallback(() => {
     const sm = smRef.current;
     if (!sm || !containerRef.current) return 0.05;
     const cam = sm.camera;
@@ -5049,7 +5049,7 @@ function Viewport({ className }) {
     const vfov = THREE6__namespace.MathUtils.degToRad(cam.fov || 60);
     return 2 * dist * Math.tan(vfov / 2) / Math.max(containerRef.current.clientHeight, 1);
   }, []);
-  const footprintSlab = React29.useCallback((a, b, baseZ) => {
+  const footprintSlab = React30.useCallback((a, b, baseZ) => {
     const diag = Math.hypot(b.x - a.x, b.y - a.y);
     const sliver = Math.max(0.5, diag * 0.05);
     return new THREE6__namespace.Box3(
@@ -5057,7 +5057,7 @@ function Viewport({ className }) {
       new THREE6__namespace.Vector3(Math.max(a.x, b.x), Math.max(a.y, b.y), baseZ + sliver)
     );
   }, []);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!containerRef.current || initialized.current) return;
     initialized.current = true;
     const adapter = createAdapter(config.source);
@@ -5205,7 +5205,7 @@ function Viewport({ className }) {
       initialized.current = false;
     };
   }, []);
-  const recover = React29.useCallback(async () => {
+  const recover = React30.useCallback(async () => {
     const sm = smRef.current;
     const loader = loaderRef.current;
     if (!sm || !loader) return;
@@ -5236,26 +5236,26 @@ function Viewport({ className }) {
       setRecovering(false);
     }
   }, [pointBudget, colorMode, pointSize, setPointBudget, setLoaded]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (markerRef.current && cameras.length > 0) {
       const wb = loaderRef.current?.worldBox;
       markerRef.current.build(cameras, wb && !wb.isEmpty() ? wb : void 0);
       markerRef.current.setVisible(showMarkers);
     }
   }, [cameras, showMarkers]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     markerRef.current?.setVisible(showMarkers);
   }, [showMarkers]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     measureRef.current?.setVisible(showMeasurements);
   }, [showMeasurements]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     const mm = markerRef.current;
     const cm = clipRef.current;
     if (!mm) return;
     mm.applyClipFilter(cm ? (p) => cm.isPointVisible(p) : null);
   }, [clipBoxEntries]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     lastSnapRef.current = null;
     const mm = measureRef.current;
     const m = mm?.activeMeasurement;
@@ -5277,22 +5277,22 @@ function Viewport({ className }) {
       clipRef.current?.setDraft(null);
     }
   }, [activeTool]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     const on = showMagnifier && activeTool.startsWith("measure-");
     magRef.current?.setEnabled(on);
     if (!on) setLoupe(null);
   }, [showMagnifier, activeTool]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     smRef.current?.setNavigationMode(navigationMode);
   }, [navigationMode]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     smRef.current?.setProjection(projection);
   }, [projection]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     measureRef.current?.applyDisplaySettings(displaySettings);
     markerRef.current?.applyDisplaySettings(displaySettings);
   }, [displaySettings]);
-  const projectToPlaneZ = React29.useCallback((nx, ny, planeZ) => {
+  const projectToPlaneZ = React30.useCallback((nx, ny, planeZ) => {
     const sm = smRef.current;
     if (!sm) return null;
     const raycaster = new THREE6__namespace.Raycaster();
@@ -5301,8 +5301,8 @@ function Viewport({ className }) {
     const hit = new THREE6__namespace.Vector3();
     return raycaster.ray.intersectPlane(plane, hit) ? hit : null;
   }, []);
-  const preciseRef = React29.useRef(false);
-  const pickSnap = React29.useCallback((nx, ny) => {
+  const preciseRef = React30.useRef(false);
+  const pickSnap = React30.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return { point: null, kind: "none" };
     const picked = sm.pickPoint(nx, ny, pickWindowSize(preciseRef.current));
@@ -5312,10 +5312,10 @@ function Viewport({ className }) {
     const plane = projectToPlaneZ(nx, ny, sm.controls.target.z);
     return { point: plane, kind: plane ? "plane" : "none" };
   }, [projectToPlaneZ]);
-  const pickVisiblePoint = React29.useCallback((nx, ny) => pickSnap(nx, ny).point, [pickSnap]);
-  const lastSnapRef = React29.useRef(null);
-  const cursorRef = React29.useRef(null);
-  const [loupe, setLoupe] = React29.useState(null);
+  const pickVisiblePoint = React30.useCallback((nx, ny) => pickSnap(nx, ny).point, [pickSnap]);
+  const lastSnapRef = React30.useRef(null);
+  const cursorRef = React30.useRef(null);
+  const [loupe, setLoupe] = React30.useState(null);
   const { scheduleSnap, cancelSnap, resnap, flushSnap } = useSnapThrottle((nx, ny) => {
     const { point: hit, kind } = pickSnap(nx, ny);
     lastSnapRef.current = hit;
@@ -5341,13 +5341,13 @@ function Viewport({ className }) {
       precise
     });
   });
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     const controls = smRef.current?.controls;
     if (!controls || !activeTool.startsWith("measure-")) return;
     controls.addEventListener("change", resnap);
     return () => controls.removeEventListener("change", resnap);
   }, [activeTool, resnap]);
-  const cursorNdc = React29.useCallback((c) => {
+  const cursorNdc = React30.useCallback((c) => {
     const r = containerRef.current?.getBoundingClientRect();
     if (r && r.width > 0 && r.height > 0) {
       c.w = r.width;
@@ -5357,7 +5357,7 @@ function Viewport({ className }) {
     c.cy = Math.min(c.h - 1, Math.max(0, c.cy));
     return { nx: c.cx / c.w * 2 - 1, ny: -(c.cy / c.h) * 2 + 1 };
   }, []);
-  const commitPoint = React29.useCallback((nx, ny) => {
+  const commitPoint = React30.useCallback((nx, ny) => {
     const mm = measureRef.current;
     if (!mm || !activeTool.startsWith("measure-") || activeTool === "measure-volume") return;
     if (!cursorRef.current) scheduleSnap(nx, ny);
@@ -5368,7 +5368,7 @@ function Viewport({ className }) {
     mm.addPoint(hit.clone());
     resnap();
   }, [activeTool, scheduleSnap, flushSnap, pickVisiblePoint, resnap]);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!activeTool.startsWith("measure-")) return;
     const setPrecise = (on) => {
       if (preciseRef.current === on) return;
@@ -5411,7 +5411,7 @@ function Viewport({ className }) {
       window.removeEventListener("blur", onBlur);
     };
   }, [activeTool, resnap, scheduleSnap, cursorNdc, commitPoint]);
-  const buildClipDraftAt = React29.useCallback((nx, ny) => {
+  const buildClipDraftAt = React30.useCallback((nx, ny) => {
     const sm = smRef.current;
     if (!sm) return null;
     const zMid = metaZRef.current ? (metaZRef.current.min + metaZRef.current.max) / 2 : sm.controls.target.z;
@@ -5437,7 +5437,7 @@ function Viewport({ className }) {
       ny: -((e.clientY - rect.top) / rect.height) * 2 + 1
     };
   };
-  const handleDblClick = React29.useCallback((e) => {
+  const handleDblClick = React30.useCallback((e) => {
     const sm = smRef.current;
     const anim = animRef.current;
     if (!sm || !anim) return;
@@ -5446,7 +5446,7 @@ function Viewport({ className }) {
     if (!hit) return;
     anim.flyTo({ position: sm.camera.position.clone(), target: hit, duration: 600 });
   }, [projectToPlaneZ]);
-  const handleMouseDown = React29.useCallback((e) => {
+  const handleMouseDown = React30.useCallback((e) => {
     const sm = smRef.current;
     if (!sm) return;
     measureDownRef.current = { x: e.clientX, y: e.clientY };
@@ -5493,7 +5493,7 @@ function Viewport({ className }) {
     if (activeTool !== "section-box" || e.button !== 0) return;
     clipDownRef.current = { x: e.clientX, y: e.clientY };
   }, [activeTool, pickVisiblePoint]);
-  const handleMouseMove = React29.useCallback((e) => {
+  const handleMouseMove = React30.useCallback((e) => {
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
       fh.onPointerMove(e.clientX, e.clientY);
@@ -5558,7 +5558,7 @@ function Viewport({ className }) {
       markerRef.current.setHovered(markerRef.current.pick(nx, ny, smRef.current.getActiveCamera()));
     }
   }, [activeTool, showMarkers, scheduleSnap, buildClipDraftAt, footprintSlab, worldUnitsPerPixel]);
-  const handleMouseUp = React29.useCallback((e) => {
+  const handleMouseUp = React30.useCallback((e) => {
     const sm = smRef.current;
     const fh = clipRef.current?.faceHandles;
     if (fh && fh.isDragging()) {
@@ -5614,7 +5614,7 @@ function Viewport({ className }) {
       return;
     }
   }, [activeTool, buildClipDraftAt, footprintSlab]);
-  const handleClick = React29.useCallback((e) => {
+  const handleClick = React30.useCallback((e) => {
     if (axisRef.current?.handleClick(e.clientX, e.clientY)) return;
     if (activeTool === "section-box") return;
     const sm = smRef.current;
@@ -5634,7 +5634,7 @@ function Viewport({ className }) {
       commitPoint(nx, ny);
     }
   }, [activeTool, cameras, config, showMarkers, commitPoint]);
-  const handleMouseLeave = React29.useCallback(() => {
+  const handleMouseLeave = React30.useCallback(() => {
     cancelSnap();
     lastSnapRef.current = null;
     cursorRef.current = null;
@@ -5644,7 +5644,7 @@ function Viewport({ className }) {
     setLoupe(null);
     markerRef.current?.setHovered(-1);
   }, [cancelSnap]);
-  const handleContextMenu = React29.useCallback((e) => {
+  const handleContextMenu = React30.useCallback((e) => {
     e.preventDefault();
     if (volumeDragRef.current) {
       volumeDragRef.current = null;
@@ -5760,9 +5760,9 @@ var init_viewport = __esm({
 
 // src/index.ts
 init_dist();
-var ThemeContext = React29.createContext(null);
+var ThemeContext = React30.createContext(null);
 function useTheme() {
-  const ctx = React29.useContext(ThemeContext);
+  const ctx = React30.useContext(ThemeContext);
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 }
@@ -5772,15 +5772,15 @@ function ThemeProvider({
   storageKey = "pcv-theme",
   children
 }) {
-  const [theme, setThemeState] = React29.useState(() => {
+  const [theme, setThemeState] = React30.useState(() => {
     if (hostTheme) return hostTheme;
     if (typeof window === "undefined") return defaultTheme;
     return localStorage.getItem(storageKey) ?? defaultTheme;
   });
-  const [, forceUpdate] = React29.useReducer((n3) => n3 + 1, 0);
+  const [, forceUpdate] = React30.useReducer((n3) => n3 + 1, 0);
   const followed = hostTheme ?? defaultTheme;
-  const firstRun = React29.useRef(true);
-  React29.useEffect(() => {
+  const firstRun = React30.useRef(true);
+  React30.useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
       return;
@@ -5788,7 +5788,7 @@ function ThemeProvider({
     setThemeState(followed);
   }, [followed]);
   const resolvedTheme = theme === "system" ? typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : theme;
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", forceUpdate);
@@ -5809,14 +5809,85 @@ init_locale_context();
 
 // src/components/workspace-layout.tsx
 init_utils();
+
+// src/ui/tooltip.tsx
+init_utils();
+var armed = false;
+var keyboard = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", (e) => {
+    const key = typeof e.key === "string" ? e.key : "";
+    armed = key === "Tab" || key.startsWith("Arrow");
+  }, true);
+  document.addEventListener("pointerdown", () => armed = false, true);
+  document.addEventListener("focusin", () => {
+    keyboard = armed;
+    armed = false;
+  }, true);
+}
+var Grouped = React30__default.default.createContext(false);
+function TooltipProvider({ children, ...props }) {
+  return /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Provider, { ...props, children: /* @__PURE__ */ jsxRuntime.jsx(Grouped.Provider, { value: true, children }) });
+}
+var Tooltip = TooltipPrimitive__namespace.Root;
+var TooltipTrigger = TooltipPrimitive__namespace.Trigger;
+var TooltipContent = React30__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => {
+  const root = usePcvRoot();
+  return /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { container: root?.current ?? void 0, children: /* @__PURE__ */ jsxRuntime.jsx(
+    TooltipPrimitive__namespace.Content,
+    {
+      ref,
+      sideOffset,
+      className: cn(
+        "z-50 overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--popover))] px-3 py-1.5 text-xs text-[hsl(var(--popover-foreground))] shadow-md",
+        "animate-in fade-in-0 zoom-in-95",
+        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
+        "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        className
+      ),
+      ...props
+    }
+  ) });
+});
+TooltipContent.displayName = "TooltipContent";
+function Tip({ label, children, onFocus, onPointerMove, ...props }) {
+  const grouped = React30__default.default.useContext(Grouped);
+  const repeatsName = React30__default.default.isValidElement(children) && children.props["aria-label"] === label;
+  const tip = /* @__PURE__ */ jsxRuntime.jsxs(TooltipPrimitive__namespace.Root, { children: [
+    /* @__PURE__ */ jsxRuntime.jsx(
+      TooltipPrimitive__namespace.Trigger,
+      {
+        asChild: true,
+        ...props,
+        ...repeatsName ? { "aria-describedby": void 0 } : {},
+        onFocus: (e) => {
+          onFocus?.(e);
+          if (!keyboard) e.preventDefault();
+        },
+        onPointerMove: (e) => {
+          onPointerMove?.(e);
+          if (e.pointerType !== "mouse") e.preventDefault();
+        },
+        children
+      }
+    ),
+    /* @__PURE__ */ jsxRuntime.jsx(TooltipContent, { children: label })
+  ] });
+  return grouped ? tip : /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Provider, { children: tip });
+}
+var IconButton = React30__default.default.forwardRef(({ label, type = "button", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(Tip, { label, children: /* @__PURE__ */ jsxRuntime.jsx("button", { ref, type, "aria-label": label, ...props }) }));
+IconButton.displayName = "IconButton";
+
+// src/components/workspace-layout.tsx
 init_viewer_provider();
 init_data_provider();
 init_locale_context();
 function useIsMobile(breakpointPx = 768) {
-  const [isMobile, setIsMobile] = React29.useState(
+  const [isMobile, setIsMobile] = React30.useState(
     () => typeof window !== "undefined" ? window.innerWidth < breakpointPx : false
   );
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     const mq = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
     const update = () => setIsMobile(mq.matches);
     update();
@@ -5843,7 +5914,7 @@ var PRESET_DIRS = {
 };
 function useNavigationActions() {
   const { sceneManager, cameraAnimator, loader, navigationMode, setNavigationMode, projection, setProjection } = useViewer();
-  const flyToFrame = React29.useCallback((dir) => {
+  const flyToFrame = React30.useCallback((dir) => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (box.isEmpty()) return;
@@ -5858,8 +5929,8 @@ function useNavigationActions() {
       sceneManager.controls.update();
     }
   }, [sceneManager, loader, cameraAnimator]);
-  const fitToView = React29.useCallback(() => flyToFrame(), [flyToFrame]);
-  const flyToView = React29.useCallback((preset) => {
+  const fitToView = React30.useCallback(() => flyToFrame(), [flyToFrame]);
+  const flyToView = React30.useCallback((preset) => {
     const d = PRESET_DIRS[preset];
     flyToFrame(new THREE6__namespace.Vector3(d[0], d[1], d[2]));
   }, [flyToFrame]);
@@ -6027,26 +6098,28 @@ var PROJ_MODES = [
   { value: "perspective", icon: PerspectiveIcon, titleKey: "camPerspectiveTitle" },
   { value: "orthographic", icon: OrthoIcon, titleKey: "camOrthographicTitle" }
 ];
-var iconBtnClass = (active) => `p-1 rounded transition-colors cursor-pointer border ${active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] border-[hsl(var(--brand)/0.4)]" : "text-muted-foreground hover:text-foreground border-transparent hover:border-[hsl(var(--border))]"}`;
+var iconBtnClass = (active) => `flex items-center justify-center min-w-8 min-h-8 p-1 rounded transition-colors cursor-pointer border ${active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] border-[hsl(var(--brand)/0.4)]" : "text-muted-foreground hover:text-foreground border-transparent hover:border-[hsl(var(--border))]"}`;
 function ViewModeControls() {
   const { navigationMode, setNavigationMode, projection, setProjection } = useViewer();
   const t = useLocale().toolbar;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 px-1", children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5", children: NAV_MODES.map((nm) => /* @__PURE__ */ jsxRuntime.jsx(
-      "button",
+      IconButton,
       {
         className: iconBtnClass(navigationMode === nm.value),
-        title: t[nm.titleKey],
+        label: t[nm.titleKey],
+        "aria-pressed": navigationMode === nm.value,
         onClick: () => setNavigationMode(nm.value),
         children: /* @__PURE__ */ jsxRuntime.jsx(nm.icon, {})
       },
       nm.value
     )) }),
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex items-center gap-0.5 border border-[hsl(var(--border))] rounded p-0.5", children: PROJ_MODES.map((pm) => /* @__PURE__ */ jsxRuntime.jsx(
-      "button",
+      IconButton,
       {
         className: iconBtnClass(projection === pm.value),
-        title: t[pm.titleKey],
+        label: t[pm.titleKey],
+        "aria-pressed": projection === pm.value,
         onClick: () => setProjection(pm.value),
         children: /* @__PURE__ */ jsxRuntime.jsx(pm.icon, {})
       },
@@ -6060,7 +6133,7 @@ function DisplayControls() {
   const budgetRange = budgetSliderRange(metadata?.points);
   const t = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [quality, setQuality] = React29.useState("balanced");
+  const [quality, setQuality] = React30.useState("balanced");
   const isPro = uiMode === "professional";
   const handleBudget = (e) => {
     const val = Number(e.target.value);
@@ -6154,27 +6227,27 @@ function ExportTools() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
   const pcvRoot = usePcvRoot();
-  const [open, setOpen] = React29.useState(false);
-  const [view, setView] = React29.useState("current");
-  const [scale, setScale] = React29.useState(2);
-  const [bg, setBg] = React29.useState("white");
-  const [fmt, setFmt] = React29.useState("png");
-  const [exporting, setExporting] = React29.useState(false);
-  const btnRef = React29.useRef(null);
-  const popoverRef = React29.useRef(null);
-  const [pos, setPos] = React29.useState({ top: 0, right: 0 });
-  React29.useEffect(() => {
+  const [open, setOpen] = React30.useState(false);
+  const [view, setView] = React30.useState("current");
+  const [scale, setScale] = React30.useState(2);
+  const [bg, setBg] = React30.useState("white");
+  const [fmt, setFmt] = React30.useState("png");
+  const [exporting, setExporting] = React30.useState(false);
+  const btnRef = React30.useRef(null);
+  const popoverRef = React30.useRef(null);
+  const [pos, setPos] = React30.useState({ top: 0, right: 0 });
+  React30.useEffect(() => {
     if (open && btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
       setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
     }
   }, [open]);
-  const handleClickOutside = React29.useCallback((e) => {
+  const handleClickOutside = React30.useCallback((e) => {
     if (popoverRef.current && !popoverRef.current.contains(e.target) && btnRef.current && !btnRef.current.contains(e.target)) {
       setOpen(false);
     }
   }, []);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (open) {
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -6282,47 +6355,47 @@ function ExportTools() {
     )
   ] });
 }
-var FullscreenContext = React29.createContext(null);
+var FullscreenContext = React30.createContext(null);
 var FullscreenProvider = FullscreenContext.Provider;
 function useFullscreen() {
-  return React29.useContext(FullscreenContext);
+  return React30.useContext(FullscreenContext);
 }
 function useFullscreenState(root, target, onChange, show = true) {
-  const [full, setFull] = React29.useState(false);
-  React29.useEffect(() => {
+  const [full, setFull] = React30.useState(false);
+  React30.useEffect(() => {
     const follow = () => {
       if (!document.fullscreenElement) setFull(false);
     };
     document.addEventListener("fullscreenchange", follow);
     return () => document.removeEventListener("fullscreenchange", follow);
   }, []);
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!full) return;
     const esc = (e) => {
-      if (e.key === "Escape" && !document.fullscreenElement) setFull(false);
+      if (e.key === "Escape" && !e.defaultPrevented && !document.fullscreenElement) setFull(false);
     };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [full]);
-  const fullRef = React29.useRef(full);
+  const fullRef = React30.useRef(full);
   fullRef.current = full;
-  React29.useEffect(() => () => {
+  React30.useEffect(() => () => {
     if (target === "document" && fullRef.current && document.fullscreenElement) {
       void document.exitFullscreen().catch(() => {
       });
     }
   }, [target]);
-  const changed = React29.useRef(onChange);
+  const changed = React30.useRef(onChange);
   changed.current = onChange;
-  const first = React29.useRef(true);
-  React29.useEffect(() => {
+  const first = React30.useRef(true);
+  React30.useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
     changed.current?.(full);
   }, [full]);
-  const toggle = React29.useCallback(() => {
+  const toggle = React30.useCallback(() => {
     if (full) {
       setFull(false);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {
@@ -6385,13 +6458,13 @@ function MainToolbar({ onToggleRenderSettings, renderSettingsOpen }) {
 }
 function ToolbarIconBtn({ icon, label, active, onClick, title }) {
   return /* @__PURE__ */ jsxRuntime.jsxs(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title ?? label ?? "",
       onClick,
       className: cn(
-        "flex items-center gap-1 px-1.5 py-1 rounded text-xs transition-colors",
+        // 32 px hit target around the 14 px icon.
+        "flex items-center justify-center gap-1 min-w-8 min-h-8 px-1.5 py-1 rounded text-xs transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
       ),
@@ -6416,16 +6489,15 @@ function confirmClearAll(manager, question) {
 }
 function RailBtn({ icon, title, active, onClick, disabled, compact }) {
   return /* @__PURE__ */ jsxRuntime.jsx(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title,
       "aria-pressed": active,
       onClick,
       disabled,
       className: cn(
         "flex items-center justify-center rounded transition-colors",
-        compact ? "w-7 h-7" : "w-9 h-9",
+        compact ? "w-8 h-8" : "w-9 h-9",
         active ? "bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
         disabled && "opacity-30 cursor-not-allowed"
       ),
@@ -6573,7 +6645,7 @@ var CLASS_DEFS = [
 function ClassificationPanel() {
   const { loader } = useViewer();
   const t = useLocale().classificationPanel;
-  const [visible, setVisible] = React29.useState(
+  const [visible, setVisible] = React30.useState(
     Object.fromEntries(CLASS_DEFS.map((c) => [c.code, true]))
   );
   const toggle = (code) => {
@@ -6701,7 +6773,7 @@ function LayersPanel() {
   ] });
 }
 function ClassificationSection() {
-  const [open, setOpen] = React29__default.default.useState(false);
+  const [open, setOpen] = React30__default.default.useState(false);
   const t = useLocale().sidebar;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mt-1 border-t border-border pt-1", children: [
     /* @__PURE__ */ jsxRuntime.jsxs(
@@ -6731,9 +6803,9 @@ function PanoPanel() {
   const t = useLocale().panoPanel;
   const tToolbar = useLocale().toolbar;
   const lang = useLocale().numberLocale;
-  const [query, setQuery] = React29.useState("");
-  const [selected, setSelected] = React29.useState(null);
-  const filtered = React29.useMemo(() => {
+  const [query, setQuery] = React30.useState("");
+  const [selected, setSelected] = React30.useState(null);
+  const filtered = React30.useMemo(() => {
     const q = query.toLowerCase();
     return cameras.filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.index).includes(q));
   }, [cameras, query]);
@@ -6815,14 +6887,13 @@ function PanoPanel() {
             cam.position && /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground font-mono", children: formatCoord(cam.position.x, cam.position.y, cam.position.z, 1, lang) })
           ] }),
           /* @__PURE__ */ jsxRuntime.jsx(
-            "button",
+            IconButton,
             {
               onClick: (e) => {
                 e.stopPropagation();
                 flyTo(cam.index);
               },
-              title: t.flyTo,
-              "aria-label": t.flyTo,
+              label: t.flyTo,
               className: "shrink-0 text-muted-foreground hover:text-[hsl(var(--brand))] transition-colors",
               children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Navigation, { size: 11 })
             }
@@ -6850,45 +6921,45 @@ function useClipActions() {
   const boxes = clipBoxEntries;
   const hasClipBox = boxes.length > 0;
   const clipMode = boxes.find((b) => b.visible)?.mode ?? "outside";
-  const addBox = React29.useCallback(() => {
+  const addBox = React30.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearAll = React29.useCallback(() => {
+  const clearAll = React30.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleMode = React29.useCallback(() => {
+  const toggleMode = React30.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     clipManager?.setModeAll(next);
   }, [clipManager, clipMode]);
-  const setEnabled = React29.useCallback((enabled) => {
+  const setEnabled = React30.useCallback((enabled) => {
     clipManager?.setEnabled(enabled);
   }, [clipManager]);
   const isEnabled = clipManager?.isEnabled() ?? true;
   const outlinesVisible = clipManager?.areOutlinesVisible() ?? true;
-  const setOutlinesVisible = React29.useCallback((visible) => {
+  const setOutlinesVisible = React30.useCallback((visible) => {
     clipManager?.setOutlinesVisible(visible);
   }, [clipManager]);
-  const selectBox = React29.useCallback((id) => {
+  const selectBox = React30.useCallback((id) => {
     clipManager?.selectBox(id);
   }, [clipManager]);
-  const resetRotation = React29.useCallback((id) => {
+  const resetRotation = React30.useCallback((id) => {
     clipManager?.resetRotation(id);
   }, [clipManager]);
-  const setTransformMode = React29.useCallback((_mode) => {
+  const setTransformMode = React30.useCallback((_mode) => {
     if (!clipManager) return;
     if (!clipManager.getSelectedId() && boxes[0]) clipManager.selectBox(boxes[0].id);
   }, [clipManager, boxes]);
-  const removeBox = React29.useCallback((id) => {
+  const removeBox = React30.useCallback((id) => {
     clipManager?.removeBox(id);
   }, [clipManager]);
-  const setBoxVisible = React29.useCallback((id, visible) => {
+  const setBoxVisible = React30.useCallback((id, visible) => {
     clipManager?.setBoxVisible(id, visible);
   }, [clipManager]);
-  const setModeAll = React29.useCallback((mode) => {
+  const setModeAll = React30.useCallback((mode) => {
     clipManager?.setModeAll(mode);
   }, [clipManager]);
   return {
@@ -6917,9 +6988,9 @@ init_locale_context();
 function ClipToolbar() {
   const { boxes, selectedBoxId: selectedClipBoxId, addBox, clearAll, setModeAll, selectBox, removeBox, setBoxVisible, isEnabled, setEnabled, outlinesVisible, setOutlinesVisible, resetRotation } = useClipActions();
   const t = useLocale().clipToolbar;
-  const [enabled, setEnabledLocal] = React29__default.default.useState(isEnabled);
-  const [outlines, setOutlinesLocal] = React29__default.default.useState(outlinesVisible);
-  React29__default.default.useEffect(() => {
+  const [enabled, setEnabledLocal] = React30__default.default.useState(isEnabled);
+  const [outlines, setOutlinesLocal] = React30__default.default.useState(outlinesVisible);
+  React30__default.default.useEffect(() => {
     setEnabledLocal(isEnabled);
     setOutlinesLocal(outlinesVisible);
   }, [isEnabled, outlinesVisible, boxes]);
@@ -6946,10 +7017,9 @@ function ClipToolbar() {
           }
         ),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
-            title: t.clearAll,
-            "aria-label": t.clearAll,
+            label: t.clearAll,
             onClick: clearAll,
             className: "flex items-center gap-1 px-1.5 py-0.5 rounded text-xs text-muted-foreground hover:text-foreground hover:bg-destructive/20 hover:text-destructive transition-colors",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 12 })
@@ -7025,10 +7095,9 @@ function ClipToolbar() {
             ),
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(
-                "button",
+                IconButton,
                 {
-                  title: box.visible ? t.hide : t.show,
-                  "aria-label": box.visible ? t.hide : t.show,
+                  label: box.visible ? t.hide : t.show,
                   onClick: () => setBoxVisible(box.id, !box.visible),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors",
                   children: box.visible ? /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Eye, { size: 12 }) : /* @__PURE__ */ jsxRuntime.jsx(lucideReact.EyeOff, { size: 12 })
@@ -7047,10 +7116,9 @@ function ClipToolbar() {
                 }
               ),
               /* @__PURE__ */ jsxRuntime.jsx(
-                "button",
+                IconButton,
                 {
-                  title: t.delete,
-                  "aria-label": t.delete,
+                  label: t.delete,
                   onClick: () => removeBox(box.id),
                   className: "flex-shrink-0 p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors",
                   children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 12 })
@@ -7117,19 +7185,18 @@ function ScenePanel() {
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "p-2 border-b border-[hsl(var(--border))]", children: [
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.measurements }),
-        measurementList.length > 0 && /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: clearAll, title: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 11 }) })
+        measurementList.length > 0 && /* @__PURE__ */ jsxRuntime.jsx(IconButton, { onClick: clearAll, label: t.clearAll, className: "text-muted-foreground hover:text-destructive transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 11 }) })
       ] }),
       measurementList.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs text-muted-foreground", children: t.none }) : measurementList.map((m) => /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center gap-1.5 py-0.5 group", children: [
         /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Ruler, { size: 11, className: "text-muted-foreground shrink-0" }),
         /* @__PURE__ */ jsxRuntime.jsx("span", { className: "flex-1 truncate text-foreground", children: typeLabel[m.type] ?? m.label }),
         m.value !== void 0 && /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-mono text-xs text-[hsl(var(--brand))]", children: formatNumber(m.value, 2, lang) }),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
             onClick: () => deleteMeasurement(m.id),
-            title: deleteLabel,
-            "aria-label": deleteLabel,
-            className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
+            label: deleteLabel,
+            className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 10 })
           }
         )
@@ -7154,10 +7221,10 @@ function InlineEdit({
   inputClassName,
   title
 }) {
-  const [editing, setEditing] = React29.useState(false);
-  const [draft, setDraft] = React29.useState(value);
-  const inputRef = React29.useRef(null);
-  React29.useEffect(() => {
+  const [editing, setEditing] = React30.useState(false);
+  const [draft, setDraft] = React30.useState(value);
+  const inputRef = React30.useRef(null);
+  React30.useEffect(() => {
     if (editing) inputRef.current?.select();
   }, [editing]);
   const begin = () => {
@@ -7292,12 +7359,11 @@ function MeasurementsPanel() {
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-mono text-[hsl(var(--brand))]", children: formatValue(m, lang) })
       ] }),
       /* @__PURE__ */ jsxRuntime.jsx(
-        "button",
+        IconButton,
         {
           onClick: () => del(m.id),
-          title: t.delete,
-          "aria-label": t.delete,
-          className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all",
+          label: t.delete,
+          className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all",
           children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 11 })
         }
       )
@@ -7362,29 +7428,29 @@ function ScenesPanel() {
   } = viewer;
   const t = useLocale().scenesPanel;
   const lang = useLocale().numberLocale;
-  const [scenes, setScenes] = React29.useState([]);
-  const [newName, setNewName] = React29.useState("");
-  const pmRef = React29.useRef(null);
-  const fileInputRef = React29.useRef(null);
-  const [showAnim, setShowAnim] = React29.useState(false);
-  const [flySec, setFlySec] = React29.useState(2);
-  const [staySec, setStaySec] = React29.useState(1);
-  const [easing, setEasing] = React29.useState("smooth");
-  const [recBg, setRecBg] = React29.useState("current");
-  const [loop, setLoop] = React29.useState(false);
-  const [playing, setPlaying] = React29.useState(false);
-  const [recording, setRecording] = React29.useState(false);
-  const [recPct, setRecPct] = React29.useState(0);
-  const stopRef = React29.useRef(false);
-  const dwellTimer = React29.useRef(null);
-  React29.useEffect(() => {
+  const [scenes, setScenes] = React30.useState([]);
+  const [newName, setNewName] = React30.useState("");
+  const pmRef = React30.useRef(null);
+  const fileInputRef = React30.useRef(null);
+  const [showAnim, setShowAnim] = React30.useState(false);
+  const [flySec, setFlySec] = React30.useState(2);
+  const [staySec, setStaySec] = React30.useState(1);
+  const [easing, setEasing] = React30.useState("smooth");
+  const [recBg, setRecBg] = React30.useState("current");
+  const [loop, setLoop] = React30.useState(false);
+  const [playing, setPlaying] = React30.useState(false);
+  const [recording, setRecording] = React30.useState(false);
+  const [recPct, setRecPct] = React30.useState(0);
+  const stopRef = React30.useRef(false);
+  const dwellTimer = React30.useRef(null);
+  React30.useEffect(() => {
     const key = config.source.type === "s3" ? config.source.baseUrl : config.source.type === "electron" ? config.source.basePath : "local";
     const pm = new exports.PresentationManager(key);
     pm.onChange = (s) => setScenes(s);
     pmRef.current = pm;
     setScenes(pm.getScenes());
   }, [config.source]);
-  React29.useEffect(() => () => {
+  React30.useEffect(() => () => {
     stopRef.current = true;
     if (dwellTimer.current != null) clearTimeout(dwellTimer.current);
     cameraAnimator?.cancel();
@@ -7565,11 +7631,10 @@ function ScenesPanel() {
           }
         ),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
             onClick: handleSave,
-            title: t.save,
-            "aria-label": t.save,
+            label: t.save,
             className: "px-2 py-0.5 rounded bg-[hsl(var(--brand)/0.2)] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand)/0.3)] transition-colors",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Plus, { size: 13 })
           }
@@ -7580,8 +7645,8 @@ function ScenesPanel() {
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-1.5", children: [
         /* @__PURE__ */ jsxRuntime.jsx("p", { className: "text-xs font-bold text-muted-foreground uppercase tracking-wide", children: t.savedScenes }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex gap-1", children: [
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: handleExport, title: t.exportJson, "aria-label": t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 11 }) }),
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: () => fileInputRef.current?.click(), title: t.importJson, "aria-label": t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Upload, { size: 11 }) }),
+          /* @__PURE__ */ jsxRuntime.jsx(IconButton, { onClick: handleExport, label: t.exportJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Download, { size: 11 }) }),
+          /* @__PURE__ */ jsxRuntime.jsx(IconButton, { onClick: () => fileInputRef.current?.click(), label: t.importJson, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Upload, { size: 11 }) }),
           /* @__PURE__ */ jsxRuntime.jsx("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden" })
         ] })
       ] }),
@@ -7605,22 +7670,20 @@ function ScenesPanel() {
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
             onClick: () => handleRestore(scene),
-            title: t.restore,
-            "aria-label": t.restore,
+            label: t.restore,
             className: "text-[hsl(var(--brand))] hover:text-foreground transition-colors shrink-0",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Play, { size: 12 })
           }
         ),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
             onClick: () => pmRef.current?.removeScene(scene.id),
-            title: t.deleteScene,
-            "aria-label": t.deleteScene,
-            className: "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0",
+            label: t.deleteScene,
+            className: "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0",
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Trash2, { size: 10 })
           }
         )
@@ -7760,11 +7823,11 @@ function AnimRow({ label, children }) {
   ] });
 }
 function Sidebar() {
-  const [tab, setTab] = React29.useState("layers");
+  const [tab, setTab] = React30.useState("layers");
   const t = useLocale().sidebar;
   const { uiMode, activeTool } = useViewer();
   const { cameras } = useData();
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (activeTool.startsWith("measure-")) setTab("measurements");
   }, [activeTool]);
   const isPro = uiMode === "professional";
@@ -7782,10 +7845,10 @@ function Sidebar() {
   const activeTab = TABS.some((tb) => tb.id === tab) ? tab : "layers";
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col h-full", children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "flex border-b border-border shrink-0", children: TABS.map((tb) => /* @__PURE__ */ jsxRuntime.jsxs(
-      "button",
+      IconButton,
       {
         onClick: () => setTab(tb.id),
-        title: tb.label,
+        label: tb.label,
         className: `flex-1 flex flex-col items-center gap-0.5 py-2 text-xs transition-colors
               ${activeTab === tb.id ? "text-[hsl(var(--brand))] border-b-2 border-[hsl(var(--brand))] -mb-px" : "text-muted-foreground hover:text-foreground"}`,
         children: [
@@ -7929,9 +7992,9 @@ function PanoViewer() {
   const { selectedCamera, setSelectedCamera, panoEngine, setPanoEngine, config } = useViewer();
   const tPano = useLocale().panoViewer;
   const lang = useLocale().numberLocale;
-  const containerRef = React29.useRef(null);
-  const instanceRef = React29.useRef(null);
-  React29.useEffect(() => {
+  const containerRef = React30.useRef(null);
+  const instanceRef = React30.useRef(null);
+  React30.useEffect(() => {
     const container = containerRef.current;
     if (!selectedCamera?.image || !container) return;
     let cancelled = false;
@@ -7971,12 +8034,11 @@ function PanoViewer() {
           eng
         )) }),
         /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
             onClick: () => setSelectedCamera(null),
             className: "text-white/70 hover:text-white transition-colors p-1",
-            title: tPano.close,
-            "aria-label": tPano.close,
+            label: tPano.close,
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 18 })
           }
         )
@@ -7994,7 +8056,7 @@ init_data_provider();
 init_viewer_provider();
 function useDisplayActions() {
   const { loader, colorMode, setColorMode, pointBudget, setPointBudget, pointSize, setPointSize } = useViewer();
-  const setQualityPreset = React29.useCallback((preset) => {
+  const setQualityPreset = React30.useCallback((preset) => {
     if (!loader) return;
     switch (preset) {
       case "performance":
@@ -8027,10 +8089,10 @@ init_viewer_provider();
 init_dist();
 function useDisplaySettings() {
   const { displaySettings: settings, setDisplaySettings } = useViewer();
-  const applyPreset = React29.useCallback((preset) => {
+  const applyPreset = React30.useCallback((preset) => {
     setDisplaySettings({ ...exports.DISPLAY_PRESETS[preset] });
   }, [setDisplaySettings]);
-  const updateSetting = React29.useCallback((key, value) => {
+  const updateSetting = React30.useCallback((key, value) => {
     setDisplaySettings({ ...settings, preset: "custom", [key]: value });
   }, [settings, setDisplaySettings]);
   return {
@@ -8044,24 +8106,24 @@ function useDisplaySettings() {
 // src/components/overlays/rendering-settings.tsx
 init_locale_context();
 function useDraggable(options) {
-  const [position, setPosition] = React29.useState({ x: 0, y: 0 });
-  const positionRef = React29.useRef({ x: 0, y: 0 });
-  const boundsRef = React29.useRef(options?.bounds);
+  const [position, setPosition] = React30.useState({ x: 0, y: 0 });
+  const positionRef = React30.useRef({ x: 0, y: 0 });
+  const boundsRef = React30.useRef(options?.bounds);
   boundsRef.current = options?.bounds;
-  const moveRef = React29.useRef(null);
-  const upRef = React29.useRef(null);
-  const endDrag = React29.useCallback(() => {
+  const moveRef = React30.useRef(null);
+  const upRef = React30.useRef(null);
+  const endDrag = React30.useCallback(() => {
     if (moveRef.current) window.removeEventListener("mousemove", moveRef.current);
     if (upRef.current) window.removeEventListener("mouseup", upRef.current);
     moveRef.current = null;
     upRef.current = null;
   }, []);
-  React29.useEffect(() => endDrag, [endDrag]);
-  const reset = React29.useCallback(() => {
+  React30.useEffect(() => endDrag, [endDrag]);
+  const reset = React30.useCallback(() => {
     positionRef.current = { x: 0, y: 0 };
     setPosition({ x: 0, y: 0 });
   }, []);
-  const onDragStart = React29.useCallback(
+  const onDragStart = React30.useCallback(
     (e) => {
       e.preventDefault();
       const startX = e.clientX;
@@ -8117,21 +8179,21 @@ function RenderingSettings({ open, onClose }) {
   const td = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable({ bounds: pcvRoot ?? void 0 });
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
-  const [rgbGamma, setRgbGamma] = React29.useState(1);
-  const [rgbBrightness, setRgbBrightness] = React29.useState(0);
-  const [rgbContrast, setRgbContrast] = React29.useState(0);
-  const [intensityGamma, setIntensityGamma] = React29.useState(1);
-  const [intensityBrightness, setIntensityBrightness] = React29.useState(0);
-  const [intensityContrast, setIntensityContrast] = React29.useState(0);
-  const [intensityRange, setIntensityRange] = React29.useState([0, 65535]);
-  const [heightMin, setHeightMin] = React29.useState(0);
-  const [heightMax, setHeightMax] = React29.useState(100);
-  const [opacity, setOpacity] = React29.useState(1);
+  const [rgbGamma, setRgbGamma] = React30.useState(1);
+  const [rgbBrightness, setRgbBrightness] = React30.useState(0);
+  const [rgbContrast, setRgbContrast] = React30.useState(0);
+  const [intensityGamma, setIntensityGamma] = React30.useState(1);
+  const [intensityBrightness, setIntensityBrightness] = React30.useState(0);
+  const [intensityContrast, setIntensityContrast] = React30.useState(0);
+  const [intensityRange, setIntensityRange] = React30.useState([0, 65535]);
+  const [heightMin, setHeightMin] = React30.useState(0);
+  const [heightMax, setHeightMax] = React30.useState(100);
+  const [opacity, setOpacity] = React30.useState(1);
   const mat = () => loader?.getPointCloud() ? loader.getPointCloud().material : null;
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!open) return;
     const m = mat();
     if (!m) return;
@@ -8204,12 +8266,11 @@ function RenderingSettings({ open, onClose }) {
                 /* @__PURE__ */ jsxRuntime.jsx("span", { className: "text-xs font-bold", children: tb.settings })
               ] }),
               /* @__PURE__ */ jsxRuntime.jsx(
-                "button",
+                IconButton,
                 {
                   onClick: onClose,
                   onMouseDown: (e) => e.stopPropagation(),
-                  title: t.close,
-                  "aria-label": t.close,
+                  label: t.close,
                   className: "text-muted-foreground hover:text-foreground transition-colors p-0.5",
                   children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 })
                 }
@@ -8532,9 +8593,9 @@ function Slider({ label, value, min, max, step, onChange, scale = 1, unit, decim
 function ValueBox({ label, value, min, max, step, scale, unit, decimals, onCommit }) {
   const lang = useLocale().numberLocale;
   const fmt = (v) => new Intl.NumberFormat(lang, { maximumFractionDigits: decimals, useGrouping: false }).format(v / scale);
-  const [text, setText] = React29__default.default.useState(() => fmt(value));
-  const [editing, setEditing] = React29__default.default.useState(false);
-  React29__default.default.useEffect(() => {
+  const [text, setText] = React30__default.default.useState(() => fmt(value));
+  const [editing, setEditing] = React30__default.default.useState(false);
+  React30__default.default.useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing, lang]);
   const clamp = (v) => Math.min(max, Math.max(min, v));
@@ -8600,17 +8661,17 @@ init_dist();
 init_utils();
 init_viewer_provider();
 init_locale_context();
-var StoreyActionsContext = React29.createContext(null);
+var StoreyActionsContext = React30.createContext(null);
 var StoreyActionsProvider = StoreyActionsContext.Provider;
 function StoreyRail({ className }) {
   const { config, clipManager, loader, loaded, clipBoxEntries } = useViewer();
   const t = useLocale().storeys;
-  const [picked, setPicked] = React29.useState(null);
+  const [picked, setPicked] = React30.useState(null);
   const active = clipManager?.getBoxes().some((e) => e.name === exports.STOREY_CUT_NAME) ? picked : null;
   const key = JSON.stringify(config.storeys ?? null);
-  const parsed = React29.useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [key]);
+  const parsed = React30.useMemo(() => config.storeys ? validateStoreys(config.storeys) : null, [key]);
   const doc = parsed?.ok ? parsed.value : null;
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (parsed && !parsed.ok) console.warn("[pano-cloud-viewer] storeys ignored:", parsed.issues);
   }, [parsed]);
   const cut = (index) => {
@@ -8619,10 +8680,10 @@ function StoreyRail({ className }) {
     cutToStorey(clipManager, loader.worldBox, storey ? storey.elevation : null, doc.offsetAbove);
     setPicked(storey ? storey.index : null);
   };
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (active !== null) cut(active);
   }, [doc]);
-  const actions = React29.useContext(StoreyActionsContext);
+  const actions = React30.useContext(StoreyActionsContext);
   if (!doc && !actions || !clipManager || !loader || !loaded) return null;
   const ordered = doc ? [...doc.storeys].sort((a, b) => b.elevation - a.elevation) : [];
   const round = cn(
@@ -8644,26 +8705,22 @@ function StoreyRail({ className }) {
       ),
       children: [
         ordered.map((s) => /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
-            type: "button",
             className: cn(round, active === s.index ? chosen : idle),
-            "aria-label": t.jump(s.index, s.name),
+            label: t.jump(s.index, s.name),
             "aria-pressed": active === s.index,
-            title: s.name ?? t.jump(s.index),
             onClick: () => cut(s.index),
             children: s.index
           },
           s.index
         )),
         doc && /* @__PURE__ */ jsxRuntime.jsx(
-          "button",
+          IconButton,
           {
-            type: "button",
             className: cn(round, active === null ? chosen : idle),
-            "aria-label": t.whole,
+            label: t.whole,
             "aria-pressed": active === null,
-            title: t.whole,
             onClick: () => cut(null),
             children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.Layers, { size: 16, "aria-hidden": true })
           }
@@ -8673,7 +8730,7 @@ function StoreyRail({ className }) {
     }
   );
 }
-var Viewport2 = React29.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+var Viewport2 = React30.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
 function ViewportFallback() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -8697,16 +8754,16 @@ function GlassCard({ children, className }) {
 }
 function WorkspaceLayout({ className }) {
   const isMobile = useIsMobile();
-  const [sidebarOpen, setSidebarOpen] = React29.useState(
+  const [sidebarOpen, setSidebarOpen] = React30.useState(
     () => typeof window === "undefined" || window.innerWidth >= 768
   );
-  const [renderSettingsOpen, setRenderSettingsOpen] = React29.useState(false);
+  const [renderSettingsOpen, setRenderSettingsOpen] = React30.useState(false);
   const { pointBudget, activeTool, selectedCamera, uiMode } = useViewer();
   const { metadata } = useData();
   const t = useLocale().viewport;
   const tSidebar = useLocale().sidebar;
   const isPro = uiMode === "professional";
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (activeTool.startsWith("measure-") && !isMobile) setSidebarOpen(true);
   }, [activeTool, isMobile]);
   return /* @__PURE__ */ jsxRuntime.jsxs(
@@ -8717,7 +8774,7 @@ function WorkspaceLayout({ className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React29.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
+        /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: /* @__PURE__ */ jsxRuntime.jsx(React30.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport2, {}) }) }),
         selectedCamera && /* @__PURE__ */ jsxRuntime.jsx(PanoViewer, {}),
         /* @__PURE__ */ jsxRuntime.jsx(RenderingSettings, { open: renderSettingsOpen, onClose: () => setRenderSettingsOpen(false) }),
         /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-30 pointer-events-none max-w-[calc(100vw-1.5rem)]", style: pcvChromeScaleStyle, children: /* @__PURE__ */ jsxRuntime.jsx(GlassCard, { className: "pointer-events-auto max-w-full overflow-hidden", children: /* @__PURE__ */ jsxRuntime.jsx(
@@ -8753,14 +8810,13 @@ function WorkspaceLayout({ className }) {
             style: pcvChromeScaleStyle,
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(
-                "button",
+                IconButton,
                 {
                   onClick: () => setSidebarOpen((o) => !o),
-                  title: sidebarOpen ? tSidebar.collapse : tSidebar.expand,
-                  "aria-label": sidebarOpen ? tSidebar.collapse : tSidebar.expand,
+                  label: sidebarOpen ? tSidebar.collapse : tSidebar.expand,
                   className: cn(
-                    "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
-                    "flex items-center justify-center w-7 h-16 rounded-l-lg",
+                    "absolute top-1/2 -translate-y-1/2 -left-8 z-40",
+                    "flex items-center justify-center w-8 h-16 rounded-l-lg",
                     "backdrop-blur-xl bg-[hsl(var(--card)/0.85)]",
                     "border border-r-0 border-border",
                     "shadow-2xl shadow-black/30",
@@ -8790,11 +8846,9 @@ init_data_provider();
 init_locale_context();
 function CornerButton({ label, active, onClick, children }) {
   return /* @__PURE__ */ jsxRuntime.jsx(
-    "button",
+    IconButton,
     {
-      type: "button",
-      title: label,
-      "aria-label": label,
+      label,
       "aria-pressed": active,
       onClick,
       className: cn(
@@ -8812,7 +8866,7 @@ function ViewLayout({ viewport }) {
   const hasPanoramas = useData().cameras.length > 0;
   const t = useLocale();
   const fs = useFullscreen();
-  const [settingsOpen, setSettingsOpen] = React29.useState(false);
+  const [settingsOpen, setSettingsOpen] = React30.useState(false);
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "relative w-full h-full overflow-hidden", children: [
     /* @__PURE__ */ jsxRuntime.jsx("div", { className: "absolute inset-0", children: viewport }),
     /* @__PURE__ */ jsxRuntime.jsx(RenderingSettings, { open: settingsOpen, onClose: () => setSettingsOpen(false) }),
@@ -8838,7 +8892,7 @@ init_button();
 
 // src/ui/slider.tsx
 init_utils();
-var Slider2 = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var Slider2 = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SliderPrimitive__namespace.Root,
   {
     ref,
@@ -8860,7 +8914,7 @@ init_utils();
 var Dialog = DialogPrimitive__namespace.Root;
 var DialogTrigger = DialogPrimitive__namespace.Trigger;
 var DialogPortal = DialogPrimitive__namespace.Portal;
-var DialogOverlay = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogOverlay = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Overlay,
   {
     ref,
@@ -8869,7 +8923,7 @@ var DialogOverlay = React29__default.default.forwardRef(({ className, ...props }
   }
 ));
 DialogOverlay.displayName = "DialogOverlay";
-var DialogContent = React29__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
+var DialogContent = React30__default.default.forwardRef(({ className, children, container, dragOffset, style, ...props }, ref) => {
   const dx = dragOffset?.x ?? 0;
   const dy = dragOffset?.y ?? 0;
   return /* @__PURE__ */ jsxRuntime.jsxs(DialogPortal, { container: container ?? void 0, children: [
@@ -8907,7 +8961,7 @@ var DialogHeader = ({
   }
 );
 DialogHeader.displayName = "DialogHeader";
-var DialogTitle = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogTitle = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Title,
   {
     ref,
@@ -8916,7 +8970,7 @@ var DialogTitle = React29__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 DialogTitle.displayName = "DialogTitle";
-var DialogClose = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var DialogClose = React30__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   DialogPrimitive__namespace.Close,
   {
     ref,
@@ -8933,7 +8987,7 @@ DialogClose.displayName = "DialogClose";
 // src/ui/tabs.tsx
 init_utils();
 var Tabs = TabsPrimitive__namespace.Root;
-var TabsList = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsList = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.List,
   {
     ref,
@@ -8945,7 +8999,7 @@ var TabsList = React29__default.default.forwardRef(({ className, ...props }, ref
   }
 ));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsTrigger = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Trigger,
   {
     ref,
@@ -8960,7 +9014,7 @@ var TabsTrigger = React29__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var TabsContent = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TabsPrimitive__namespace.Content,
   {
     ref,
@@ -8978,7 +9032,7 @@ init_utils();
 var Popover = PopoverPrimitive__namespace.Root;
 var PopoverTrigger = PopoverPrimitive__namespace.Trigger;
 var PopoverAnchor = PopoverPrimitive__namespace.Anchor;
-var PopoverContent = React29__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
+var PopoverContent = React30__default.default.forwardRef(({ className, align = "center", sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(PopoverPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
   PopoverPrimitive__namespace.Content,
   {
     ref,
@@ -8997,29 +9051,6 @@ var PopoverContent = React29__default.default.forwardRef(({ className, align = "
   }
 ) }));
 PopoverContent.displayName = "PopoverContent";
-
-// src/ui/tooltip.tsx
-init_utils();
-var TooltipProvider = TooltipPrimitive__namespace.Provider;
-var Tooltip = TooltipPrimitive__namespace.Root;
-var TooltipTrigger = TooltipPrimitive__namespace.Trigger;
-var TooltipContent = React29__default.default.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(TooltipPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsx(
-  TooltipPrimitive__namespace.Content,
-  {
-    ref,
-    sideOffset,
-    className: cn(
-      "z-50 overflow-hidden rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--popover))] px-3 py-1.5 text-xs text-[hsl(var(--popover-foreground))] shadow-md",
-      "animate-in fade-in-0 zoom-in-95",
-      "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-      "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
-      "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-      className
-    ),
-    ...props
-  }
-) }));
-TooltipContent.displayName = "TooltipContent";
 
 // src/ui/toggle.tsx
 init_utils();
@@ -9043,7 +9074,7 @@ var toggleVariants = classVarianceAuthority.cva(
     }
   }
 );
-var Toggle = React29__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var Toggle = React30__default.default.forwardRef(({ className, variant, size, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   TogglePrimitive__namespace.Root,
   {
     ref,
@@ -9058,7 +9089,7 @@ init_utils();
 var Select = SelectPrimitive__namespace.Root;
 var SelectGroup = SelectPrimitive__namespace.Group;
 var SelectValue = SelectPrimitive__namespace.Value;
-var SelectTrigger = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectTrigger = React30__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Trigger,
   {
     ref,
@@ -9078,7 +9109,7 @@ var SelectTrigger = React29__default.default.forwardRef(({ className, children, 
   }
 ));
 SelectTrigger.displayName = "SelectTrigger";
-var SelectScrollUpButton = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollUpButton = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollUpButton,
   {
     ref,
@@ -9091,7 +9122,7 @@ var SelectScrollUpButton = React29__default.default.forwardRef(({ className, ...
   }
 ));
 SelectScrollUpButton.displayName = "SelectScrollUpButton";
-var SelectScrollDownButton = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectScrollDownButton = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.ScrollDownButton,
   {
     ref,
@@ -9104,7 +9135,7 @@ var SelectScrollDownButton = React29__default.default.forwardRef(({ className, .
   }
 ));
 SelectScrollDownButton.displayName = "SelectScrollDownButton";
-var SelectContent = React29__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectContent = React30__default.default.forwardRef(({ className, children, position = "popper", ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(SelectPrimitive__namespace.Portal, { children: /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Content,
   {
     ref,
@@ -9137,7 +9168,7 @@ var SelectContent = React29__default.default.forwardRef(({ className, children, 
   }
 ) }));
 SelectContent.displayName = "SelectContent";
-var SelectLabel = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectLabel = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Label,
   {
     ref,
@@ -9149,7 +9180,7 @@ var SelectLabel = React29__default.default.forwardRef(({ className, ...props }, 
   }
 ));
 SelectLabel.displayName = "SelectLabel";
-var SelectItem = React29__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
+var SelectItem = React30__default.default.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsxs(
   SelectPrimitive__namespace.Item,
   {
     ref,
@@ -9167,7 +9198,7 @@ var SelectItem = React29__default.default.forwardRef(({ className, children, ...
   }
 ));
 SelectItem.displayName = "SelectItem";
-var SelectSeparator = React29__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
+var SelectSeparator = React30__default.default.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxRuntime.jsx(
   SelectPrimitive__namespace.Separator,
   {
     ref,
@@ -9206,31 +9237,31 @@ var defaultComponents = {
   SelectItem,
   SelectSeparator
 };
-var ComponentsContext = React29.createContext(defaultComponents);
+var ComponentsContext = React30.createContext(defaultComponents);
 function ComponentsProvider({
   components,
   children
 }) {
-  const merged = React29.useMemo(
+  const merged = React30.useMemo(
     () => components ? { ...defaultComponents, ...components } : defaultComponents,
     [components]
   );
   return /* @__PURE__ */ jsxRuntime.jsx(ComponentsContext.Provider, { value: merged, children });
 }
 function useComponents() {
-  return React29.useContext(ComponentsContext);
+  return React30.useContext(ComponentsContext);
 }
 
 // src/components/pano-cloud-viewer.tsx
 init_dist();
 init_utils();
 init_utils();
-var Viewport4 = React29.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
-var PcvRootContext = React29.createContext(null);
+var Viewport4 = React30.lazy(() => Promise.resolve().then(() => (init_viewport(), viewport_exports)).then((m) => ({ default: m.Viewport })));
+var PcvRootContext = React30.createContext(null);
 function usePcvRoot() {
-  return React29.useContext(PcvRootContext);
+  return React30.useContext(PcvRootContext);
 }
-var UiScaleContext = React29.createContext(1);
+var UiScaleContext = React30.createContext(1);
 function ViewportFallback2() {
   const t = useLocale().viewport;
   return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "w-full h-full flex items-center justify-center bg-[hsl(var(--background))]", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex flex-col items-center gap-3", children: [
@@ -9245,7 +9276,7 @@ function PanoOverlayBridge() {
 }
 function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullscreenChange, showFullscreen = true, children }) {
   const { resolvedTheme } = useTheme();
-  const rootRef = React29.useRef(null);
+  const rootRef = React30.useRef(null);
   const fullscreen = useFullscreenState(rootRef, fullscreenTarget, onFullscreenChange, showFullscreen);
   const rootStyle = { "--pcv-scale": uiScale };
   return /* @__PURE__ */ jsxRuntime.jsx(PcvRootContext.Provider, { value: rootRef, children: /* @__PURE__ */ jsxRuntime.jsx(UiScaleContext.Provider, { value: uiScale, children: /* @__PURE__ */ jsxRuntime.jsx(FullscreenProvider, { value: fullscreen, children: /* @__PURE__ */ jsxRuntime.jsx(
@@ -9256,20 +9287,20 @@ function PcvRoot({ className, uiScale = 1, fullscreenTarget = "viewer", onFullsc
       "data-theme": resolvedTheme,
       "data-pcv-fullscreen": fullscreen.full || void 0,
       style: rootStyle,
-      children
+      children: /* @__PURE__ */ jsxRuntime.jsx(TooltipProvider, { delayDuration: 300, children })
     }
   ) }) }) });
 }
 function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine, showPanoEngineSwitch = false, uiScale = 1, initialView, storeys, children, components, fullscreenTarget, onFullscreenChange, onLoadError, assetBase, onMeasurementChange, showFullscreen, storeyActions, panoramas = true }) {
   if (assetBase !== void 0) setAssetBase(assetBase);
   const storeysKey = JSON.stringify(storeys ?? null);
-  const stableStoreys = React29.useMemo(() => storeys, [storeysKey]);
-  const onLoadErrorRef = React29.useRef(onLoadError);
+  const stableStoreys = React30.useMemo(() => storeys, [storeysKey]);
+  const onLoadErrorRef = React30.useRef(onLoadError);
   onLoadErrorRef.current = onLoadError;
-  const onMeasurementChangeRef = React29.useRef(onMeasurementChange);
+  const onMeasurementChangeRef = React30.useRef(onMeasurementChange);
   onMeasurementChangeRef.current = onMeasurementChange;
-  const adapter = React29.useMemo(() => createAdapter(source), [source]);
-  const config = React29.useMemo(
+  const adapter = React30.useMemo(() => createAdapter(source), [source]);
+  const config = React30.useMemo(
     () => ({
       source,
       uiMode,
@@ -9288,15 +9319,15 @@ function PanoCloudViewer({ source, theme, className, locale, uiMode, panoEngine,
   );
   return /* @__PURE__ */ jsxRuntime.jsx(LocaleProvider, { locale, children: /* @__PURE__ */ jsxRuntime.jsx(ThemeProvider, { theme, children: /* @__PURE__ */ jsxRuntime.jsx(DataProvider, { adapter, enablePanoramas: panoramas, children: /* @__PURE__ */ jsxRuntime.jsx(ViewerProvider, { config, children: /* @__PURE__ */ jsxRuntime.jsx(ComponentsProvider, { components, children: /* @__PURE__ */ jsxRuntime.jsx(StoreyActionsProvider, { value: storeyActions, children: /* @__PURE__ */ jsxRuntime.jsx(PcvRoot, { className, uiScale, fullscreenTarget, onFullscreenChange, showFullscreen, children: children || uiMode === "view" ? /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
     (children ?? ((vp) => /* @__PURE__ */ jsxRuntime.jsx(ViewLayout, { viewport: vp })))(
-      /* @__PURE__ */ jsxRuntime.jsx(React29.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
+      /* @__PURE__ */ jsxRuntime.jsx(React30.Suspense, { fallback: /* @__PURE__ */ jsxRuntime.jsx(ViewportFallback2, {}), children: /* @__PURE__ */ jsxRuntime.jsx(Viewport4, {}) })
     ),
     /* @__PURE__ */ jsxRuntime.jsx(PanoOverlayBridge, {})
   ] }) : /* @__PURE__ */ jsxRuntime.jsx(WorkspaceLayout, {}) }) }) }) }) }) }) });
 }
 
 // src/version.ts
-var PCV_VERSION = "0.5.0" ;
-var PCV_BUILD = "eff25b2 \xB7 2026-12-02 15:29Z" ;
+var PCV_VERSION = "0.5.1" ;
+var PCV_BUILD = "90eb97f \xB7 2026-12-02 21:11Z" ;
 var PCV_VERSION_STRING = `v${PCV_VERSION} \xB7 ${PCV_BUILD}`;
 
 // src/index.ts
@@ -9423,10 +9454,9 @@ function GlassButton({
   className
 }) {
   return /* @__PURE__ */ jsxRuntime.jsx(
-    "button",
+    IconButton,
     {
-      title,
-      "aria-label": title,
+      label: title,
       onClick,
       className: cn(
         "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
@@ -9456,14 +9486,14 @@ function MinimalToolbar() {
   const tRail = useLocale().toolRail;
   const tv = useLocale().viewport;
   const fs = useFullscreen();
-  const [settingsOpen, setSettingsOpen] = React29.useState(false);
-  const toggleMeasure = React29.useCallback(
+  const [settingsOpen, setSettingsOpen] = React30.useState(false);
+  const toggleMeasure = React30.useCallback(
     (tool) => {
       setActiveTool(activeTool === tool ? "none" : tool);
     },
     [activeTool, setActiveTool]
   );
-  const fitToView = React29.useCallback(() => {
+  const fitToView = React30.useCallback(() => {
     if (!sceneManager || !loader) return;
     const box = loader.frameBox;
     if (!box.isEmpty()) sceneManager.fitToBox(box);
@@ -9608,8 +9638,10 @@ init_locale_context();
 
 // src/layouts/workstation/collapsible-sidebar.tsx
 init_utils();
+init_locale_context();
 function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60" }) {
-  const [open, setOpen] = React29.useState(defaultOpen);
+  const [open, setOpen] = React30.useState(defaultOpen);
+  const t = useLocale().sidebar;
   const isLeft = side === "left";
   const ChevronIcon = open ? isLeft ? lucideReact.ChevronLeft : lucideReact.ChevronRight : isLeft ? lucideReact.ChevronRight : lucideReact.ChevronLeft;
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
@@ -9624,9 +9656,10 @@ function CollapsibleSidebar({ side, children, defaultOpen = true, width = "w-60"
       open ? width : "w-0"
     ), children: open && /* @__PURE__ */ jsxRuntime.jsx("div", { className: "p-2 space-y-2 min-w-[230px]", children }) }),
     /* @__PURE__ */ jsxRuntime.jsx(
-      "button",
+      IconButton,
       {
         onClick: () => setOpen(!open),
+        label: open ? t.collapse : t.expand,
         className: cn(
           "self-center -mx-px z-10",
           "flex items-center justify-center w-5 h-10 rounded-md",
@@ -9648,7 +9681,7 @@ init_locale_context();
 // src/layouts/workstation/floating-palette.tsx
 init_utils();
 function FloatingPalette({ title, icon, children, defaultCollapsed = false, className }) {
-  const [collapsed, setCollapsed] = React29.useState(defaultCollapsed);
+  const [collapsed, setCollapsed] = React30.useState(defaultCollapsed);
   return /* @__PURE__ */ jsxRuntime.jsxs("div", { className: cn(
     "rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg overflow-hidden",
     "min-w-[220px]",
@@ -9703,22 +9736,22 @@ function ToolsPalette() {
   const locale = useLocale();
   const tRail = locale.toolRail;
   const tp = locale.palettes;
-  const toggle = React29.useCallback((tool) => {
+  const toggle = React30.useCallback((tool) => {
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
   const hasClipBox = clipBoxEntries.length > 0;
   const clipMode = clipBoxEntries[0]?.mode ?? "outside";
-  const addClipBox = React29.useCallback(() => {
+  const addClipBox = React30.useCallback(() => {
     if (!clipManager || !loader) return;
     if (loader.worldBox.isEmpty()) return;
     const entry = clipManager.addDefaultBox(loader.worldBox);
     clipManager.selectBox(entry.id);
   }, [clipManager, loader]);
-  const clearClipBox = React29.useCallback(() => {
+  const clearClipBox = React30.useCallback(() => {
     clipManager?.clear();
     if (activeTool === "section-box") setActiveTool("none");
   }, [clipManager, activeTool, setActiveTool]);
-  const toggleClipMode = React29.useCallback(() => {
+  const toggleClipMode = React30.useCallback(() => {
     const next = clipMode === "outside" ? "inside" : "outside";
     for (const b of clipBoxEntries) clipManager?.setBoxMode(b.id, next);
   }, [clipManager, clipBoxEntries, clipMode]);
@@ -9908,12 +9941,12 @@ var VIEWS = [
 function ExportPalette() {
   const { exporter } = useViewer();
   const t = useLocale().exportPanel;
-  const [view, setView] = React29.useState("top");
-  const [scale, setScale] = React29.useState(2);
-  const [format, setFormat] = React29.useState("png");
-  const [bg, setBg] = React29.useState("white");
-  const [exporting, setExporting] = React29.useState(false);
-  const doExport = React29.useCallback(async () => {
+  const [view, setView] = React30.useState("top");
+  const [scale, setScale] = React30.useState(2);
+  const [format, setFormat] = React30.useState("png");
+  const [bg, setBg] = React30.useState("white");
+  const [exporting, setExporting] = React30.useState(false);
+  const doExport = React30.useCallback(async () => {
     if (!exporter) return;
     setExporting(true);
     try {
@@ -10078,7 +10111,7 @@ function AboutDialog({ onClose }) {
       children: [
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
           /* @__PURE__ */ jsxRuntime.jsx("span", { className: "font-bold text-[hsl(var(--brand))] font-mono text-xs uppercase tracking-widest", children: t.title }),
-          /* @__PURE__ */ jsxRuntime.jsx("button", { onClick: onClose, title: t.close, "aria-label": t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 16 }) })
+          /* @__PURE__ */ jsxRuntime.jsx(IconButton, { onClick: onClose, label: t.close, className: "text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 16 }) })
         ] }),
         /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsxRuntime.jsx("p", { className: "font-bold text-foreground text-base", children: t.productName }),
@@ -10233,7 +10266,7 @@ function DisplaySettingsDialog({
   const t = useLocale().displaySettings;
   const pcvRoot = usePcvRoot();
   const { position, onDragStart, reset } = useDraggable();
-  React29.useEffect(() => {
+  React30.useEffect(() => {
     if (!open) reset();
   }, [open, reset]);
   const applyPreset = (preset) => {
@@ -10256,7 +10289,7 @@ function DisplaySettingsDialog({
             onMouseDown: onDragStart,
             children: [
               /* @__PURE__ */ jsxRuntime.jsx(DialogTitle2, { children: t.title }),
-              /* @__PURE__ */ jsxRuntime.jsx(DialogClose2, { onMouseDown: (e) => e.stopPropagation(), title: t.close, "aria-label": t.close, children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 }) })
+              /* @__PURE__ */ jsxRuntime.jsx(DialogClose2, { asChild: true, onMouseDown: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsxRuntime.jsx(IconButton, { label: t.close, children: /* @__PURE__ */ jsxRuntime.jsx(lucideReact.X, { size: 14 }) }) })
             ]
           }
         ),
@@ -10365,25 +10398,25 @@ init_locale_context();
 function useMeasurementActions() {
   const { activeTool, setActiveTool, measurementManager, measurementList, setMeasurementList } = useViewer();
   const confirmQuestion = useLocale().measurementsPanel.confirmClearAll;
-  const startTool = React29.useCallback((type) => {
+  const startTool = React30.useCallback((type) => {
     const tool = `measure-${type}`;
     setActiveTool(activeTool === tool ? "none" : tool);
   }, [activeTool, setActiveTool]);
-  const cancelTool = React29.useCallback(() => {
+  const cancelTool = React30.useCallback(() => {
     setActiveTool("none");
   }, [setActiveTool]);
-  const clearAll = React29.useCallback(() => {
+  const clearAll = React30.useCallback(() => {
     if (!confirmClearAll(measurementManager, confirmQuestion)) return;
     measurementManager?.clearAll();
     setMeasurementList([]);
   }, [measurementManager, setMeasurementList, confirmQuestion]);
-  const remove = React29.useCallback((id) => {
+  const remove = React30.useCallback((id) => {
     measurementManager?.remove(id);
   }, [measurementManager]);
-  const rename = React29.useCallback((id, name) => {
+  const rename = React30.useCallback((id, name) => {
     measurementManager?.rename(id, name);
   }, [measurementManager]);
-  const exportCSV = React29.useCallback(() => {
+  const exportCSV = React30.useCallback(() => {
     exportMeasurementsCSV(measurementList);
   }, [measurementList]);
   return {
@@ -10403,11 +10436,11 @@ init_viewer_provider();
 init_dist();
 function useExportActions() {
   const { exporter } = useViewer();
-  const capture = React29.useCallback(async (options) => {
+  const capture = React30.useCallback(async (options) => {
     if (!exporter) return null;
     return exporter.capture(options);
   }, [exporter]);
-  const download = React29.useCallback((dataUrl, filename) => {
+  const download = React30.useCallback((dataUrl, filename) => {
     exports.ExportManager.download(dataUrl, filename);
   }, []);
   return { capture, download };
@@ -10417,7 +10450,7 @@ function useExportActions() {
 init_viewer_provider();
 function useVisibilityActions() {
   const { showMarkers, setShowMarkers } = useViewer();
-  const toggleMarkers = React29.useCallback(() => {
+  const toggleMarkers = React30.useCallback(() => {
     setShowMarkers(!showMarkers);
   }, [showMarkers, setShowMarkers]);
   return {
@@ -10451,6 +10484,7 @@ exports.DisplayControls = DisplayControls;
 exports.DisplaySettingsDialog = DisplaySettingsDialog;
 exports.ExportTools = ExportTools;
 exports.FloatingPalette = FloatingPalette;
+exports.IconButton = IconButton;
 exports.LocaleProvider = LocaleProvider;
 exports.MainToolbar = MainToolbar;
 exports.MeasureTools = MeasureTools;
@@ -10488,6 +10522,7 @@ exports.TabsContent = TabsContent;
 exports.TabsList = TabsList;
 exports.TabsTrigger = TabsTrigger;
 exports.ThemeProvider = ThemeProvider;
+exports.Tip = Tip;
 exports.Toggle = Toggle;
 exports.ToolRail = ToolRail;
 exports.ToolbarIconBtn = ToolbarIconBtn;

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn, pcvChromeScaleStyle as chromeScale } from "../lib/utils";
+import { IconButton } from "../ui/icon-button";
 import { useViewer } from "../providers/viewer-provider";
 import { useData } from "../providers/data-provider";
 import { useLocale } from "../i18n/locale-context";
@@ -147,13 +148,12 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
         style={chromeScale}
       >
         {/* Chevron handle on the sidebar's left edge — the only sidebar toggle */}
-        <button
+        <IconButton
           onClick={() => setSidebarOpen(o => !o)}
-          title={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
-          aria-label={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
+          label={sidebarOpen ? tSidebar.collapse : tSidebar.expand}
           className={cn(
-            "absolute top-1/2 -translate-y-1/2 -left-7 z-40",
-            "flex items-center justify-center w-7 h-16 rounded-l-lg",
+            "absolute top-1/2 -translate-y-1/2 -left-8 z-40",
+            "flex items-center justify-center w-8 h-16 rounded-l-lg",
             "backdrop-blur-xl bg-[hsl(var(--card)/0.85)]",
             "border border-r-0 border-border",
             "shadow-2xl shadow-black/30",
@@ -161,7 +161,7 @@ export function WorkspaceLayout({ className }: WorkspaceLayoutProps) {
           )}
         >
           {sidebarOpen ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-        </button>
+        </IconButton>
 
         <GlassCard className="h-full overflow-hidden">
           <Sidebar />
